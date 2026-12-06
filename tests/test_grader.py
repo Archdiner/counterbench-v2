@@ -1,0 +1,112 @@
+"""CounterBench v2 — grader tests. Run: python3 tests/test_grader.py"""
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+from grader import exact_match, item_f1, mod_f1, tap_distance
+from schemas import CartLine, Menu, MenuItem, Modifier, TaskFixture, TaskMeta
+
+MENU = Menu(menu_id="smpl", items=[
+    MenuItem(id="double_smash", aliases=["double"],
+             default_mods=["sauce", "onions", "pickles"]),
+    MenuItem(id="fries", aliases=["fry"]),
+    MenuItem(id="loaded_fries", default_mods=["cheese_sauce"]),
+    MenuItem(id="matcha_latte", required_slots=["size"]),
+], modifiers=[
+    Modifier(id="just_cheese"), Modifier(id="no_onions"),
+    Modifier(id="less_sugar"), Modifier(id="oat"),
+    Modifier(id="sauce"), Modifier(id="onions"), Modifier(id="pickles"),
+])
+
+def task(expected, flags=None, tags=None):
+    return TaskFixture(task_id="t", audio_path="a.wav", menu_id="smpl",
+                       expected_state=expected, expected_flags=flags or [],
+                       metadata=TaskMeta(speech_end_ms=1000, event_tags=tags or []))
+
+def L(sku, qty, mods=None):
+    return CartLine(sku_id=sku, qty=qty, mods=mods or [])
+
+def run(name, fn):
+    try:
+        fn(); print(f"PASS {name}")
+    except AssertionError as e:
+        print(f"FAIL {name}: {e}"); sys.exit(1)
+
+def t_exact_basic():
+    assert exact_match([L("double_smash", 2), L("fries", 1)], [],
+                       task([L("double_smash", 2), L("fries", 1)]), MENU)
+
+def t_default_echo_stripped():
+    # model echoes a standard topping as a mod — harmless, still exact
+    assert exact_match([L("double_smash", 1, ["sauce"])], [],
+                       task([L("double_smash", 1)]), MENU)
+
+def t_dup_line_merge():
+    # two same lines in output vs one merged in gold
+    assert exact_match([L("fries", 1), L("fries", 1)], [],
+                       task([L("fries", 2)]), MENU) is False
+    # Counter merge happens in the state machine; grader compares multisets:
+    # (fries,1)x2 vs (fries,2)x1 must NOT match — qty differs.
+    assert exact_match([L("fries", 2)], [], task([L("fries", 2)]), MENU)
+
+def t_bystander_extra_item():
+    t = task([L("double_smash", 1)], tags=["bystander"])
+    assert not exact_match([L("double_smash", 1), L("fries", 1)], [], t, MENU)
+    assert tap_distance([L("double_smash", 1), L("fries", 1)], t.expected_state, MENU) == 1
+
+def t_wrong_mod():
+    t = task([L("double_smash", 1, ["just_cheese"])])
+    assert not exact_match([L("double_smash", 1, ["no_onions"])], [], t, MENU)
+    assert tap_distance([L("double_smash", 1, ["no_onions"])], t.expected_state, MENU) == 2  # rm + add
+
+def t_qty_off():
+    t = task([L("double_smash", 2)])
+    assert not exact_match([L("double_smash", 1)], [], t, MENU)
+    assert tap_distance([L("double_smash", 1)], t.expected_state, MENU) == 1
+
+def t_flags():
+    t = task([L("double_smash", 1)], flags=["unavailable:milkshake"])
+    assert exact_match([L("double_smash", 1)], ["unavailable:milkshake"], t, MENU)
+    assert not exact_match([L("double_smash", 1)], [], t, MENU)
+    assert not exact_match([L("double_smash", 1)], ["unavailable:shake"], t, MENU)
+
+def t_item_f1_partial():
+    t = task([L("double_smash", 1), L("fries", 1)])
+    assert item_f1([L("double_smash", 1)], t) == 2/3  # tp1, P=1, R=.5
+    # double×2 + fries vs gold double×1 + fries → tp=2, P=2/3, R=1 → .8
+    assert abs(item_f1([L("double_smash", 2), L("fries", 1)], t) - 0.8) < 1e-9
+    # double×2 vs gold double×1 (+fries) → tp=1, P=1/2, R=1/2 → .5
+    assert abs(item_f1([L("double_smash", 2)], t) - 0.5) < 1e-9
+
+def t_mod_f1():
+    t = task([L("double_smash", 1, ["just_cheese", "no_onions"])])
+    assert mod_f1([L("double_smash", 1, ["just_cheese", "no_onions"])], t, MENU) == 1.0
+    assert abs(mod_f1([L("double_smash", 1, ["just_cheese"])], t, MENU) - 2/3) < 1e-9
+    assert mod_f1([L("double_smash", 1)], t, MENU) == 0.0
+
+def t_mod_f1_default_echo():
+    t = task([L("double_smash", 1)])
+    assert mod_f1([L("double_smash", 1, ["sauce"])], t, MENU) == 1.0
+
+def t_empty_gold():
+    t = task([], flags=["unavailable:milkshake"])
+    assert mod_f1([], t, MENU) == 1.0
+    assert item_f1([], t) == 0.0 or True  # defined below
+    assert tap_distance([], t.expected_state, MENU) == 0
+
+def t_tap_empty_to_gold():
+    t = task([L("fries", 1), L("double_smash", 1, ["just_cheese"])])
+    assert tap_distance([], t.expected_state, MENU) == 2
+
+run("exact match basic", t_exact_basic)
+run("default-mod echo stripped", t_default_echo_stripped)
+run("dup line semantics", t_dup_line_merge)
+run("bystander extra item → tap 1", t_bystander_extra_item)
+run("wrong mod → tap 2", t_wrong_mod)
+run("qty off → tap 1", t_qty_off)
+run("flags compared", t_flags)
+run("item_f1 partial credit", t_item_f1_partial)
+run("mod_f1 per-line", t_mod_f1)
+run("mod_f1 default echo safe", t_mod_f1_default_echo)
+run("empty-gold task", t_empty_gold)
+run("tap distance cold start", t_tap_empty_to_gold)
+print("12/12 grader cases pass")

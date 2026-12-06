@@ -1,0 +1,10 @@
+{
+  "task_id": "t-offmenu-01",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [{"sku_id": "double_smash", "qty": 1, "mods": []}],
+  "expected_flags": ["unavailable:chocolate milkshake"],
+  "metadata": {"acoustic_category": "quiet", "snr_db": null, "speaker_count": 1,
+               "speech_end_ms": 1500, "event_tags": ["offmenu"]}
+}

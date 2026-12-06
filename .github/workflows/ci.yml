@@ -1,0 +1,15 @@
+name: test
+on: [push, pull_request]
+jobs:
+  locked:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pydantic
+      - run: python3 tests/test_cart.py
+      - run: python3 tests/test_grader.py
+      - run: python3 tests/test_regrade.py
+      - run: python3 tests/test_validate.py
+      - run: python3 validate.py dataset

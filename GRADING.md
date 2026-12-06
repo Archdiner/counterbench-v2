@@ -1,0 +1,63 @@
+# GRADING.md — the locked ruleset
+
+Any change to grading semantics requires, in the same commit:
+a matching case in `tests/test_grader.py` (or `test_regrade.py`) AND
+an update to this file. If the tests don't change, neither does the grader.
+
+## 1. Normalization
+
+- `sku_id` and modifier ids are canonicalized through `menu.json` aliases at
+  the state machine, before grading. The grader sees canonical ids only.
+- Default mods (`menu.items[].default_mods`) are cashier defaults, not
+  customizations. They are stripped from BOTH sides before comparison —
+  echoing "sauce" on a standard burger is never an error.
+- Comparison is a multiset over `(sku_id, qty, sorted_mods)`. Two identical
+  `(sku, mods)` lines merge by qty at the state machine; the grader compares
+  multisets, so `(fries×1)+(fries×1)` ≠ `(fries×2)`.
+
+## 2. exact_match — the headline
+
+`final cart multiset == expected_state multiset` AND
+`emitted flags == expected_flags` (flags: `clarification:<slot>`,
+`unavailable:<phrase>`). Binary. Everything else below exists to explain
+WHY it failed, not to soften it.
+
+## 3. Partial-credit diagnostics
+
+- `item_f1` — unit-level (sku_id) precision/recall scaled by qty.
+  Heard the food, wrong or not.
+- `mod_f1` — macro F1 over non-default mod sets on sku-matched lines.
+  Unmatched lines score 0 toward the divisor.
+- `tap_distance` — min UI edits to repair the final cart:
+  add/remove a line = 1, fix qty = 1, add/remove a mod = 1 each
+  (greedy sku-aware alignment; deterministic).
+
+## 4. Behavioral metrics (derived from trace.jsonl)
+
+- `latency` — `last event.t_emit_ms − header.speech_end_ms`. Anchored to
+  the VAD-stamped speech boundary, not clip length.
+- `churn` — `count(state_mutation events) / tap_distance(initial→final)`.
+  Denominator 0 → 0 if no mutations else the raw mutation count.
+- `phantom` — any NON-final snapshot contained a sku or mod absent from
+  BOTH initial_state and expected_state.
+- `cop_out` — emitted `clarification`/`unavailable`, or emitted nothing,
+  on a task with non-empty expected_state and no expected_flags.
+- `guessing` — emitted `state_mutation` on a task with empty
+  expected_state AND expected_flags (gold says: nothing is orderable).
+  Failed off-schema attempts (e.g. off-menu adds) are counted separately
+  as `parse_error` events.
+- `parse_errors` — count of events whose call failed schema validation.
+
+## 5. Aggregate statistics
+
+- `pass@1` — mean exact over all trials, 95% Wilson interval.
+- `pass^k` — fraction of tasks where EVERY trial passed (flakiness).
+- `McNemar` — exact two-sided binomial on discordant
+  (task_id, trial_idx) pairs between two systems.
+- Latency reported as P50/P95 across trials.
+
+## 6. What the grader never does
+
+- Judge with an LLM. Anywhere.
+- Read mid-clip state — only the FINAL snapshot and flags are graded.
+- Normalize differently per split. One ruleset, one contract.

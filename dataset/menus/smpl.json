@@ -1,0 +1,25 @@
+{
+  "menu_id": "smpl",
+  "items": [
+    {"id": "double_smash", "name": "Double Smash Burger",
+     "aliases": ["double", "double burger", "double smash burger"],
+     "required_slots": [], "default_mods": ["sauce", "onions", "pickles"]},
+    {"id": "triple_smash", "name": "Triple Smash Burger",
+     "aliases": ["triple"], "required_slots": [], "default_mods": ["sauce", "onions", "pickles"]},
+    {"id": "fries", "name": "Fries", "aliases": ["fry"], "required_slots": [], "default_mods": []},
+    {"id": "loaded_fries", "name": "Loaded Fries", "aliases": ["loaded fry"],
+     "required_slots": [], "default_mods": ["cheese_sauce"]}
+  ],
+  "modifiers": [
+    {"id": "just_cheese", "aliases": ["plain", "only cheese", "just cheese"]},
+    {"id": "everything", "aliases": ["the works", "all toppings"]},
+    {"id": "no_onions", "aliases": ["without onions", "hold the onions", "no onion"]},
+    {"id": "no_pickles", "aliases": ["without pickles", "no pickle"]},
+    {"id": "no_sauce", "aliases": ["without sauce", "plain no sauce"]},
+    {"id": "cheese_sauce", "aliases": []},
+    {"id": "sauce", "aliases": []},
+    {"id": "onions", "aliases": ["onion"]},
+    {"id": "pickles", "aliases": ["pickle"]},
+    {"id": "avocado", "aliases": ["avo"]}
+  ]
+}

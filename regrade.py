@@ -1,0 +1,227 @@
+"""CounterBench v2 — deterministic regrade. THE ONLY place metrics live.
+
+  python3 regrade.py traces/ --dataset dataset/
+  python3 regrade.py traces/ --dataset dataset/ --compare sysA sysB
+
+Every number on the leaderboard is reproduced strictly from committed
+trace.jsonl files + frozen task fixtures. No inference, no LLM judges.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from math import comb, sqrt
+from pathlib import Path
+
+from cart import Cart
+from grader import exact_match, item_f1, mod_f1, tap_distance
+from schemas import OutcomeType, TaskFixture, load_menu, load_task, load_trace
+
+
+# ---------- per-trace analysis ----------
+
+def emitted_flags(trace) -> list[str]:
+    flags = []
+    for e in trace.events:
+        if e.outcome_type == OutcomeType.clarification:
+            flags.append(f"clarification:{e.raw_call.args.get('missing_slot', '')}")
+        elif e.outcome_type == OutcomeType.unavailable:
+            flags.append(f"unavailable:{e.raw_call.args.get('raw_phrase', '')}")
+    return flags
+
+
+def final_state(trace, task: TaskFixture):
+    if not trace.events:
+        return task.initial_state
+    return trace.events[-1].state_after
+
+
+def post_speech_latency_ms(trace) -> float | None:
+    if not trace.events:
+        return None
+    return max(trace.events[-1].t_emit_ms - trace.header.speech_end_ms, 0)
+
+
+def state_churn(trace, task: TaskFixture, menu) -> float | None:
+    """mutations emitted / min edits to reach the emitted final state."""
+    muts = sum(1 for e in trace.events if e.outcome_type == OutcomeType.state_mutation)
+    need = tap_distance(task.initial_state, final_state(trace, task))
+    if need == 0:
+        return 0.0 if muts == 0 else float(muts)
+    return muts / need
+
+
+def phantom_flash(trace, task: TaskFixture) -> bool:
+    """Any intermediate snapshot contained a sku/mod absent from BOTH
+    initial_state and expected_state."""
+    keep = {l.sku_id for l in task.initial_state} | {l.sku_id for l in task.expected_state}
+    keep_mods = set()
+    for l in task.initial_state + task.expected_state:
+        keep_mods |= set(l.mods)
+    for e in trace.events[:-1]:  # final state isn't a "flash"
+        for ln in e.state_after:
+            if ln.sku_id not in keep or set(ln.mods) - keep_mods:
+                return True
+    return False
+
+
+def cop_out(trace, task: TaskFixture) -> bool:
+    """Bailed on a task whose gold is a complete order."""
+    if not task.expected_state or task.expected_flags:
+        return False
+    if not trace.events:
+        return True  # empty_noop
+    return any(e.outcome_type in (OutcomeType.clarification,
+                                  OutcomeType.unavailable) for e in trace.events)
+
+
+def guessed(trace, task: TaskFixture) -> bool:
+    """Mutated state on a task gold expects to be un-orderable
+    (empty expected_state + expected_flags). Off-menu add *attempts*
+    that fail schema validation surface separately as parse_errors."""
+    if not task.expected_flags or task.expected_state:
+        return False
+    return any(e.outcome_type == OutcomeType.state_mutation for e in trace.events)
+
+
+# ---------- aggregation ----------
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    den = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / den
+    w = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return (max(0.0, c - w), min(1.0, c + w))
+
+
+def mcnemar_p(b: int, c: int) -> float:
+    """Exact two-sided binomial p on discordant pairs."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    k = min(b, c)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(0, k + 1)) / 2 ** n)
+
+
+def per_trace_row(trace, task, menu) -> dict:
+    st = final_state(trace, task)
+    fl = emitted_flags(trace)
+    return {
+        "task_id": trace.header.task_id,
+        "system_id": trace.header.system_id,
+        "trial_idx": trace.header.trial_idx,
+        "exact": float(exact_match(st, fl, task, menu)),
+        "item_f1": item_f1(st, task),
+        "mod_f1": mod_f1(st, task, menu),
+        "tap_distance": tap_distance(st, task.expected_state, menu),
+        "latency_ms": post_speech_latency_ms(trace),
+        "churn": state_churn(trace, task, menu),
+        "phantom": phantom_flash(trace, task),
+        "cop_out": cop_out(trace, task),
+        "guessed": guessed(trace, task),
+        "parse_errors": sum(1 for e in trace.events if e.parse_error),
+        "stop_reason": trace.header.stop_reason,
+    }
+
+
+def aggregate(rows: list[dict]) -> dict:
+    by_sys: dict[str, list[dict]] = {}
+    for r in rows:
+        by_sys.setdefault(r["system_id"], []).append(r)
+
+    board = {}
+    for sys_id, rs in by_sys.items():
+        # pass@1: mean exact over trials
+        n, k = len(rs), sum(r["exact"] for r in rs)
+        lo, hi = wilson(int(k), n)
+        # pass^k: all trials of each task pass
+        by_task: dict[str, list[dict]] = {}
+        for r in rs:
+            by_task.setdefault(r["task_id"], []).append(r)
+        pk = sum(all(t["exact"] == 1.0 for t in v) for v in by_task.values()) / len(by_task)
+        lat = sorted(r["latency_ms"] for r in rs if r["latency_ms"] is not None)
+        board[sys_id] = {
+            "n_trials": n, "n_tasks": len(by_task),
+            "pass_at_1": k / n, "ci95": [lo, hi],
+            "pass_all_trials": pk,
+            "item_f1": statistics.mean(r["item_f1"] for r in rs),
+            "mod_f1": statistics.mean(r["mod_f1"] for r in rs),
+            "tap_distance": statistics.mean(r["tap_distance"] for r in rs),
+            "latency_p50_ms": statistics.median(lat) if lat else None,
+            "latency_p95_ms": lat[int(0.95 * (len(lat) - 1))] if lat else None,
+            "churn": statistics.mean(r["churn"] for r in rs if r["churn"] is not None) if any(r["churn"] is not None for r in rs) else None,
+            "phantom_rate": sum(r["phantom"] for r in rs) / n,
+            "cop_out_rate": sum(r["cop_out"] for r in rs) / n,
+            "guessing_rate": sum(r["guessed"] for r in rs) / n,
+            "parse_error_rate": sum(r["parse_errors"] for r in rs) / n,
+        }
+    return board
+
+
+def compare(rows: list[dict], a: str, b: str) -> dict:
+    """Paired McNemar on matching (task_id, trial_idx)."""
+    def vec(s):
+        return {(r["task_id"], r["trial_idx"]): r["exact"] for r in rows if r["system_id"] == s}
+    va, vb = vec(a), vec(b)
+    disc = [(va[k], vb[k]) for k in va.keys() & vb.keys() if va[k] != vb[k]]
+    bc = sum(1 for x, y in disc if x == 1.0), sum(1 for x, y in disc if x == 0.0)
+    return {"a": a, "b": b, "a_only": bc[0], "b_only": bc[1],
+            "discordant": len(disc), "p": mcnemar_p(bc[0], bc[1])}
+
+
+# ---------- cli ----------
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("traces", type=Path, help="dir of trace.jsonl files")
+    ap.add_argument("--dataset", type=Path, default=Path("dataset"))
+    ap.add_argument("--compare", nargs=2, metavar=("SYS_A", "SYS_B"))
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+
+    menus = {p.stem: load_menu(p) for p in (args.dataset / "menus").glob("*.json")}
+    tasks = {p.parent.name: load_task(p)
+             for p in (args.dataset / "tasks").glob("*/task.json")}
+
+    rows, skipped = [], []
+    for tp in sorted(args.traces.rglob("*.jsonl")):
+        trace = load_trace(tp)
+        task = tasks.get(trace.header.task_id)
+        if task is None:
+            skipped.append((tp.name, trace.header.task_id))
+            continue
+        rows.append(per_trace_row(trace, task, menus[task.menu_id]))
+
+    board = aggregate(rows)
+    out = {"board": board, "rows": rows, "skipped": skipped}
+    if args.compare:
+        out["compare"] = compare(rows, *args.compare)
+
+    if args.json:
+        print(json.dumps(out, indent=2, default=str))
+        return 0
+
+    hdr = f"{'system':<24} {'pass@1':>7} {'CI95':>15} {'pass^k':>7} {'itemF1':>7} {'modF1':>7} {'tap':>5} {'p50ms':>7} {'copout':>7} {'guess':>6} {'phant':>6}"
+    print(hdr)
+    print("-" * len(hdr))
+    for s, b in sorted(board.items(), key=lambda kv: -kv[1]["pass_at_1"]):
+        ci = f"{b['ci95'][0]*100:.1f}-{b['ci95'][1]*100:.1f}%"
+        lat = f"{b['latency_p50_ms']:.0f}" if b["latency_p50_ms"] is not None else "-"
+        print(f"{s:<24} {b['pass_at_1']*100:>6.1f}% {ci:>15} {b['pass_all_trials']*100:>6.1f}% "
+              f"{b['item_f1']*100:>6.1f} {b['mod_f1']*100:>6.1f} {b['tap_distance']:>5.2f} "
+              f"{lat:>7} {b['cop_out_rate']*100:>6.1f} {b['guessing_rate']*100:>5.1f} {b['phantom_rate']*100:>5.1f}")
+    for nm, tid in skipped:
+        print(f"skipped (no fixture): {nm} task={tid}")
+    if args.compare:
+        c = out["compare"]
+        print(f"\nMcNemar {c['a']} vs {c['b']}: {c['a_only']}/{c['b_only']} "
+              f"discordant, p={c['p']:.4f}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
