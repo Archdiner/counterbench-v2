@@ -77,13 +77,16 @@ def phantom_flash(trace, task: TaskFixture) -> bool:
 
 
 def cop_out(trace, task: TaskFixture) -> bool:
-    """Bailed on a task whose gold is a complete order."""
+    """Bailed on a task whose gold is a complete order — asked a question,
+    flagged something, or emitted nothing actionable (empty_noop counts:
+    silence on a valid order IS a bail)."""
     if not task.expected_state or task.expected_flags:
         return False
     if not trace.events:
-        return True  # empty_noop
+        return True
     return any(e.outcome_type in (OutcomeType.clarification,
-                                  OutcomeType.unavailable) for e in trace.events)
+                                  OutcomeType.unavailable,
+                                  OutcomeType.empty_noop) for e in trace.events)
 
 
 def guessed(trace, task: TaskFixture) -> bool:
