@@ -66,12 +66,20 @@ class Menu(BaseModel):
 
 # ---------- task fixture ----------
 
+PRIMARY_TAGS = frozenset({
+    "clean-base", "mod-binding", "rollback", "stateful-edit",
+    "offmenu", "clarify-required", "negative-control",
+})
+
+
 class TaskMeta(BaseModel):
-    acoustic_category: str = ""
+    acoustic_category: str = ""   # r0-clean | r1-busy-counter | r2-heavy-floor | r3-crosstalk | r4-degraded-channel
     snr_db: float | None = None
     speaker_count: int = 1
     speech_end_ms: int = Field(ge=0)
-    event_tags: list[str] = Field(default_factory=list)
+    event_tags: list[str] = Field(default_factory=list)  # exactly one PRIMARY_TAGS entry
+    subtype: str = ""             # e.g. coref|synonym, update|remove|swap, missing-slot|alias-ambig
+    audio_origin: str = ""        # human | wild | tts:<provider> | fixture
 
 
 class TaskFixture(BaseModel):

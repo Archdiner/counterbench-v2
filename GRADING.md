@@ -36,7 +36,7 @@ WHY it failed, not to soften it.
 
 - `latency` — `last event.t_emit_ms − header.speech_end_ms`. Anchored to
   the VAD-stamped speech boundary, not clip length.
-- `churn` — `count(state_mutation events) / tap_distance(initial→final)`.
+- `churn` — `count(state_mutation events) / max(1, tap_distance(initial→expected_state))`. Denominator is the work a PERFECT system must do, floored at 1 — never distance to the system's own emitted state (hallucinating N wrong items in one shot would otherwise score a fraudulent 1.0, and flash+delete on a noop task divides by zero).
   Denominator 0 → 0 if no mutations else the raw mutation count.
 - `phantom` — any NON-final snapshot contained a sku or mod absent from
   BOTH initial_state and expected_state.

@@ -44,12 +44,16 @@ def post_speech_latency_ms(trace) -> float | None:
     return max(trace.events[-1].t_emit_ms - trace.header.speech_end_ms, 0)
 
 
-def state_churn(trace, task: TaskFixture, menu) -> float | None:
-    """mutations emitted / min edits to reach the emitted final state."""
+def state_churn(trace, task: TaskFixture, menu) -> float:
+    """Wasted-work ratio: mutations emitted / min edits a PERFECT system
+    needs (initial -> expected_state). Denominator floored at 1.
+
+    Why not distance to the EMITTED final state: a model hallucinating
+    4 wrong burgers in one shot would score a "perfect" 1.0 against its
+    own garbage, and a phantom flash+delete on a noop task divides by
+    zero. Anchoring on the gold target exposes both."""
     muts = sum(1 for e in trace.events if e.outcome_type == OutcomeType.state_mutation)
-    need = tap_distance(task.initial_state, final_state(trace, task))
-    if need == 0:
-        return 0.0 if muts == 0 else float(muts)
+    need = max(1, tap_distance(task.initial_state, task.expected_state, menu))
     return muts / need
 
 

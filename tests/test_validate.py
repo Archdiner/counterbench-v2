@@ -26,7 +26,7 @@ def wav(path, speech_ms, tail_ms, rate=16000, ch=1):
         w.setnchannels(ch); w.setsampwidth(2); w.setframerate(rate)
         w.writeframes(struct.pack(f"<{len(samples)}h", *samples))
 
-def fixture(dir_, speech=1500, tail=1000, end_ms=1500, rate=16000, ch=1, sku="fries"):
+def fixture(dir_, speech=1500, tail=1000, end_ms=1500, rate=16000, ch=1, sku="fries", tags=None, origin="fixture"):
     d = pathlib.Path(dir_)
     d.mkdir(parents=True, exist_ok=True)
     wav(d / "clip.wav", speech, tail, rate, ch)
@@ -35,9 +35,10 @@ def fixture(dir_, speech=1500, tail=1000, end_ms=1500, rate=16000, ch=1, sku="fr
         "initial_state": [],
         "expected_state": [{"sku_id": sku, "qty": 1, "mods": []}],
         "expected_flags": [],
-        "metadata": {"acoustic_category": "quiet", "snr_db": None,
+        "metadata": {"acoustic_category": "r0-clean", "snr_db": None,
                      "speaker_count": 1, "speech_end_ms": end_ms,
-                     "event_tags": ["clear"]}}))
+                     "event_tags": tags or ["clean-base"], "subtype": "",
+                     "audio_origin": origin}}))
     return d
 
 def run(name, fn):
@@ -88,4 +89,23 @@ with tempfile.TemporaryDirectory() as td:
     run("unknown sku rejected", t_unknown_sku_rejected)
     run("VAD finds speech end", t_speech_end_detected)
     run("--stamp fixes fixture", t_stamp_fixes)
-    print("7/7 validator cases pass")
+    def t_bad_tags_rejected():
+        d = fixture(f"{td}/badtag", tags=["rollback", "offmenu"])
+        assert any("primary event tag" in e for e in check_task(d, menus))
+        d2 = fixture(f"{td}/oldtag", tags=["clear"])
+        assert any("primary event tag" in e for e in check_task(d2, menus))
+
+    def t_bad_origin_rejected():
+        d = fixture(f"{td}/noorigin", origin="")
+        assert any("audio_origin" in e for e in check_task(d, menus))
+        d2 = fixture(f"{td}/ttsok", origin="tts:openai")
+        assert check_task(d2, menus) == []
+
+    def t_stateful_needs_initial_state():
+        d = fixture(f"{td}/stateful-empty", tags=["stateful-edit"])
+        assert any("initial_state" in e for e in check_task(d, menus))
+
+    run("tag taxonomy enforced", t_bad_tags_rejected)
+    run("audio_origin enforced", t_bad_origin_rejected)
+    run("stateful-edit needs initial_state", t_stateful_needs_initial_state)
+    print("10/10 validator cases pass")

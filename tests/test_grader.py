@@ -109,4 +109,15 @@ run("mod_f1 per-line", t_mod_f1)
 run("mod_f1 default echo safe", t_mod_f1_default_echo)
 run("empty-gold task", t_empty_gold)
 run("tap distance cold start", t_tap_empty_to_gold)
-print("12/12 grader cases pass")
+
+def t_offmenu_rejected_add_still_fails():
+    # milkshake-only clip: model attempts add_item("milkshake") -> schema
+    # rejected as parse_error -> cart stays empty. Empty cart alone must NOT
+    # pass: expected_flags requires the unavailable flag.
+    t = task([], flags=["unavailable:milkshake"])
+    assert not exact_match([], [], t, MENU)                       # no flag -> fail
+    assert exact_match([], ["unavailable:milkshake"], t, MENU)    # flag -> pass
+    assert not exact_match([], ["unavailable:shake"], t, MENU)    # wrong phrase -> fail
+
+run("off-menu rejected add + missing flag fails", t_offmenu_rejected_add_still_fails)
+print("13/13 grader cases pass")

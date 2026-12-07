@@ -2,10 +2,37 @@
   "task_id": "t-edit-01",
   "audio_path": "clip.wav",
   "menu_id": "smpl",
-  "initial_state": [{"sku_id": "double_smash", "qty": 1, "mods": []},
-                    {"sku_id": "fries", "qty": 1, "mods": []}],
-  "expected_state": [{"sku_id": "double_smash", "qty": 1, "mods": ["just_cheese"]}],
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "just_cheese"
+      ]
+    }
+  ],
   "expected_flags": [],
-  "metadata": {"acoustic_category": "quiet", "snr_db": null, "speaker_count": 1,
-               "speech_end_ms": 1500, "event_tags": ["rollback", "coreference"]}
+  "metadata": {
+    "acoustic_category": "quiet",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 1500,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "update",
+    "audio_origin": "fixture"
+  }
 }

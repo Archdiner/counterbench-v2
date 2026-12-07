@@ -135,6 +135,17 @@ def check_task(task_dir: Path, menus: dict[str, Menu]) -> list[str]:
     for f in task.expected_flags:
         if not (f.startswith("clarification:") or f.startswith("unavailable:")):
             errs.append(f"{task.task_id}: malformed expected_flag {f!r}")
+
+    from schemas import PRIMARY_TAGS
+    primaries = [t for t in task.metadata.event_tags if t in PRIMARY_TAGS]
+    if len(primaries) != 1:
+        errs.append(f"{task.task_id}: needs exactly one primary event tag "
+                    f"(got {primaries or task.metadata.event_tags})")
+    origin = task.metadata.audio_origin
+    if not (origin in ("human", "wild", "fixture") or origin.startswith("tts:")):
+        errs.append(f"{task.task_id}: audio_origin {origin!r} must be human|wild|fixture|tts:<provider>")
+    if task.metadata.event_tags and "stateful-edit" in task.metadata.event_tags and not task.initial_state:
+        errs.append(f"{task.task_id}: stateful-edit tag but initial_state is empty")
     return errs
 
 

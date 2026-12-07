@@ -71,4 +71,46 @@ run("post-speech latency", t_latency)
 run("parse errors counted", t_parse_errors)
 run("McNemar paired", t_mcnemar)
 run("Wilson CI sane", t_ci)
-print("7/7 regrade checks pass")
+
+def t_churn_anchored_on_gold():
+    from schemas import CartLine, TaskFixture, TaskMeta, TraceHeader, TraceEvent, OutcomeType, RawCall, Trace
+    from regrade import state_churn
+    smpl = menus["smpl"]
+    def mk(initial, expected):
+        return TaskFixture(task_id="x", audio_path="a.wav", menu_id="smpl",
+                           initial_state=initial, expected_state=expected,
+                           metadata=TaskMeta(speech_end_ms=1000))
+    def ev(i, st):
+        return TraceEvent(t_emit_ms=100*i, audio_cursor_ms=0,
+                          outcome_type=OutcomeType.state_mutation,
+                          raw_call=RawCall(name="add_item", args={}), state_after=st)
+    def tr(events):
+        return Trace(header=TraceHeader(task_id="x", system_id="s", trial_idx=0,
+                                        t_audio_end_ms=1000, speech_end_ms=1000), events=events)
+    L = lambda s,q,m=None: CartLine(sku_id=s, qty=q, mods=m or [])
+
+    # perfect: 1 mutation for a 1-item cold order -> 1.0
+    t = mk([], [L("fries",1)])
+    assert state_churn(tr([ev(1,[L("fries",1)])]), t, smpl) == 1.0
+
+    # hallucinated 4 wrong burgers in one shot on a 1-item order:
+    # need = 1 edit to gold, muts = 4 -> 4.0, NOT a "perfect" 1.0
+    bad = [L("double_smash",4)]
+    assert state_churn(tr([ev(1,bad),ev(2,bad),ev(3,bad),ev(4,bad)]), t, smpl) == 4.0
+
+    # noop task + phantom flash then delete: need floored to 1, 2 muts -> 2.0
+    noop = mk([], [])
+    events = [ev(1,[L("fries",1)]), ev(2,[])]
+    assert state_churn(tr(events), noop, smpl) == 2.0
+
+    # stateful edit: swap fries for double = remove+add = 2 edits needed;
+    # a 2-mutation perfect trace -> 1.0, a 4-mutation sloppy trace -> 2.0
+    st = mk([L("fries",1)], [L("double_smash",1)])
+    perfect = [ev(1,[]), ev(2,[L("double_smash",1)])]
+    assert state_churn(tr(perfect), st, smpl) == 1.0
+    sloppy = [ev(1,[L("fries",1),L("double_smash",1)]), ev(2,[L("fries",1)]),
+              ev(3,[]), ev(4,[L("double_smash",1)])]
+    assert state_churn(tr(sloppy), st, smpl) == 2.0
+
+run("churn anchored on gold, no div-zero", t_churn_anchored_on_gold)
+print("8/8 regrade checks pass")
