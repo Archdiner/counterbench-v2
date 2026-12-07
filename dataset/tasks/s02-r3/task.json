@@ -1,0 +1,43 @@
+{
+  "task_id": "s02-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "just_cheese"
+      ]
+    },
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "everything"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 5.62,
+    "speaker_count": 1,
+    "speech_end_ms": 5237,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "coref",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r3",
+      "master": "s02-r0",
+      "seed": 0,
+      "bed": "bed_talker_r3",
+      "target_sir_db": 5.62,
+      "achieved_sir_db": 5.62,
+      "wav_sha256": "d5ec878bdd9f14ff4d3daad1c96303d6e4256f2c8fc74f6437bea5ec6901cf99"
+    }
+  }
+}

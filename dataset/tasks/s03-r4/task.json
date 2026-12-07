@@ -1,0 +1,36 @@
+{
+  "task_id": "s03-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "iced",
+        "less_ice",
+        "medium"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 4059,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "synonym",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r4",
+      "master": "s03-r0",
+      "seed": 0,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "d0b9ddb23dd2a2e56abb05e5804d6ca787384328be2b2b36dbc93cf025994aa1"
+    }
+  }
+}

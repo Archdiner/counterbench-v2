@@ -1,0 +1,50 @@
+{
+  "task_id": "s05-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "just_cheese"
+      ]
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2960,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "update",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r4",
+      "master": "s05-r0",
+      "seed": 0,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "2a88eee6a19dfc91f75883d1c54a0462f63e0d7d23145ff00b2d5bb1afc84288"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "task_id": "s07-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [
+    "unavailable:chocolate milkshake"
+  ],
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 0.0,
+    "speaker_count": 1,
+    "speech_end_ms": 2720,
+    "event_tags": [
+      "offmenu"
+    ],
+    "subtype": "",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r2",
+      "master": "s07-r0",
+      "seed": 0,
+      "bed": "bed_floor_r2",
+      "target_snr_db": 0.0,
+      "achieved_snr_db": 0.0,
+      "wav_sha256": "5a9af36830ae38d407b4d535643225836ec1804b56a9ec975f9f9a32f74fb140"
+    }
+  }
+}

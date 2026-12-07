@@ -1,0 +1,28 @@
+{
+  "task_id": "s08-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [
+    "clarification:size"
+  ],
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2654,
+    "event_tags": [
+      "clarify-required"
+    ],
+    "subtype": "missing-slot",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r4",
+      "master": "s08-r0",
+      "seed": 0,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "89faeb97ce85988fbd23462910d9ea014a547ea525a64513f2139c89961af8dc"
+    }
+  }
+}

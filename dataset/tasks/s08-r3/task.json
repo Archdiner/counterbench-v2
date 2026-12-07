@@ -1,0 +1,30 @@
+{
+  "task_id": "s08-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [
+    "clarification:size"
+  ],
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 0.88,
+    "speaker_count": 1,
+    "speech_end_ms": 2654,
+    "event_tags": [
+      "clarify-required"
+    ],
+    "subtype": "missing-slot",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r3",
+      "master": "s08-r0",
+      "seed": 0,
+      "bed": "bed_talker_r3",
+      "target_sir_db": 0.88,
+      "achieved_sir_db": 0.88,
+      "wav_sha256": "6e6c581baaba003384134440f6a50e543bfc4a08037405795dd54bdb160c8a51"
+    }
+  }
+}

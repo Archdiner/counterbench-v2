@@ -1,0 +1,28 @@
+{
+  "task_id": "s10-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 4.08,
+    "speaker_count": 1,
+    "speech_end_ms": 2780,
+    "event_tags": [
+      "negative-control"
+    ],
+    "subtype": "question",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r3",
+      "master": "s10-r0",
+      "seed": 0,
+      "bed": "bed_talker_r3",
+      "target_sir_db": 4.08,
+      "achieved_sir_db": 4.08,
+      "wav_sha256": "491c64bc1546c49e41b257a227cd8a6f1b448ba4ec0d68e3aae6a38598b2fb0b"
+    }
+  }
+}

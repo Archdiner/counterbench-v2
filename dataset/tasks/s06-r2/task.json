@@ -1,0 +1,45 @@
+{
+  "task_id": "s06-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "fries",
+      "qty": 2,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 2.72,
+    "speaker_count": 1,
+    "speech_end_ms": 1942,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "remove",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r2",
+      "master": "s06-r0",
+      "seed": 0,
+      "bed": "bed_floor_r2",
+      "target_snr_db": 2.72,
+      "achieved_snr_db": 2.72,
+      "wav_sha256": "634360ad2e8797aa42d21f24c5af281ab10a63adec68b793d08c1eda06aab0b7"
+    }
+  }
+}

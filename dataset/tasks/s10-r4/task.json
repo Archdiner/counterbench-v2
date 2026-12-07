@@ -1,0 +1,26 @@
+{
+  "task_id": "s10-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2780,
+    "event_tags": [
+      "negative-control"
+    ],
+    "subtype": "question",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r4",
+      "master": "s10-r0",
+      "seed": 0,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "1cd2d1da6f32e625bf810a03c91c7c843ec23bfabd5e5c0cd2fd4ae9d21b126d"
+    }
+  }
+}

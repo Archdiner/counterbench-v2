@@ -1,0 +1,38 @@
+{
+  "task_id": "s03-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "iced",
+        "less_ice",
+        "medium"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 5.34,
+    "speaker_count": 1,
+    "speech_end_ms": 4059,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "synonym",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r3",
+      "master": "s03-r0",
+      "seed": 0,
+      "bed": "bed_talker_r3",
+      "target_sir_db": 5.34,
+      "achieved_sir_db": 5.34,
+      "wav_sha256": "1848cd872b5e07d7c93d553b879eb08fb0b1c76db2cab5df4f0d6df584477866"
+    }
+  }
+}

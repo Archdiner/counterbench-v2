@@ -1,0 +1,32 @@
+{
+  "task_id": "s04-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 5992,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r4",
+      "master": "s04-r0",
+      "seed": 0,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "f8d162763fcb72999590d2b0e23cd0d95c236ed9943fd81f7093b38b7c52cd02"
+    }
+  }
+}

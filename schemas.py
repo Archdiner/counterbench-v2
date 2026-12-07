@@ -82,7 +82,8 @@ class TaskMeta(BaseModel):
     speech_end_ms: int = Field(ge=0)
     event_tags: list[str] = Field(default_factory=list)  # exactly one PRIMARY_TAGS entry
     subtype: str = ""             # e.g. coref|synonym, update|remove|swap, missing-slot|alias-ambig
-    audio_origin: str = ""        # human | wild | tts:<provider> | fixture
+    audio_origin: str = ""        # human_studio | human_wild | fixture | tts:<provider>
+    recipe: dict = Field(default_factory=dict)  # degradation recipe + sha256 pins (regime renders)
 
 
 class TaskFixture(BaseModel):

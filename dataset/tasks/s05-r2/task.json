@@ -1,0 +1,52 @@
+{
+  "task_id": "s05-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "just_cheese"
+      ]
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 0.27,
+    "speaker_count": 1,
+    "speech_end_ms": 2960,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "update",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r2",
+      "master": "s05-r0",
+      "seed": 0,
+      "bed": "bed_floor_r2",
+      "target_snr_db": 0.27,
+      "achieved_snr_db": 0.27,
+      "wav_sha256": "5bbaed232ab935a2ec4cb3b80a3174766a3f7a99cfd113cdfcae8289e396b438"
+    }
+  }
+}

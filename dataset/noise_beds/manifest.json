@@ -1,0 +1,104 @@
+{
+  "selection": "machine energy-scan, not human-verified",
+  "sources": {
+    "rec24": {
+      "file": "/Users/asadr/Desktop/evals-hackathon/data/real/rec24/full.m4a",
+      "venue": "SMPL Burger",
+      "sha256_16khz_mono_decode": "9fe04bc3bd89fc2e25a712600f28373e7e8b5d132906cafefebeafaf1b3893d8"
+    },
+    "rec25": {
+      "file": "/Users/asadr/Desktop/evals-hackathon/data/real/rec25/full.mp3",
+      "venue": "Qahwah House",
+      "sha256_16khz_mono_decode": "fe8bc9d7f8dd6ea5d1e19f39eef29bdee4da7f217102616bea2c9eef94247863"
+    }
+  },
+  "beds": {
+    "bed_cafe_r1": {
+      "file": "bed_cafe_r1.wav",
+      "source_recording": "rec25",
+      "windows_s": [
+        [
+          36.5,
+          38.2
+        ],
+        [
+          45.9,
+          47.9
+        ],
+        [
+          538.4,
+          539.9
+        ],
+        [
+          1229.3,
+          1231.9
+        ],
+        [
+          1736.5,
+          1738.2
+        ],
+        [
+          2328.9,
+          2333.6
+        ]
+      ],
+      "duration_s": 13.95,
+      "sha256": "d9afb0869df59c81328ce1dfdf458daafb779d585a2efae6a55c0d6dec99de41",
+      "character": "cafe ambient room tone"
+    },
+    "bed_floor_r2": {
+      "file": "bed_floor_r2.wav",
+      "source_recording": "rec24",
+      "windows_s": [
+        [
+          562.6,
+          566.3
+        ],
+        [
+          668.1,
+          669.8
+        ],
+        [
+          679.2,
+          681.9
+        ],
+        [
+          694.4,
+          697.0
+        ],
+        [
+          747.8,
+          749.4
+        ],
+        [
+          759.9,
+          766.8
+        ]
+      ],
+      "duration_s": 18.95,
+      "sha256": "3d6fc4f2dbf82f7d84336f45bdc44a30ac7ed78d0272486269702191cf4f9130",
+      "character": "grill/crowd heavy floor"
+    },
+    "bed_talker_r3": {
+      "file": "bed_talker_r3.wav",
+      "source_recording": "rec25",
+      "windows_s": [
+        [
+          251.8,
+          256.2
+        ],
+        [
+          325.5,
+          329.8
+        ],
+        [
+          2138.3,
+          2142.3
+        ]
+      ],
+      "duration_s": 12.6,
+      "sha256": "386b29089aa921542e96cf15db47b08baebabfee918dc3045e42fd70753600c9",
+      "character": "competing counter speech"
+    }
+  }
+}

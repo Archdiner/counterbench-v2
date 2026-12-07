@@ -1,0 +1,28 @@
+{
+  "task_id": "s10-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 1.69,
+    "speaker_count": 1,
+    "speech_end_ms": 2780,
+    "event_tags": [
+      "negative-control"
+    ],
+    "subtype": "question",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r2",
+      "master": "s10-r0",
+      "seed": 0,
+      "bed": "bed_floor_r2",
+      "target_snr_db": 1.69,
+      "achieved_snr_db": 1.69,
+      "wav_sha256": "4de5df903ad50469678da42fe299b0e82e996b2250437ad2a6ac9166d6178687"
+    }
+  }
+}

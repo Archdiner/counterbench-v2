@@ -1,0 +1,38 @@
+{
+  "task_id": "s03-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "iced",
+        "less_ice",
+        "medium"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 3.86,
+    "speaker_count": 1,
+    "speech_end_ms": 4059,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "synonym",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r2",
+      "master": "s03-r0",
+      "seed": 0,
+      "bed": "bed_floor_r2",
+      "target_snr_db": 3.86,
+      "achieved_snr_db": 3.86,
+      "wav_sha256": "46564acd45a2daa6b72341d75e116ac004d24fcb6ff2b46047eca3646e750adb"
+    }
+  }
+}

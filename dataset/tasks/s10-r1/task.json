@@ -1,0 +1,28 @@
+{
+  "task_id": "s10-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 10.83,
+    "speaker_count": 1,
+    "speech_end_ms": 2780,
+    "event_tags": [
+      "negative-control"
+    ],
+    "subtype": "question",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r1",
+      "master": "s10-r0",
+      "seed": 0,
+      "bed": "bed_cafe_r1",
+      "target_snr_db": 10.83,
+      "achieved_snr_db": 10.83,
+      "wav_sha256": "dc1f4736c7e7bca6ae1622ed191f4c1827c92cef8731c1031320cbcecc546dcd"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "task_id": "s04-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 8.51,
+    "speaker_count": 1,
+    "speech_end_ms": 5992,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "fixture",
+    "recipe": {
+      "regime": "r1",
+      "master": "s04-r0",
+      "seed": 0,
+      "bed": "bed_cafe_r1",
+      "target_snr_db": 8.51,
+      "achieved_snr_db": 8.51,
+      "wav_sha256": "ca6dd783d2273139953f280fb537f3459cab9be0ecd1c77f05972c940f7ad257"
+    }
+  }
+}
