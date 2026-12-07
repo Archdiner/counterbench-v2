@@ -1,0 +1,2 @@
+{"task_id":"t-clear-01","system_id":"inkling-batch","trial_idx":0,"t_start_ms":0,"t_audio_end_ms":2500,"speech_end_ms":1500,"stop_reason":"completed","usage":{"completion_tokens":45,"prompt_tokens":1107,"total_tokens":1152,"completion_tokens_details":null,"prompt_tokens_details":{"audio_tokens":null,"cached_tokens":1024}}}
+{"t_emit_ms":3220,"audio_cursor_ms":2500,"outcome_type":"empty_noop","raw_call":null,"state_after":[],"parse_error":null}

@@ -1,0 +1,27 @@
+{
+  "menu_id": "qahwah",
+  "items": [
+    {"id": "matcha_latte", "name": "Matcha Latte",
+     "aliases": ["matcha latte"], "required_slots": ["size"], "default_mods": []},
+    {"id": "strawberry_matcha", "name": "Strawberry Matcha",
+     "aliases": ["strawberry matcha latte"], "required_slots": ["size"], "default_mods": []},
+    {"id": "mango_matcha", "name": "Mango Matcha",
+     "aliases": [], "required_slots": ["size"], "default_mods": []},
+    {"id": "adeni_chai", "name": "Adeni Chai",
+     "aliases": ["adeni", "chai"], "required_slots": ["size"], "default_mods": []},
+    {"id": "iced_shaken_espresso", "name": "Iced Brown Sugar Shaken Espresso",
+     "aliases": ["shaken espresso", "brown sugar shaken espresso"],
+     "required_slots": [], "default_mods": []}
+  ],
+  "modifiers": [
+    {"id": "small", "aliases": []},
+    {"id": "medium", "aliases": []},
+    {"id": "large", "aliases": []},
+    {"id": "oat", "aliases": ["oat milk", "with oat milk"]},
+    {"id": "less_ice", "aliases": ["light ice", "light on the ice", "easy on the ice"]},
+    {"id": "less_sugar", "aliases": ["less sweet", "not too sweet", "half sweet"]},
+    {"id": "sweetener", "aliases": ["simple syrup"]},
+    {"id": "iced", "aliases": []},
+    {"id": "hot", "aliases": []}
+  ]
+}

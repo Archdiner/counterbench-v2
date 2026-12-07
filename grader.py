@@ -27,20 +27,59 @@ def normalize(lines: list[CartLine], menu: Menu) -> Counter:
     return out
 
 
+def _norm_phrase(s: str) -> str:
+    """lowercase, drop leading articles, collapse whitespace — so
+    'a chocolate milkshake' == 'Chocolate Milkshake'."""
+    parts = s.lower().split()
+    while parts and parts[0] in ("a", "an", "the"):
+        parts = parts[1:]
+    return " ".join(parts)
+
+
 def normalize_flags(emitted: list[str]) -> set[str]:
-    return set(emitted)
+    out = set()
+    for f in emitted:
+        kind, _, phrase = f.partition(":")
+        out.add(f"{kind}:{_norm_phrase(phrase)}")
+    return out
 
 
 # ---------- metrics ----------
 
+def flags_match(emitted: list[str], expected: list[str]) -> bool:
+    """unavailable: exact after normalization (item-as-spoken rule).
+    clarification: every gold slot must appear as a token in some emitted
+    clarification's missing_slot — asking for MORE detail than strictly
+    required is correct behavior, not a different answer. Extra emitted
+    flags of either kind still fail (no spam-flagging)."""
+    em, ex = normalize_flags(emitted), normalize_flags(expected)
+    em_un = {f for f in em if f.startswith("unavailable:")}
+    ex_un = {f for f in ex if f.startswith("unavailable:")}
+    if em_un != ex_un:
+        return False
+    em_cl = [f.split(":", 1)[1] for f in em if f.startswith("clarification:")]
+    ex_cl = [f.split(":", 1)[1] for f in ex if f.startswith("clarification:")]
+    if len(em_cl) != len(ex_cl):
+        return False
+    em_tokens = set()
+    for slot in em_cl:
+        em_tokens |= {t for t in slot.replace(",", " ").split() if t not in ("and", "or", "the", "a")}
+    return all(g in em_tokens for g in ex_cl)
+
+
 def exact_match(final: list[CartLine], emitted_flags: list[str],
                 task: TaskFixture, menu: Menu) -> bool:
     return (normalize(final, menu) == normalize(task.expected_state, menu)
-            and normalize_flags(emitted_flags) == normalize_flags(task.expected_flags))
+            and flags_match(emitted_flags, task.expected_flags))
 
 
 def item_f1(final: list[CartLine], task: TaskFixture) -> float:
-    """F1 over unit (sku_id) instances scaled by qty."""
+    """F1 over unit (sku_id) instances scaled by qty.
+    Both-empty (correct noop) = 1.0; empty-vs-nonempty = 0.0."""
+    if not task.expected_state:
+        return 1.0 if not final else 0.0
+    if not final:
+        return 0.0
     pred, gold = Counter(), Counter()
     for ln in final:
         pred[ln.sku_id] += ln.qty
@@ -92,6 +131,9 @@ def mod_f1(final: list[CartLine], task: TaskFixture, menu: Menu) -> float:
             scores.append(0.0)
         else:
             tp = len(pm & gm)
+            if tp == 0:
+                scores.append(0.0)
+                continue
             pr, rc = tp / len(pm), tp / len(gm)
             scores.append(2 * pr * rc / (pr + rc))
     return sum(scores) / len(scores)

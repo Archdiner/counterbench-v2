@@ -1,0 +1,25 @@
+{
+  "task_id": "s04-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "metadata": {
+    "acoustic_category": "r0-clean",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 5992,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:macos-say"
+  }
+}

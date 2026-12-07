@@ -185,6 +185,8 @@ def main() -> int:
     ap.add_argument("--dataset", type=Path, default=Path("dataset"))
     ap.add_argument("--compare", nargs=2, metavar=("SYS_A", "SYS_B"))
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--include-fixtures", action="store_true",
+                    help="include audio_origin=fixture tasks (harness self-test only)")
     args = ap.parse_args()
 
     menus = {p.stem: load_menu(p) for p in (args.dataset / "menus").glob("*.json")}
@@ -196,7 +198,11 @@ def main() -> int:
         trace = load_trace(tp)
         task = tasks.get(trace.header.task_id)
         if task is None:
-            skipped.append((tp.name, trace.header.task_id))
+            skipped.append((tp.name, trace.header.task_id, "no fixture"))
+            continue
+        # SCENARIOS.md §6: harness-test fixture audio never pools into boards
+        if task.metadata.audio_origin == "fixture" and not args.include_fixtures:
+            skipped.append((tp.name, trace.header.task_id, "fixture origin"))
             continue
         rows.append(per_trace_row(trace, task, menus[task.menu_id]))
 
@@ -218,8 +224,8 @@ def main() -> int:
         print(f"{s:<24} {b['pass_at_1']*100:>6.1f}% {ci:>15} {b['pass_all_trials']*100:>6.1f}% "
               f"{b['item_f1']*100:>6.1f} {b['mod_f1']*100:>6.1f} {b['tap_distance']:>5.2f} "
               f"{lat:>7} {b['cop_out_rate']*100:>6.1f} {b['guessing_rate']*100:>5.1f} {b['phantom_rate']*100:>5.1f}")
-    for nm, tid in skipped:
-        print(f"skipped (no fixture): {nm} task={tid}")
+    for nm, tid, why in skipped:
+        print(f"skipped ({why}): {nm} task={tid}")
     if args.compare:
         c = out["compare"]
         print(f"\nMcNemar {c['a']} vs {c['b']}: {c['a_only']}/{c['b_only']} "

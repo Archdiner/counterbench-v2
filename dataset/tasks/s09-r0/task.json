@@ -1,0 +1,21 @@
+{
+  "task_id": "s09-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [
+    "clarification:item"
+  ],
+  "metadata": {
+    "acoustic_category": "r0-clean",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2734,
+    "event_tags": [
+      "clarify-required"
+    ],
+    "subtype": "alias-ambig",
+    "audio_origin": "tts:macos-say"
+  }
+}

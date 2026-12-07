@@ -61,3 +61,18 @@ WHY it failed, not to soften it.
 - Judge with an LLM. Anywhere.
 - Read mid-clip state — only the FINAL snapshot and flags are graded.
 - Normalize differently per split. One ruleset, one contract.
+
+## Flags
+
+`unavailable:<phrase>` and `clarification:<slot>` compare exact after
+normalization (lowercase, leading articles dropped, whitespace collapsed).
+Gold uses the **item-as-spoken** rule: the phrase is what the customer
+actually asked for ("a chocolate milkshake" -> `unavailable:chocolate milkshake`),
+never a paraphrase. Systems are instructed to transcribe the request, not
+summarize it — partial phrases like `milkshake` do NOT match.
+
+`clarification:<slot>` is token-matched: every gold slot must appear as a
+word in the emitted missing_slot. Asking for more than strictly required
+("item and size" when gold needs `item`) is correct behavior. Emitting
+extra unrelated clarification flags, or none, still fails.
+

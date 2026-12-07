@@ -120,4 +120,46 @@ def t_offmenu_rejected_add_still_fails():
     assert not exact_match([], ["unavailable:shake"], t, MENU)    # wrong phrase -> fail
 
 run("off-menu rejected add + missing flag fails", t_offmenu_rejected_add_still_fails)
-print("13/13 grader cases pass")
+
+def t_flag_phrase_normalized():
+    t = task([L("double_smash", 1)], flags=["unavailable:chocolate milkshake"])
+    assert exact_match([L("double_smash", 1)], ["unavailable:chocolate milkshake"], t, MENU)
+    assert exact_match([L("double_smash", 1)], ["unavailable:A Chocolate Milkshake"], t, MENU)
+    assert exact_match([L("double_smash", 1)], ["unavailable:chocolate  milkshake"], t, MENU)
+    assert not exact_match([L("double_smash", 1)], ["unavailable:milkshake"], t, MENU)
+
+run("flag phrase normalized, item-as-spoken", t_flag_phrase_normalized)
+
+def t_mod_f1_disjoint_no_divzero():
+    t = task([L("double_smash", 1, ["just_cheese"])])
+    assert mod_f1([L("double_smash", 1, ["no_onions"])], t, MENU) == 0.0
+
+run("mod_f1 disjoint sets", t_mod_f1_disjoint_no_divzero)
+
+def t_clarify_slot_token_match():
+    t = task([], flags=["clarification:item"])
+    assert exact_match([], ["clarification:item"], t, MENU)
+    # asking for item AND size when gold needs item -> still correct
+    assert exact_match([], ["clarification:item and size"], t, MENU)
+    # wrong slot entirely -> fail
+    assert not exact_match([], ["clarification:size"], t, MENU)
+    # no clarification at all -> fail
+    assert not exact_match([], [], t, MENU)
+    # extra unrelated clarification flag -> fail (len mismatch)
+    assert not exact_match([], ["clarification:item", "clarification:temp"], t, MENU)
+
+def t_unavailable_still_exact():
+    t = task([], flags=["unavailable:chocolate milkshake"])
+    assert exact_match([], ["unavailable:chocolate milkshake"], t, MENU)
+    assert not exact_match([], ["unavailable:milkshake"], t, MENU)
+
+run("clarify slot token match", t_clarify_slot_token_match)
+run("unavailable stays exact", t_unavailable_still_exact)
+
+def t_item_f1_empty_gold():
+    assert item_f1([], task([])) == 1.0            # correct noop
+    assert item_f1([L("fries", 1)], task([])) == 0.0  # phantom
+    assert item_f1([], task([L("fries", 1)])) == 0.0  # missed everything
+
+run("item_f1 empty-gold semantics", t_item_f1_empty_gold)
+print("18/18 grader cases pass")
