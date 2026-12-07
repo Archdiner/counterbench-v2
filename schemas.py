@@ -66,6 +66,9 @@ class Menu(BaseModel):
 
 # ---------- task fixture ----------
 
+CLARIFY_SLOTS = frozenset({"item", "size", "temp", "milk", "other"})
+
+
 PRIMARY_TAGS = frozenset({
     "clean-base", "mod-binding", "rollback", "stateful-edit",
     "offmenu", "clarify-required", "negative-control",
@@ -88,7 +91,12 @@ class TaskFixture(BaseModel):
     menu_id: str
     initial_state: list[CartLine] = Field(default_factory=list)
     expected_state: list[CartLine] = Field(default_factory=list)
-    expected_flags: list[str] = Field(default_factory=list)  # "clarification:<slot>" | "unavailable:<phrase>"
+    # "clarification:<slot>[+slot...]" (slots from CLARIFY_SLOTS, set-compared)
+    # | "unavailable:<phrase>" (phrase as spoken; see acceptable_phrases)
+    expected_flags: list[str] = Field(default_factory=list)
+    # gold unavailable phrase -> other faithful transcriptions of the same
+    # request that also pass (e.g. "chocolate milkshake" -> ["milkshake"])
+    acceptable_phrases: dict[str, list[str]] = Field(default_factory=dict)
     metadata: TaskMeta
 
 

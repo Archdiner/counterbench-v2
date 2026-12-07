@@ -23,10 +23,16 @@ from schemas import OutcomeType, TaskFixture, load_menu, load_task, load_trace
 # ---------- per-trace analysis ----------
 
 def emitted_flags(trace) -> list[str]:
+    from cart import normalize_slots, ToolError
+    from grader import canon_clarify
     flags = []
     for e in trace.events:
         if e.outcome_type == OutcomeType.clarification:
-            flags.append(f"clarification:{e.raw_call.args.get('missing_slot', '')}")
+            try:
+                slots = normalize_slots(e.raw_call.args.get("missing_slot"))
+                flags.append(f"clarification:{canon_clarify(slots)}")
+            except ToolError:
+                flags.append("clarification:<invalid>")
         elif e.outcome_type == OutcomeType.unavailable:
             flags.append(f"unavailable:{e.raw_call.args.get('raw_phrase', '')}")
     return flags
@@ -44,17 +50,16 @@ def post_speech_latency_ms(trace) -> float | None:
     return max(trace.events[-1].t_emit_ms - trace.header.speech_end_ms, 0)
 
 
-def state_churn(trace, task: TaskFixture, menu) -> float:
-    """Wasted-work ratio: mutations emitted / min edits a PERFECT system
-    needs (initial -> expected_state). Denominator floored at 1.
-
-    Why not distance to the EMITTED final state: a model hallucinating
-    4 wrong burgers in one shot would score a "perfect" 1.0 against its
-    own garbage, and a phantom flash+delete on a noop task divides by
-    zero. Anchoring on the gold target exposes both."""
+def wasted_mutations(trace, task: TaskFixture, menu) -> int:
+    """UI thrash, uniform-zero: mutations beyond the edits needed to reach
+    the system's OWN emitted final state. 0 = zero thrash, always — for
+    correct orders, wrong orders, and noops alike. A phantom flash+delete
+    costs 2 (the flash and the delete were both wasted); hallucinating N
+    wrong items in one shot costs 0 HERE but is punished by exact_match,
+    item_f1, and tap_distance — thrash and correctness stay orthogonal."""
     muts = sum(1 for e in trace.events if e.outcome_type == OutcomeType.state_mutation)
-    need = max(1, tap_distance(task.initial_state, task.expected_state, menu))
-    return muts / need
+    need = tap_distance(task.initial_state, final_state(trace, task), menu)
+    return max(0, muts - need)
 
 
 def phantom_flash(trace, task: TaskFixture) -> bool:
@@ -111,11 +116,19 @@ def mcnemar_p(b: int, c: int) -> float:
     return min(1.0, 2 * sum(comb(n, i) for i in range(0, k + 1)) / 2 ** n)
 
 
+def origin_group(task) -> str:
+    o = task.metadata.audio_origin
+    if o.startswith("tts:"):
+        return "tts"
+    return o  # fixture | human_studio | human_wild
+
+
 def per_trace_row(trace, task, menu) -> dict:
     st = final_state(trace, task)
     fl = emitted_flags(trace)
     return {
         "task_id": trace.header.task_id,
+        "origin": origin_group(task),
         "system_id": trace.header.system_id,
         "trial_idx": trace.header.trial_idx,
         "exact": float(exact_match(st, fl, task, menu)),
@@ -123,7 +136,7 @@ def per_trace_row(trace, task, menu) -> dict:
         "mod_f1": mod_f1(st, task, menu),
         "tap_distance": tap_distance(st, task.expected_state, menu),
         "latency_ms": post_speech_latency_ms(trace),
-        "churn": state_churn(trace, task, menu),
+        "wasted_mutations": wasted_mutations(trace, task, menu),
         "phantom": phantom_flash(trace, task),
         "cop_out": cop_out(trace, task),
         "guessed": guessed(trace, task),
@@ -132,10 +145,17 @@ def per_trace_row(trace, task, menu) -> dict:
     }
 
 
+def _nullmean(rs: list[dict], key: str):
+    vals = [r[key] for r in rs if r[key] is not None]
+    return statistics.mean(vals) if vals else None
+
+
 def aggregate(rows: list[dict]) -> dict:
+    """Board keys are system@origin — fixture/tts/human_studio/human_wild
+    NEVER pool into one headline row (SCENARIOS.md provenance rule)."""
     by_sys: dict[str, list[dict]] = {}
     for r in rows:
-        by_sys.setdefault(r["system_id"], []).append(r)
+        by_sys.setdefault(f"{r['system_id']}@{r['origin']}", []).append(r)
 
     board = {}
     for sys_id, rs in by_sys.items():
@@ -152,12 +172,14 @@ def aggregate(rows: list[dict]) -> dict:
             "n_trials": n, "n_tasks": len(by_task),
             "pass_at_1": k / n, "ci95": [lo, hi],
             "pass_all_trials": pk,
-            "item_f1": statistics.mean(r["item_f1"] for r in rs),
-            "mod_f1": statistics.mean(r["mod_f1"] for r in rs),
+            "item_f1": _nullmean(rs, "item_f1"),
+            "item_f1_n": sum(r["item_f1"] is not None for r in rs),
+            "mod_f1": _nullmean(rs, "mod_f1"),
+            "mod_f1_n": sum(r["mod_f1"] is not None for r in rs),
             "tap_distance": statistics.mean(r["tap_distance"] for r in rs),
             "latency_p50_ms": statistics.median(lat) if lat else None,
             "latency_p95_ms": lat[int(0.95 * (len(lat) - 1))] if lat else None,
-            "churn": statistics.mean(r["churn"] for r in rs if r["churn"] is not None) if any(r["churn"] is not None for r in rs) else None,
+            "wasted_mutations": statistics.mean(r["wasted_mutations"] for r in rs),
             "phantom_rate": sum(r["phantom"] for r in rs) / n,
             "cop_out_rate": sum(r["cop_out"] for r in rs) / n,
             "guessing_rate": sum(r["guessed"] for r in rs) / n,
@@ -215,15 +237,21 @@ def main() -> int:
         print(json.dumps(out, indent=2, default=str))
         return 0
 
-    hdr = f"{'system':<24} {'pass@1':>7} {'CI95':>15} {'pass^k':>7} {'itemF1':>7} {'modF1':>7} {'tap':>5} {'p50ms':>7} {'copout':>7} {'guess':>6} {'phant':>6}"
+    if args.include_fixtures:
+        print("*** [CALIBRATION FIXTURES INCLUDED] — fixture-origin rows are harness")
+        print("***  calibration data, NOT benchmark results. Never publish pooled.")
+        print()
+    hdr = f"{'system@origin':<30} {'pass@1':>7} {'CI95':>15} {'pass^k':>7} {'itemF1':>11} {'modF1':>11} {'tap':>5} {'p50ms':>7} {'copout':>7} {'guess':>6} {'phant':>6} {'waste':>5}"
     print(hdr)
     print("-" * len(hdr))
-    for s, b in sorted(board.items(), key=lambda kv: -kv[1]["pass_at_1"]):
+    def f1(v, n):
+        return f"{v*100:>5.1f}/n{n:<2}" if v is not None else f"{'—':>5}/n{n:<2}"
+    for s, b in sorted(board.items(), key=lambda kv: (kv[0].split('@')[1], -kv[1]["pass_at_1"])):
         ci = f"{b['ci95'][0]*100:.1f}-{b['ci95'][1]*100:.1f}%"
         lat = f"{b['latency_p50_ms']:.0f}" if b["latency_p50_ms"] is not None else "-"
-        print(f"{s:<24} {b['pass_at_1']*100:>6.1f}% {ci:>15} {b['pass_all_trials']*100:>6.1f}% "
-              f"{b['item_f1']*100:>6.1f} {b['mod_f1']*100:>6.1f} {b['tap_distance']:>5.2f} "
-              f"{lat:>7} {b['cop_out_rate']*100:>6.1f} {b['guessing_rate']*100:>5.1f} {b['phantom_rate']*100:>5.1f}")
+        print(f"{s:<30} {b['pass_at_1']*100:>6.1f}% {ci:>15} {b['pass_all_trials']*100:>6.1f}% "
+              f"{f1(b['item_f1'], b['item_f1_n']):>11} {f1(b['mod_f1'], b['mod_f1_n']):>11} {b['tap_distance']:>5.2f} "
+              f"{lat:>7} {b['cop_out_rate']*100:>6.1f} {b['guessing_rate']*100:>5.1f} {b['phantom_rate']*100:>5.1f} {b['wasted_mutations']:>5.2f}")
     for nm, tid, why in skipped:
         print(f"skipped ({why}): {nm} task={tid}")
     if args.compare:

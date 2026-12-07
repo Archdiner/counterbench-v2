@@ -9,7 +9,20 @@ from __future__ import annotations
 
 from typing import Any
 
-from schemas import CartLine, Menu, OutcomeType
+from schemas import CLARIFY_SLOTS, CartLine, Menu, OutcomeType
+
+
+def normalize_slots(raw) -> list[str]:
+    """missing_slot is one closed-enum value or a list of them.
+    Returns the sorted deduped slot set. Raises ToolError on anything
+    outside CLARIFY_SLOTS — there is no free-text clarification slot."""
+    vals = raw if isinstance(raw, list) else [raw]
+    out = []
+    for v in vals:
+        if not isinstance(v, str) or v not in CLARIFY_SLOTS:
+            raise ToolError(f"missing_slot {v!r} not in {sorted(CLARIFY_SLOTS)}")
+        out.append(v)
+    return sorted(set(out))
 
 TOOLS = ("add_item", "update_item", "remove_item",
          "request_clarification", "flag_unavailable")
@@ -102,8 +115,8 @@ class Cart:
             self.remove_item(**args)
             return OutcomeType.state_mutation
         if name == "request_clarification":
-            slot = args.get("missing_slot")
-            if not isinstance(slot, str) or not slot:
+            slots = normalize_slots(args.get("missing_slot"))  # raises ToolError
+            if not slots:
                 raise ToolError("request_clarification needs missing_slot")
             return OutcomeType.clarification
         if name == "flag_unavailable":

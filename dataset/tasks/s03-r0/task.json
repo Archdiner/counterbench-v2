@@ -24,6 +24,6 @@
       "mod-binding"
     ],
     "subtype": "synonym",
-    "audio_origin": "tts:macos-say"
+    "audio_origin": "fixture"
   }
 }

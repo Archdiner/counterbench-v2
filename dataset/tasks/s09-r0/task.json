@@ -16,6 +16,6 @@
       "clarify-required"
     ],
     "subtype": "alias-ambig",
-    "audio_origin": "tts:macos-say"
+    "audio_origin": "fixture"
   }
 }

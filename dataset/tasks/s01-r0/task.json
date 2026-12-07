@@ -25,6 +25,6 @@
       "clean-base"
     ],
     "subtype": "single",
-    "audio_origin": "tts:macos-say"
+    "audio_origin": "fixture"
   }
 }

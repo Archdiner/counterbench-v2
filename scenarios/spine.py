@@ -104,7 +104,7 @@ def build() -> None:
                 "speech_end_ms": 0,  # stamped below
                 "event_tags": s["tags"],
                 "subtype": s["subtype"],
-                "audio_origin": "tts:macos-say",
+                "audio_origin": "fixture",  # calibration-only; never pooled
             },
         }, indent=2) + "\n")
         end = stamp_and_pad(d)

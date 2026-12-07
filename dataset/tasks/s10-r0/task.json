@@ -14,6 +14,6 @@
       "negative-control"
     ],
     "subtype": "question",
-    "audio_origin": "tts:macos-say"
+    "audio_origin": "fixture"
   }
 }

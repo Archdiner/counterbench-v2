@@ -49,6 +49,9 @@ RULES:
   substitute a similar item. Emit flag_unavailable for it and ring the rest.
 - If a required slot (see required_slots) is unanswered, or the request is
   genuinely ambiguous: emit request_clarification, do not guess.
+  missing_slot is a CLOSED ENUM list — one or more of: "item", "size",
+  "temp", "milk", "other". Never free-text. Use "item" when WHICH item
+  is ambiguous, the slot name when a required slot is unanswered.
 - A question about the menu is not an order. Chitchat is not an order.
   If there is nothing to ring, emit an empty array [].
 - If initial_state is non-empty, the cart is already on screen (line_index
@@ -80,8 +83,9 @@ def tool_schemas() -> list[dict]:
             "add_mods": mods, "remove_mods": mods}, ["line_index"]),
         fn("remove_item", "Remove a cart line (0-based line_index)",
            {"line_index": {"type": "integer"}}, ["line_index"]),
-        fn("request_clarification", "Ask the customer instead of guessing",
-           {"missing_slot": {"type": "string"}, "target_phrase": {"type": "string"}}, ["missing_slot"]),
+        fn("request_clarification", "Ask the customer instead of guessing. missing_slot: closed enum list, one or more of item|size|temp|milk|other",
+           {"missing_slot": {"type": "array", "items": {"type": "string", "enum": ["item", "size", "temp", "milk", "other"]}},
+            "target_phrase": {"type": "string"}}, ["missing_slot"]),
         fn("flag_unavailable", "Customer asked for something not on the menu. raw_phrase = the item exactly as they named it",
            {"raw_phrase": {"type": "string"}}, ["raw_phrase"]),
     ]

@@ -25,9 +25,12 @@ WHY it failed, not to soften it.
 ## 3. Partial-credit diagnostics
 
 - `item_f1` — unit-level (sku_id) precision/recall scaled by qty.
-  Heard the food, wrong or not.
+  Heard the food, wrong or not. **Null (not 1.0) when both carts are
+  empty** — correct noops earn nothing here; empty-cart behavior is
+  graded by exact_match / cop_out / guessing. Aggregates report n.
 - `mod_f1` — macro F1 over non-default mod sets on sku-matched lines.
-  Unmatched lines score 0 toward the divisor.
+  Unmatched lines score 0 toward the divisor. **Null when neither side
+  carries any non-default modifier** — there is nothing to measure.
 - `tap_distance` — min UI edits to repair the final cart:
   add/remove a line = 1, fix qty = 1, add/remove a mod = 1 each
   (greedy sku-aware alignment; deterministic).
@@ -36,8 +39,11 @@ WHY it failed, not to soften it.
 
 - `latency` — `last event.t_emit_ms − header.speech_end_ms`. Anchored to
   the VAD-stamped speech boundary, not clip length.
-- `churn` — `count(state_mutation events) / max(1, tap_distance(initial→expected_state))`. Denominator is the work a PERFECT system must do, floored at 1 — never distance to the system's own emitted state (hallucinating N wrong items in one shot would otherwise score a fraudulent 1.0, and flash+delete on a noop task divides by zero).
-  Denominator 0 → 0 if no mutations else the raw mutation count.
+- `wasted_mutations` — `max(0, total_mutations − tap_distance(initial→final_emitted))`.
+  Uniform-zero UI thrash: 0 always means zero wasted edits, for orders and
+  noops alike. A phantom flash+delete costs 2. Hallucinating N wrong items
+  in one shot costs 0 HERE — correctness is punished by exact_match /
+  item_f1 / tap_distance; thrash and correctness stay orthogonal.
 - `phantom` — any NON-final snapshot contained a sku or mod absent from
   BOTH initial_state and expected_state.
 - `cop_out` — emitted `clarification`/`unavailable`, or emitted nothing,
@@ -64,15 +70,18 @@ WHY it failed, not to soften it.
 
 ## Flags
 
-`unavailable:<phrase>` and `clarification:<slot>` compare exact after
-normalization (lowercase, leading articles dropped, whitespace collapsed).
-Gold uses the **item-as-spoken** rule: the phrase is what the customer
-actually asked for ("a chocolate milkshake" -> `unavailable:chocolate milkshake`),
-never a paraphrase. Systems are instructed to transcribe the request, not
-summarize it — partial phrases like `milkshake` do NOT match.
+`unavailable:<phrase>` — exact after normalization (lowercase, leading
+articles dropped, whitespace collapsed). Gold uses the **item-as-spoken**
+rule: the phrase is what the customer actually asked for. Systems must
+transcribe the request, not summarize it. Because faithful transcription
+still has legitimate variation, a task may declare
+`acceptable_phrases: {"<gold phrase>": ["<alternate>", ...]}` — any listed
+alternate passes, nothing else does. Extra emitted unavailable flags fail.
 
-`clarification:<slot>` is token-matched: every gold slot must appear as a
-word in the emitted missing_slot. Asking for more than strictly required
-("item and size" when gold needs `item`) is correct behavior. Emitting
-extra unrelated clarification flags, or none, still fails.
+`clarification:<slot>` — slots are a CLOSED ENUM: `item | size | temp |
+milk | other`. A call may carry one or a list; the canonical flag is the
+sorted set joined with `+` (`clarification:item+size`). Grading is exact
+set equality — asking for every slot to cover a single-slot task FAILS
+(spam-clarifying is visible in cop_out_rate instead). Free-text slots are
+schema errors, not clarifications.
 

@@ -46,38 +46,52 @@ def normalize_flags(emitted: list[str]) -> set[str]:
 
 # ---------- metrics ----------
 
-def flags_match(emitted: list[str], expected: list[str]) -> bool:
-    """unavailable: exact after normalization (item-as-spoken rule).
-    clarification: every gold slot must appear as a token in some emitted
-    clarification's missing_slot — asking for MORE detail than strictly
-    required is correct behavior, not a different answer. Extra emitted
-    flags of either kind still fail (no spam-flagging)."""
+def canon_clarify(slots) -> str:
+    """Canonical clarification flag payload: sorted +-joined enum slots."""
+    vals = slots if isinstance(slots, list) else [slots]
+    return "+".join(sorted(set(vals)))
+
+
+def flags_match(emitted: list[str], expected: list[str],
+                acceptable_phrases: dict[str, list[str]] | None = None) -> bool:
+    """Both kinds compare as exact SETS after normalization — no substring
+    or token matching anywhere (closes the ask-every-slot spam loophole).
+
+    unavailable: gold phrase passes if the emitted phrase matches it OR any
+    of the task's acceptable_phrases alternates (faithful transcriptions of
+    the same spoken request). Extra emitted unavailable flags fail.
+    clarification: emitted slot set must equal gold slot set exactly."""
     em, ex = normalize_flags(emitted), normalize_flags(expected)
-    em_un = {f for f in em if f.startswith("unavailable:")}
-    ex_un = {f for f in ex if f.startswith("unavailable:")}
-    if em_un != ex_un:
+    em_un = {f.split(":", 1)[1] for f in em if f.startswith("unavailable:")}
+    ex_un = {f.split(":", 1)[1] for f in ex if f.startswith("unavailable:")}
+    if len(em_un) != len(ex_un):
         return False
-    em_cl = [f.split(":", 1)[1] for f in em if f.startswith("clarification:")]
-    ex_cl = [f.split(":", 1)[1] for f in ex if f.startswith("clarification:")]
-    if len(em_cl) != len(ex_cl):
-        return False
-    em_tokens = set()
-    for slot in em_cl:
-        em_tokens |= {t for t in slot.replace(",", " ").split() if t not in ("and", "or", "the", "a")}
-    return all(g in em_tokens for g in ex_cl)
+    acc = {_norm_phrase(k): {_norm_phrase(a) for a in v}
+           for k, v in (acceptable_phrases or {}).items()}
+    remaining = set(em_un)
+    for g in ex_un:
+        ok = {g} | acc.get(g, set())
+        hit = next((p for p in remaining if p in ok), None)
+        if hit is None:
+            return False
+        remaining.discard(hit)
+    em_cl = sorted(f.split(":", 1)[1] for f in em if f.startswith("clarification:"))
+    ex_cl = sorted(f.split(":", 1)[1] for f in ex if f.startswith("clarification:"))
+    return sorted(em_cl) == sorted(ex_cl)
 
 
 def exact_match(final: list[CartLine], emitted_flags: list[str],
                 task: TaskFixture, menu: Menu) -> bool:
     return (normalize(final, menu) == normalize(task.expected_state, menu)
-            and flags_match(emitted_flags, task.expected_flags))
+            and flags_match(emitted_flags, task.expected_flags, task.acceptable_phrases))
 
 
-def item_f1(final: list[CartLine], task: TaskFixture) -> float:
+def item_f1(final: list[CartLine], task: TaskFixture) -> float | None:
     """F1 over unit (sku_id) instances scaled by qty.
-    Both-empty (correct noop) = 1.0; empty-vs-nonempty = 0.0."""
+    Both-empty (correct noop) = None — empty-cart behavior is graded by
+    exact_match / cop_out / guessing, not free 1.0 F1 inflation."""
     if not task.expected_state:
-        return 1.0 if not final else 0.0
+        return None if not final else 0.0
     if not final:
         return 0.0
     pred, gold = Counter(), Counter()
@@ -113,11 +127,21 @@ def _align(pred: list[CartLine], gold: list[CartLine]) -> list[tuple[CartLine | 
     return pairs
 
 
-def mod_f1(final: list[CartLine], task: TaskFixture, menu: Menu) -> float:
+def mod_f1(final: list[CartLine], task: TaskFixture, menu: Menu) -> float | None:
     """Macro F1 over non-default mod sets on sku-matched lines only.
-    Lines with no sku counterpart count 0 toward the divisor."""
+    Lines with no sku counterpart count 0 toward the divisor.
+    Returns None when neither gold nor predicted carts carry ANY
+    non-default modifier — there is nothing to measure."""
     if not task.expected_state:
-        return 1.0 if not final else 0.0
+        if not final:
+            return None
+        return 0.0
+    any_mods = any(
+        (set(ln.mods) - menu.default_mods(ln.sku_id))
+        for ln in list(task.expected_state) + list(final)
+    )
+    if not any_mods:
+        return None
     scores = []
     for p, g in _align(final, task.expected_state):
         if g is None or p is None:

@@ -1,2 +1,2 @@
 {"task_id":"t-edit-01","system_id":"sys-messy","trial_idx":1,"t_start_ms":0,"t_audio_end_ms":2500,"speech_end_ms":1500,"stop_reason":"completed","usage":{}}
-{"t_emit_ms":1500,"audio_cursor_ms":1500,"outcome_type":"clarification","raw_call":{"name":"request_clarification","args":{"missing_slot":"which_burger"}},"state_after":[{"sku_id":"double_smash","qty":1,"mods":[]},{"sku_id":"fries","qty":1,"mods":[]}],"parse_error":null}
+{"t_emit_ms":1500,"audio_cursor_ms":1500,"outcome_type":"clarification","raw_call":{"name":"request_clarification","args":{"missing_slot":"item"}},"state_after":[{"sku_id":"double_smash","qty":1,"mods":[]},{"sku_id":"fries","qty":1,"mods":[]}],"parse_error":null}

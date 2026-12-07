@@ -38,6 +38,6 @@
       "stateful-edit"
     ],
     "subtype": "update",
-    "audio_origin": "tts:macos-say"
+    "audio_origin": "fixture"
   }
 }

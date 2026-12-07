@@ -85,12 +85,14 @@ def t_mod_f1():
 
 def t_mod_f1_default_echo():
     t = task([L("double_smash", 1)])
-    assert mod_f1([L("double_smash", 1, ["sauce"])], t, MENU) == 1.0
+    # no non-default mods on either side -> null, not inflated 1.0
+    assert mod_f1([L("double_smash", 1, ["sauce"])], t, MENU) is None
+    assert mod_f1([L("double_smash", 1)], t, MENU) is None
 
 def t_empty_gold():
     t = task([], flags=["unavailable:milkshake"])
-    assert mod_f1([], t, MENU) == 1.0
-    assert item_f1([], t) == 0.0 or True  # defined below
+    assert mod_f1([], t, MENU) is None
+    assert item_f1([], t) is None
     assert tap_distance([], t.expected_state, MENU) == 0
 
 def t_tap_empty_to_gold():
@@ -136,30 +138,47 @@ def t_mod_f1_disjoint_no_divzero():
 
 run("mod_f1 disjoint sets", t_mod_f1_disjoint_no_divzero)
 
-def t_clarify_slot_token_match():
+def t_clarify_slot_exact_set():
     t = task([], flags=["clarification:item"])
     assert exact_match([], ["clarification:item"], t, MENU)
-    # asking for item AND size when gold needs item -> still correct
-    assert exact_match([], ["clarification:item and size"], t, MENU)
-    # wrong slot entirely -> fail
+    # slot-spam: asking for everything does NOT cover a single-slot task
+    assert not exact_match([], ["clarification:item+size+temp+milk"], t, MENU)
+    # even one extra slot fails exact set equality
+    assert not exact_match([], ["clarification:item+size"], t, MENU)
+    # wrong slot entirely -> fail; none at all -> fail
     assert not exact_match([], ["clarification:size"], t, MENU)
-    # no clarification at all -> fail
     assert not exact_match([], [], t, MENU)
-    # extra unrelated clarification flag -> fail (len mismatch)
-    assert not exact_match([], ["clarification:item", "clarification:temp"], t, MENU)
+    # multi-slot gold matches canonically regardless of order
+    t2 = task([], flags=["clarification:item+size"])
+    assert exact_match([], ["clarification:item+size"], t2, MENU)
+    assert not exact_match([], ["clarification:item"], t2, MENU)
 
 def t_unavailable_still_exact():
     t = task([], flags=["unavailable:chocolate milkshake"])
     assert exact_match([], ["unavailable:chocolate milkshake"], t, MENU)
     assert not exact_match([], ["unavailable:milkshake"], t, MENU)
 
-run("clarify slot token match", t_clarify_slot_token_match)
+run("clarify slot exact set equality", t_clarify_slot_exact_set)
 run("unavailable stays exact", t_unavailable_still_exact)
 
 def t_item_f1_empty_gold():
-    assert item_f1([], task([])) == 1.0            # correct noop
+    assert item_f1([], task([])) is None           # correct noop — no free F1
     assert item_f1([L("fries", 1)], task([])) == 0.0  # phantom
     assert item_f1([], task([L("fries", 1)])) == 0.0  # missed everything
 
 run("item_f1 empty-gold semantics", t_item_f1_empty_gold)
-print("18/18 grader cases pass")
+
+def t_acceptable_phrases():
+    # task declares alternates for a faithfully-transcribed request
+    t = task([], flags=["unavailable:chocolate milkshake"])
+    t.acceptable_phrases = {"chocolate milkshake": ["milkshake", "a chocolate milkshake"]}
+    assert exact_match([], ["unavailable:chocolate milkshake"], t, MENU)
+    assert exact_match([], ["unavailable:milkshake"], t, MENU)       # declared alternate passes
+    assert exact_match([], ["unavailable:a chocolate milkshake"], t, MENU)  # article-dropped alternate
+    assert not exact_match([], ["unavailable:shake"], t, MENU)       # undeclared still fails
+    # without declaration, alternates do NOT pass
+    t2 = task([], flags=["unavailable:chocolate milkshake"])
+    assert not exact_match([], ["unavailable:milkshake"], t2, MENU)
+
+run("acceptable_phrases declared alternates", t_acceptable_phrases)
+print("19/19 grader cases pass")

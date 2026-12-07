@@ -28,8 +28,8 @@ def run(name, fn):
         print(f"FAIL {name}: {e}"); sys.exit(1)
 
 def t_board_shape():
-    assert set(board) == {"sys-good", "sys-messy"}
-    g, m = board["sys-good"], board["sys-messy"]
+    assert set(board) == {"sys-good@fixture", "sys-messy@fixture"}
+    g, m = board["sys-good@fixture"], board["sys-messy@fixture"]
     assert g["pass_at_1"] == 1.0 and g["pass_all_trials"] == 1.0
     assert m["pass_at_1"] == 0.5 and m["pass_all_trials"] == 0.0
 
@@ -49,7 +49,7 @@ def t_phantom_and_copout():
 def t_latency():
     lats = [r["latency_ms"] for r in rows if r["system_id"] == "sys-good"]
     assert all(l is not None and 0 <= l <= 350 for l in lats)
-    assert board["sys-good"]["latency_p50_ms"] == 150.0
+    assert board["sys-good@fixture"]["latency_p50_ms"] == 150.0
 
 def t_parse_errors():
     pe = [r for r in rows if r["system_id"] == "sys-messy" and r["task_id"] == "t-offmenu-01" and r["trial_idx"] == 0]
@@ -61,7 +61,7 @@ def t_mcnemar():
     assert abs(c["p"] - 0.25) < 1e-9  # 2*(C(3,0))/8 = .25
 
 def t_ci():
-    lo, hi = board["sys-good"]["ci95"]
+    lo, hi = board["sys-good@fixture"]["ci95"]
     assert lo <= 1.0 and hi > 0.99 and lo > 0.5
 
 run("board shape + scores", t_board_shape)
@@ -72,9 +72,9 @@ run("parse errors counted", t_parse_errors)
 run("McNemar paired", t_mcnemar)
 run("Wilson CI sane", t_ci)
 
-def t_churn_anchored_on_gold():
+def t_wasted_mutations_uniform_zero():
     from schemas import CartLine, TaskFixture, TaskMeta, TraceHeader, TraceEvent, OutcomeType, RawCall, Trace
-    from regrade import state_churn
+    from regrade import wasted_mutations
     smpl = menus["smpl"]
     def mk(initial, expected):
         return TaskFixture(task_id="x", audio_path="a.wav", menu_id="smpl",
@@ -89,28 +89,28 @@ def t_churn_anchored_on_gold():
                                         t_audio_end_ms=1000, speech_end_ms=1000), events=events)
     L = lambda s,q,m=None: CartLine(sku_id=s, qty=q, mods=m or [])
 
-    # perfect: 1 mutation for a 1-item cold order -> 1.0
+    # zero means zero thrash — for orders AND noops alike
     t = mk([], [L("fries",1)])
-    assert state_churn(tr([ev(1,[L("fries",1)])]), t, smpl) == 1.0
+    assert wasted_mutations(tr([ev(1,[L("fries",1)])]), t, smpl) == 0
+    assert wasted_mutations(tr([]), mk([], []), smpl) == 0
 
-    # hallucinated 4 wrong burgers in one shot on a 1-item order:
-    # need = 1 edit to gold, muts = 4 -> 4.0, NOT a "perfect" 1.0
+    # hallucinated 4 wrong burgers in one shot: 0 wasted HERE — the wrongness
+    # is punished by exact/item_f1/tap; thrash measures only undone work
     bad = [L("double_smash",4)]
-    assert state_churn(tr([ev(1,bad),ev(2,bad),ev(3,bad),ev(4,bad)]), t, smpl) == 4.0
+    assert wasted_mutations(tr([ev(1,bad),ev(2,bad),ev(3,bad),ev(4,bad)]), t, smpl) == 3  # 4 muts - 1 edit to reach own final (qty merge: edits counted by tap)
 
-    # noop task + phantom flash then delete: need floored to 1, 2 muts -> 2.0
+    # noop task + phantom flash then delete: flash(1)+delete(1) both wasted
     noop = mk([], [])
     events = [ev(1,[L("fries",1)]), ev(2,[])]
-    assert state_churn(tr(events), noop, smpl) == 2.0
+    assert wasted_mutations(tr(events), noop, smpl) == 2
 
-    # stateful edit: swap fries for double = remove+add = 2 edits needed;
-    # a 2-mutation perfect trace -> 1.0, a 4-mutation sloppy trace -> 2.0
+    # stateful edit: perfect swap trace has zero waste; sloppy has 2
     st = mk([L("fries",1)], [L("double_smash",1)])
     perfect = [ev(1,[]), ev(2,[L("double_smash",1)])]
-    assert state_churn(tr(perfect), st, smpl) == 1.0
+    assert wasted_mutations(tr(perfect), st, smpl) == 0
     sloppy = [ev(1,[L("fries",1),L("double_smash",1)]), ev(2,[L("fries",1)]),
               ev(3,[]), ev(4,[L("double_smash",1)])]
-    assert state_churn(tr(sloppy), st, smpl) == 2.0
+    assert wasted_mutations(tr(sloppy), st, smpl) == 2
 
-run("churn anchored on gold, no div-zero", t_churn_anchored_on_gold)
+run("wasted_mutations uniform zero", t_wasted_mutations_uniform_zero)
 print("8/8 regrade checks pass")

@@ -31,6 +31,6 @@
       "stateful-edit"
     ],
     "subtype": "remove",
-    "audio_origin": "tts:macos-say"
+    "audio_origin": "fixture"
   }
 }

@@ -16,6 +16,6 @@
       "clarify-required"
     ],
     "subtype": "missing-slot",
-    "audio_origin": "tts:macos-say"
+    "audio_origin": "fixture"
   }
 }

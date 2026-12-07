@@ -142,8 +142,8 @@ def check_task(task_dir: Path, menus: dict[str, Menu]) -> list[str]:
         errs.append(f"{task.task_id}: needs exactly one primary event tag "
                     f"(got {primaries or task.metadata.event_tags})")
     origin = task.metadata.audio_origin
-    if not (origin in ("human", "wild", "fixture") or origin.startswith("tts:")):
-        errs.append(f"{task.task_id}: audio_origin {origin!r} must be human|wild|fixture|tts:<provider>")
+    if not (origin in ("human_studio", "human_wild", "fixture") or origin.startswith("tts:")):
+        errs.append(f"{task.task_id}: audio_origin {origin!r} must be human_studio|human_wild|fixture|tts:<provider>")
     if task.metadata.event_tags and "stateful-edit" in task.metadata.event_tags and not task.initial_state:
         errs.append(f"{task.task_id}: stateful-edit tag but initial_state is empty")
     return errs
