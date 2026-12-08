@@ -183,7 +183,9 @@ def render(master_dir: Path, regime: str, out_root: Path, seed: int = 0) -> dict
     elif "premix_snr_db" in recipe:
         task["metadata"]["snr_db"] = recipe["premix_snr_db"]
     task["metadata"]["recipe"] = recipe
-    task["metadata"]["audio_origin"] = "fixture"  # say-masters are calibration fixtures
+    # spine say-masters are calibration fixtures; fill masters carry their own
+    # origin (tts:elevenlabs etc) — never clobber it
+    task["metadata"]["audio_origin"] = task["metadata"].get("audio_origin") or "fixture"
     (out / "task.json").write_text(json.dumps(task, indent=2) + "\n")
     return recipe
 
