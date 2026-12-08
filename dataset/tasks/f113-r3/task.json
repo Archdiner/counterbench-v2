@@ -12,7 +12,7 @@
     "acoustic_category": "r3-crosstalk",
     "snr_db": 4.39,
     "speaker_count": 1,
-    "speech_end_ms": 2500,
+    "speech_end_ms": 2660,
     "event_tags": [
       "offmenu"
     ],
@@ -25,7 +25,7 @@
       "bed": "talker_pool/talker_rec24_01.wav",
       "target_sir_db": 4.39,
       "achieved_sir_db": 4.39,
-      "wav_sha256": "2cb3391fdee751456d4b790512b1d4f303994f0e0879685beb65cb3014826316"
+      "wav_sha256": "583a1623480254a84b0f6b0f725db41b7f8656a1bc494117d2fe702e8f1bd15d"
     },
     "tts_provider": "elevenlabs",
     "tts_model": "eleven_v4_turbo",

@@ -111,7 +111,10 @@ def qa_clean(regime, n):
             noun = {"matcha_latte": "matcha latte", "strawberry_matcha": "strawberry matcha",
                     "mango_matcha": "mango matcha", "adeni_chai": "adeni chai"}[sku]
             word = "two" if qty == 2 else rng.choice(["a", "one"])
-            form = rng.choice([f"{word} {size} {noun}", f"{word} {noun}, {size}", f"{word} {noun} in a {size}"])
+            # vowel agreement: the article precedes the noun directly in noun-first
+            # forms, so "adeni chai" needs "an" (size-first forms are consonant-safe)
+            an_word = "an" if word == "a" else word
+            form = rng.choice([f"{word} {size} {noun}", f"{an_word} {noun}, {size}", f"{an_word} {noun} in a {size}"])
             emit("qahwah", regime, "clean-base", "single" if qty == 1 else "multi-qty",
                  f"{o()} {form}", [L(sku, qty, [size])], [])
 
@@ -284,8 +287,9 @@ def offmenu(regime):
          [L(sku, 1, [])], [f"unavailable:{off}"], pair=pair)
     # smpl pure offmenu → flag only, empty cart
     off2 = rng.choice([x for x in SMPL_OFFMENU if x != off])
+    art = rng.choice(['some', 'just some']) if off2 == 'onion rings' else rng.choice(['a', 'just a'])
     emit("smpl", regime, "offmenu", None,
-         f"{o()} {rng.choice(['a','just a'])} {off2}, that's all",
+         f"{o()} {art} {off2}, that's all",
          [], [f"unavailable:{off2}"])
     # qahwah mixed
     offq = rng.choice(QA_OFFMENU)

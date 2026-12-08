@@ -81,7 +81,7 @@ def parse_text_json_calls(text: str) -> list[dict]:
 def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, trial: int, keyterms=None) -> Trace:
     price_key, env_name, fn = STT[stt_name]
     key = resolve_key(env_name)
-    if not key:
+    if stt_name != "text" and not key:
         raise SystemExit(f"missing {env_name}")
 
     initial_json = json.dumps([l.model_dump() for l in task.initial_state])
@@ -89,7 +89,11 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
     dur_ms = audio_duration_ms(audio_path)
 
     agentic_calls: list[dict] = []
-    transcript, stt_secs = fn(audio_path, key, keyterms) if stt_name == "deepgram" else fn(audio_path, key)
+    if stt_name == "text":
+        transcript = (audio_path.parent / "script.txt").read_text().strip()
+        stt_secs = 0.0
+    else:
+        transcript, stt_secs = fn(audio_path, key, keyterms) if stt_name == "deepgram" else fn(audio_path, key)
     t0 = time.monotonic()
     user_msg = f"Customer audio transcript (verbatim, may contain recognition errors):\n{transcript}"
     use_responses = llm.startswith("gpt-6")
@@ -211,6 +215,8 @@ def main() -> int:
     ap.add_argument("--stt", choices=list(STT), default="deepgram")
     ap.add_argument("--llm", default="gpt-6.1-sol")  # frontier; gpt-6-luna cheap alt
     ap.add_argument("--keyterms", action="store_true")
+    ap.add_argument("--modality", choices=["audio", "text"], default="audio",
+                    help="text = feed gold transcript instead of STT audio (modality-tax diagnostic)")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
@@ -238,14 +244,15 @@ def main() -> int:
     keyterm_list = None
     if args.keyterms:
         keyterm_list = sorted({it.name.lower() for m in menus.values() for it in m.items})
-    sysid = f"cascade-{args.stt}{'+kt' if args.keyterms else ''}+{args.llm}"
+    stt_tag = "textoracle" if args.modality == "text" else f"{args.stt}{'+kt' if args.keyterms else ''}"
+    sysid = f"cascade-{stt_tag}+{args.llm}"
     outdir = args.out / sysid
     outdir.mkdir(parents=True, exist_ok=True)
     done = errs = 0
 
     def one(job):
         task, menu, audio, trial = job
-        tr = run_task(client, args.llm, args.stt, task, menu, audio, trial, keyterm_list)
+        tr = run_task(client, args.llm, "text" if args.modality == "text" else args.stt, task, menu, audio, trial, keyterm_list)
         dump_trace(tr, outdir / f"{task.task_id}-t{trial}.jsonl")
 
     with ThreadPoolExecutor(args.workers) as ex:
