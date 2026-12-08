@@ -113,4 +113,34 @@ def t_wasted_mutations_uniform_zero():
     assert wasted_mutations(tr(sloppy), st, smpl) == 2
 
 run("wasted_mutations uniform zero", t_wasted_mutations_uniform_zero)
-print("8/8 regrade checks pass")
+
+def t_cost_math_exact():
+    from regrade import trace_cost, load_pricing
+    pricing = load_pricing()
+    u = {"cost_components": {
+        "deepgram_nova3_stt": {"audio_seconds": 6.0},
+        "openai_gpt-4o-mini": {"input_tokens": 900, "output_tokens": 60}}}
+    c = trace_cost(u, pricing)
+    expect = 0.1 * 0.0066 + (900 / 1e6) * 0.15 + (60 / 1e6) * 0.60
+    assert abs(c - expect) < 1e-9, f"{c} != {expect}"
+
+def t_cost_unknown_is_none_never_zero():
+    from regrade import trace_cost, load_pricing
+    pricing = load_pricing()
+    assert trace_cost({"cost_components": {"tinker_inkling": {}}}, pricing) is None
+    assert trace_cost({}, pricing) is None
+    assert trace_cost({"cost_components": {"no_such_model": {"input_tokens": 1}}}, pricing) is None
+
+def t_cost_per_1k_board():
+    import json, subprocess
+    r = subprocess.run(["python3", "regrade.py", "tests/fixtures/traces", "--dataset", "tests/fixtures/dataset",
+                        "--include-fixtures", "--json"], capture_output=True, text=True, cwd=ROOT)
+    d = json.loads(r.stdout)
+    for sysid, b in d["board"].items():
+        assert b["cost_per_1k_exact"] is None, sysid
+        assert b["cost_total_usd"] is None, sysid
+
+run("cost math exact", t_cost_math_exact)
+run("unknown cost is None never zero", t_cost_unknown_is_none_never_zero)
+run("board cost n/a when unpriced", t_cost_per_1k_board)
+print("11/11 regrade checks pass")

@@ -16,6 +16,8 @@ from math import comb, sqrt
 from pathlib import Path
 
 from cart import Cart
+
+ROOT = Path(__file__).resolve().parent
 from grader import exact_match, item_f1, mod_f1, tap_distance
 from schemas import OutcomeType, TaskFixture, load_menu, load_task, load_trace
 
@@ -129,6 +131,36 @@ def origin_group(task) -> str:
     return o  # fixture | human_studio | human_wild
 
 
+def load_pricing() -> dict:
+    p = ROOT / 'pricing.json'
+    if not p.exists():
+        return {'components': {}}
+    return json.loads(p.read_text())
+
+
+def trace_cost(usage: dict, pricing: dict) -> float | None:
+    """Cost of one trace from usage.cost_components against pricing.json.
+    None when any component is unknown/unpriced — n/a, never zero."""
+    comps = (usage or {}).get('cost_components')
+    if not comps:
+        return None
+    total = 0.0
+    for name, u in comps.items():
+        price = pricing.get('components', {}).get(name)
+        if not price or price.get('type') == 'unknown':
+            return None
+        if price['type'] == 'per_audio_minute':
+            total += (u.get('audio_seconds', 0) / 60) * price['rate']
+        elif price['type'] == 'tokens':
+            total += (u.get('input_tokens', 0) / 1e6) * price['input_per_1m']
+            total += (u.get('output_tokens', 0) / 1e6) * price['output_per_1m']
+        elif price['type'] == 'tokens_split_audio':
+            total += (u.get('text_input_tokens', 0) / 1e6) * price['text_input_per_1m']
+            total += (u.get('audio_input_tokens', 0) / 1e6) * price['audio_input_per_1m']
+            total += (u.get('output_tokens', 0) / 1e6) * price['output_per_1m']
+    return total
+
+
 def is_batch_single_emission(trace) -> bool:
     """Batch adapters emit every event at one wall-clock instant after
     hearing the whole clip — there is no streaming UI, so phantom flashes
@@ -138,7 +170,7 @@ def is_batch_single_emission(trace) -> bool:
     return len(ts) <= 1
 
 
-def per_trace_row(trace, task, menu) -> dict:
+def per_trace_row(trace, task, menu, pricing=None) -> dict:
     st = final_state(trace, task)
     fl = emitted_flags(trace)
     batch = is_batch_single_emission(trace)
@@ -153,6 +185,7 @@ def per_trace_row(trace, task, menu) -> dict:
         "tap_distance": tap_distance(st, task.expected_state, menu),
         "latency_ms": post_speech_latency_ms(trace),
         "batch_single_emission": batch,
+        "cost_usd": trace_cost(trace.header.usage, pricing),
         "wasted_mutations": None if batch else wasted_mutations(trace, task, menu),
         "phantom": None if batch else phantom_flash(trace, task),
         "cop_out": cop_out(trace, task),
@@ -210,6 +243,22 @@ def aggregate(rows: list[dict]) -> dict:
             "guessing_n": sum(r["guessed"] is not None for r in rs),
             "parse_error_rate": sum(r["parse_errors"] for r in rs) / n,
         }
+        # cost-to-outcome: spend over all priced rows vs verified outcomes.
+        # n/a when any row is unpriced — never silently zero.
+        cost_rows = [r["cost_usd"] for r in rs]
+        if any(c is None for c in cost_rows):
+            board[sys_id].update({"cost_total_usd": None, "cost_per_1k_exact": None,
+                                  "cost_per_1k_passk": None, "cost_n": sum(c is not None for c in cost_rows)})
+        else:
+            spend = sum(cost_rows)
+            exact_n = sum(r["exact"] for r in rs)
+            passk_tasks = sum(all(t["exact"] == 1.0 for t in v) for v in by_task.values())
+            board[sys_id].update({
+                "cost_total_usd": spend,
+                "cost_per_1k_exact": (spend / exact_n * 1000) if exact_n else None,
+                "cost_per_1k_passk": (spend / passk_tasks * 1000) if passk_tasks else None,
+                "cost_n": len(cost_rows),
+            })
     return board
 
 
@@ -240,6 +289,7 @@ def main() -> int:
     tasks = {p.parent.name: load_task(p)
              for p in (args.dataset / "tasks").glob("*/task.json")}
 
+    pricing = load_pricing()
     rows, skipped = [], []
     for tp in sorted(args.traces.rglob("*.jsonl")):
         trace = load_trace(tp)
@@ -251,7 +301,7 @@ def main() -> int:
         if task.metadata.audio_origin == "fixture" and not args.include_fixtures:
             skipped.append((tp.name, trace.header.task_id, "fixture origin"))
             continue
-        rows.append(per_trace_row(trace, task, menus[task.menu_id]))
+        rows.append(per_trace_row(trace, task, menus[task.menu_id], pricing))
 
     board = aggregate(rows)
     out = {"board": board, "rows": rows, "skipped": skipped}
@@ -266,7 +316,7 @@ def main() -> int:
         print("*** [CALIBRATION FIXTURES INCLUDED] — fixture-origin rows are harness")
         print("***  calibration data, NOT benchmark results. Never publish pooled.")
         print()
-    hdr = f"{'system@origin':<30} {'pass@1':>7} {'CI95':>15} {'pass^k':>7} {'itemF1':>11} {'modF1':>11} {'tap':>5} {'p50ms':>7} {'copout':>7} {'guess':>6} {'phant':>6} {'waste':>5}"
+    hdr = f"{'system@origin':<30} {'pass@1':>7} {'CI95':>15} {'pass^k':>7} {'itemF1':>11} {'modF1':>11} {'tap':>5} {'p50ms':>7} {'copout':>7} {'guess':>6} {'phant':>6} {'waste':>5} {'$/1kord':>8}"
     print(hdr)
     print("-" * len(hdr))
     def f1(v, n):
@@ -280,9 +330,10 @@ def main() -> int:
         gu = rate(b["guessing_rate"], b["guessing_n"])
         ph = f"{b['phantom_rate']*100:.0f}" if b["phantom_rate"] is not None else "n/a"
         wa = f"{b['wasted_mutations']:.2f}" if b["wasted_mutations"] is not None else "n/a"
+        ck = f"{b['cost_per_1k_exact']:>7.1f}" if b.get("cost_per_1k_exact") is not None else "    n/a"
         print(f"{s:<30} {b['pass_at_1']*100:>6.1f}% {ci:>15} {b['pass_all_trials']*100:>6.1f}% "
               f"{f1(b['item_f1'], b['item_f1_n']):>11} {f1(b['mod_f1'], b['mod_f1_n']):>11} {b['tap_distance']:>5.2f} "
-              f"{lat:>7} {co:>7} {gu:>6} {ph:>6} {wa:>5}")
+              f"{lat:>7} {co:>7} {gu:>6} {ph:>6} {wa:>5} {ck:>8}")
     for nm, tid, why in skipped:
         print(f"skipped ({why}): {nm} task={tid}")
     if args.compare:
