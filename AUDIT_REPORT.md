@@ -69,11 +69,11 @@ speech REMOVED — useless for crosstalk. `cat dataset/noise_beds/manifest.json`
 | bed | source | size | role |
 |---|---|---|---|
 | `wham_pool` (40 scenes) | WHAM! noise dataset, CC BY 4.0 — real cafe/restaurant/bar babble | 6–21.6 s each | **R1** — one distinct scene per clip, seed-picked |
-| `demand_dkitchen` | DEMAND DKITCHEN ch01, CC BY-SA 3.0 | 90 s | **R2** heavy floor, seeded windows |
+| `demand_dkitchen` | DEMAND DKITCHEN ch01, CC BY-SA 3.0 — DOMESTIC kitchen (sink/fridge/dishes), not a commercial grill; harsh enough at 0-5 dB but venue-labeled honestly | 90 s | **R2** heavy floor, seeded windows |
 | `demand_presto` | DEMAND PRESTO ch01 (restaurant) | 90 s | **R4** premix under channel chain |
 | `demand_pcafeter` | DEMAND PCAFETER ch01 (cafeteria) | 90 s | reserve / fill diversity |
-| `bed_talker_r3` | rec25 sustained-speech runs (v1 tape) | 12.6 s | **R3** crosstalk — intelligible competing speech |
-| `bed_cafe_r1`, `bed_floor_r2` | v1 tapes | 14/19 s | retired from regime recipes, kept for provenance |
+| `talker_pool` (16 clips) | v1-tape speech windows, leakage-verified | 2.5–7 s each | **R3** crosstalk — distinct clip per task, replaces the 12.6 s loop |
+| `bed_cafe_r1`, `bed_floor_r2`, `bed_talker_r3` | v1 tapes | 14/19/12.6 s | retired from regime recipes, kept for provenance |
 
 Extraction is reproducible without monolithic downloads:
 `python3 scenarios/pull_beds.py` uses HTTP-range zip reads (9.6 MB per

@@ -141,6 +141,12 @@ with tempfile.TemporaryDirectory() as td:
                 wild_wins[rec].append((c["tape_start_sec"], c["tape_end_sec"], c["task_ref"]))
         overlaps = []
         for bed, info in man["beds"].items():
+            if info.get("kind") == "talker_pool":
+                for clip in info["clips"]:
+                    for (wa, wb, ref) in wild_wins.get(clip["source_recording"], []):
+                        a, b = clip["window_s"]
+                        assert not (a < wb and wa < b), f"talker {clip['file']} overlaps {ref}"
+                continue
             if "source_recording" not in info:
                 continue  # external beds (DEMAND/WHAM) can't overlap v1 tape
             rec = info["source_recording"]

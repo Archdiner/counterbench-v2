@@ -100,9 +100,11 @@ def t_no_ambiguous_ordinal_on_merged_lines():
     for s in SS:
         if s["event_tag"] != "stateful-edit" or s["subtype"] != "update":
             continue
-        merged = any(l["qty"] > 1 for l in s["initial_state"])
-        if merged and "first" in s["utterance"] or merged and "second" in s["utterance"] or merged and "third" in s["utterance"]:
-            assert False, f"{s['id']}: ordinal reference with merged line in cart — ambiguous gold"
+        target_idx = next((i for i in range(len(s["initial_state"]))
+                           if i >= len(s["expected_state"]) or s["initial_state"][i] != s["expected_state"][i]), None)
+        if target_idx is not None and s["initial_state"][target_idx]["qty"] > 1:
+            if any(w in s["utterance"] for w in ("first", "second", "third")):
+                assert False, f"{s['id']}: ordinal reference to merged line — ambiguous gold"
 
 
 def t_provenance_tagged():

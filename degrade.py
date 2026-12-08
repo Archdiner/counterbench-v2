@@ -5,11 +5,13 @@
 
 Locked recipes (dataset/SCENARIOS.md):
   R0  clean master, untouched (>= 25 dB — the control arm; already built)
-  R1  bed_cafe_r1   at  8..12 dB SNR   (busy counter)
-  R2  bed_floor_r2  at  0..5  dB SNR   (heavy floor)
-  R3  bed_talker_r3 at  0..6  dB SIR   (crosstalk — competing speech)
+  R1  wham_pool scene at 8..12 dB SNR  (busy counter — distinct WHAM babble scene per clip)
+  R2  demand_dkitchen at 0..5 dB SNR  (heavy floor — DOMESTIC kitchen noise:
+      sink/fridge/dishes, not a commercial grill; harsh enough at this SNR,
+      labeled accurately here and in LICENSES.md)
+  R3  talker_pool clip at 0..6 dB SIR  (crosstalk — distinct v1-tape talker per clip)
   R4  drive-thru channel: 300-3400 Hz bandpass + 8 kHz codec roundtrip
-      + mild clipping + small room reverb (no additive bed)
+      + mild clipping + small room reverb, over demand_presto premix at 8-12 dB
 
 Determinism: every per-task draw (noise slice offset, exact SNR inside the
 regime range, reverb IR) comes from a seeded RNG — same task+regime+seed
@@ -39,7 +41,7 @@ REGIME_META = {
            "label": "r1-busy-counter"},
     "r2": {"bed": "demand_dkitchen", "range": (0.0, 5.0), "kind": "snr",
            "label": "r2-heavy-floor"},
-    "r3": {"bed": "bed_talker_r3", "range": (0.0, 6.0), "kind": "sir",
+    "r3": {"bed": "talker_pool", "range": (0.0, 6.0), "kind": "sir",
            "label": "r3-crosstalk"},
     "r4": {"bed": "demand_presto", "range": (8.0, 12.0), "kind": "channel",
            "label": "r4-degraded-channel"},
@@ -51,11 +53,12 @@ def resolve_bed(bed_key: str, rng: np.random.Generator) -> tuple[np.ndarray, str
     per seed — 200 clips never loop the same 13-second bed. Long DEMAND beds
     use seeded windows downstream. Returns (samples, provenance_id)."""
     beds_dir = ROOT / "dataset" / "noise_beds"
-    if bed_key == "wham_pool":
+    if bed_key.endswith("_pool"):
         ext = json.loads((beds_dir / "manifest.json").read_text())
-        scenes = ext["beds"]["wham_pool"]["scenes"]
-        scene = scenes[int(rng.integers(0, len(scenes)))]
-        return load_wav(beds_dir / scene["file"]), scene["file"]
+        info = ext["beds"][bed_key]
+        entries = info.get("scenes") or info.get("clips")
+        pick = entries[int(rng.integers(0, len(entries)))]
+        return load_wav(beds_dir / pick["file"]), pick["file"]
     return load_wav(beds_dir / f"{bed_key}.wav"), bed_key
 
 

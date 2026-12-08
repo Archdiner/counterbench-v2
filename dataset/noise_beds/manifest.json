@@ -378,6 +378,173 @@
           "sha256": "820bc780387d3dcd3a56d6d2f3de40cd08ab277086d6299d99ebe11ec8969d29"
         }
       ]
+    },
+    "talker_pool": {
+      "kind": "talker_pool",
+      "source": "v1 Ithaca counter tapes (project-internal)",
+      "note": "distinct competing-talker clips for R3; replaces the 12.6s loop. Windows verified non-overlapping with all v1 task windows.",
+      "clips": [
+        {
+          "file": "talker_pool/talker_rec24_00.wav",
+          "seconds": 3.2,
+          "source_recording": "rec24",
+          "window_s": [
+            407.5,
+            410.7
+          ],
+          "sha256": "77a8d7f4dee6dd94865977cf5e300733aa34f0f83eea724495b00f6b6f54fa26"
+        },
+        {
+          "file": "talker_pool/talker_rec24_01.wav",
+          "seconds": 2.5,
+          "source_recording": "rec24",
+          "window_s": [
+            419.9,
+            422.4
+          ],
+          "sha256": "7c2e3961dcbec1cd6e5dcc67cff773d51bcf42f15f8317fb7317bfbeca188b26"
+        },
+        {
+          "file": "talker_pool/talker_rec24_02.wav",
+          "seconds": 2.9,
+          "source_recording": "rec24",
+          "window_s": [
+            506.1,
+            509.0
+          ],
+          "sha256": "a189925af14ec1bd703780ff6dee410daf425fb52bc1cd43c006d49ca938a041"
+        },
+        {
+          "file": "talker_pool/talker_rec24_03.wav",
+          "seconds": 2.8,
+          "source_recording": "rec24",
+          "window_s": [
+            983.9,
+            986.7
+          ],
+          "sha256": "4c6e396eb78cd67fc3720b953715caeeec5f3ded6971f0f5c978cac2fd07c033"
+        },
+        {
+          "file": "talker_pool/talker_rec24_04.wav",
+          "seconds": 2.6,
+          "source_recording": "rec24",
+          "window_s": [
+            1000.0,
+            1002.6
+          ],
+          "sha256": "d4ecd527a5db9e5f54eb96490c70008427efac78b16467417cbdce9977ff9ebc"
+        },
+        {
+          "file": "talker_pool/talker_rec24_05.wav",
+          "seconds": 2.7,
+          "source_recording": "rec24",
+          "window_s": [
+            1007.9,
+            1010.6
+          ],
+          "sha256": "67eec77d52094b2521ab68a339757609980afe701cce268b8fe6d94deec5e9fd"
+        },
+        {
+          "file": "talker_pool/talker_rec24_06.wav",
+          "seconds": 2.5,
+          "source_recording": "rec24",
+          "window_s": [
+            1161.6,
+            1164.1
+          ],
+          "sha256": "fd64269f07b8f6d7b41158f0f3bf238de004d83035b9a091b88da401e7fe4a62"
+        },
+        {
+          "file": "talker_pool/talker_rec25_00.wav",
+          "seconds": 2.8,
+          "source_recording": "rec25",
+          "window_s": [
+            126.1,
+            128.9
+          ],
+          "sha256": "835184fafeef8ec8906cf25d40ca6f5b4d28581f627ca1a20a424519baf9c016"
+        },
+        {
+          "file": "talker_pool/talker_rec25_01.wav",
+          "seconds": 4.4,
+          "source_recording": "rec25",
+          "window_s": [
+            325.5,
+            329.9
+          ],
+          "sha256": "7fee491e0689beea158b9fa9e77fb4ef919e0d277931bb9b75017860635613f5"
+        },
+        {
+          "file": "talker_pool/talker_rec25_02.wav",
+          "seconds": 3.7,
+          "source_recording": "rec25",
+          "window_s": [
+            1209.2,
+            1212.9
+          ],
+          "sha256": "befa58ddb3a08e3953697cc09015e8198797354f9bcabbf74b5d7ab726e260c1"
+        },
+        {
+          "file": "talker_pool/talker_rec25_03.wav",
+          "seconds": 3.0,
+          "source_recording": "rec25",
+          "window_s": [
+            1551.1,
+            1554.1
+          ],
+          "sha256": "b7a1e6cdb7bab58d3d7991f8b9b7c4386eeb6b406ae412e98d34da673ac37d34"
+        },
+        {
+          "file": "talker_pool/talker_rec25_04.wav",
+          "seconds": 4.3,
+          "source_recording": "rec25",
+          "window_s": [
+            1688.7,
+            1693.0
+          ],
+          "sha256": "0d9f9637cde818b733b1464cb1638ea4281557c4c4389901f09b81fbeb27a7af"
+        },
+        {
+          "file": "talker_pool/talker_rec25_05.wav",
+          "seconds": 2.5,
+          "source_recording": "rec25",
+          "window_s": [
+            2052.8,
+            2055.3
+          ],
+          "sha256": "3b8ee231a5cc38c65631f2c1616856bc828c4dbd176800d1a000b1189e54a151"
+        },
+        {
+          "file": "talker_pool/talker_rec25_06.wav",
+          "seconds": 6.0,
+          "source_recording": "rec25",
+          "window_s": [
+            2601.4,
+            2607.4
+          ],
+          "sha256": "26149585ec9eb4cd8d635f6063e95616ce781bd8000ab5aefacbf62fd52732f5"
+        },
+        {
+          "file": "talker_pool/talker_rec25_07.wav",
+          "seconds": 3.5,
+          "source_recording": "rec25",
+          "window_s": [
+            2617.4,
+            2620.9
+          ],
+          "sha256": "10b96a7291993395b65130a2770a4011bdf43b876ae829b5fb78ebf0b40521a1"
+        },
+        {
+          "file": "talker_pool/talker_rec25_08.wav",
+          "seconds": 3.5,
+          "source_recording": "rec25",
+          "window_s": [
+            2676.2,
+            2679.7
+          ],
+          "sha256": "a58cb1eafb7c3855a1cf390abe62b63d036897778aa93635a3cc093e8150525c"
+        }
+      ]
     }
   }
 }

@@ -2,3 +2,4 @@ pydantic>=2,<3
 numpy>=1.26
 scipy>=1.11
 pyyaml>=6
+remotezip>=0.12

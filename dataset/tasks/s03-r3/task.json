@@ -17,7 +17,7 @@
   "expected_flags": [],
   "metadata": {
     "acoustic_category": "r3-crosstalk",
-    "snr_db": 5.34,
+    "snr_db": 1.75,
     "speaker_count": 1,
     "speech_end_ms": 4059,
     "event_tags": [
@@ -29,10 +29,10 @@
       "regime": "r3",
       "master": "s03-r0",
       "seed": 0,
-      "bed": "bed_talker_r3",
-      "target_sir_db": 5.34,
-      "achieved_sir_db": 5.34,
-      "wav_sha256": "6773a21c69e2027db1fcfa89565a082570c6afa40e9b626d379642dde2646d89"
+      "bed": "talker_pool/talker_rec25_07.wav",
+      "target_sir_db": 1.75,
+      "achieved_sir_db": 1.75,
+      "wav_sha256": "14f6e56ab38481f9be7f4c640c50a398cc2115f6c0010c85970dac4ffafd3bf5"
     }
   }
 }

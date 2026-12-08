@@ -26,13 +26,31 @@ scripts = []
 OPENERS = ["can I get", "can I have", "I'll take", "I'll do", "let me get",
            "could I grab", "I want", "give me", "hey can I get", "I'll grab",
            "lemme get", "can I please get", "could I get", ""]
-JOIN = ["and", "and also", "plus", "and then", "and uh", "with"]
+JOIN = ["and", "and also", "plus", "and then", "and uh"]
 
 def o(): return rng.choice(OPENERS)
 def j(): return rng.choice(JOIN)
 def L(sku, qty, mods): return {"sku_id": sku, "qty": qty, "mods": sorted(mods)}
 
+PREFIX_HEDGE = ["um,", "uh,", "hey,", "hi,", "sorry,", "okay,", "so,"]
+TRAILER = [", please", ", thanks", ", that's it", ", that's all", ", that's everything"]
+
+def add_friction(utt: str, tag: str) -> str:
+    """Natural speech texture in semantics-free positions ONLY: a hedge
+    before the opener or a trailer after the final item. Never inside mod
+    phrases, never between correction pairs — gold is untouched because
+    meaning is untouched."""
+    first = utt.split()[0].lower().strip(",") if utt.split() else ""
+    if rng.random() < 0.28 and tag != "negative-control" and first not in {
+            "hey", "hi", "um", "uh", "sorry", "okay", "so"}:
+        utt = f"{rng.choice(PREFIX_HEDGE)} {utt}"
+    ends_clean = not utt.rstrip().endswith(("?", "that's all", "please", "thanks"))
+    if ends_clean and rng.random() < 0.30 and tag not in ("negative-control", "stateful-edit"):
+        utt = utt.rstrip() + rng.choice(TRAILER)
+    return utt
+
 def emit(menu, regime, tag, subtype, utt, gold, flags, pair=None, initial=None, note=None):
+    utt = add_friction(utt, tag)
     scripts.append({
         "id": f"f{len(scripts)+1:03d}", "menu": menu, "regime": regime,
         "event_tag": tag, "subtype": subtype, "utterance": " ".join(utt.split()),
@@ -56,6 +74,9 @@ def sp(sku, qty=1):
         # never stack articles: "a an order of fries" is broken English
         if q and noun.split()[0] in ("a", "an", "some", "the"):
             q = ""
+        # plural nouns can't take a singular article: "one fries", "a loaded fries"
+        if q in ("a", "one") and noun in ("fries", "loaded fries", "the loaded fries"):
+            q = "some" if noun == "fries" else ""
         return f"{q} {noun}".strip()
     qword = {2: "two", 3: "three"}[qty]
     return f"{qword} {PLURAL[sku]}"
@@ -90,31 +111,38 @@ def qa_clean(regime, n):
                  f"{o()} {form}", [L(sku, qty, [size])], [])
 
 # ---------------------------------------------------------- mod-binding
-SMPL_SYN = [("hold the onions", "no_onions"), ("without onions", "no_onions"),
-            ("no pickle", "no_pickles"), ("without pickles", "no_pickles"),
-            ("just cheese", "just_cheese"), ("plain, just cheese", "just_cheese"),
-            ("the works", "everything"), ("no sauce", "no_sauce")]
+# (surface, mod_id, joiner) — "with X" only works for noun-phrase mods;
+# negations/imperatives need comma or dash: "a double smash, no onions"
+SMPL_SYN = [("hold the onions", "no_onions", "neg"), ("without onions", "no_onions", "neg"),
+            ("no pickle", "no_pickles", "neg"), ("without pickles", "no_pickles", "neg"),
+            ("just cheese", "just_cheese", "np"), ("plain, just cheese", "just_cheese", "np"),
+            ("the works", "everything", "np"), ("no sauce", "no_sauce", "neg")]
+
+def mod_join(phrase, joiner):
+    if joiner == "np":
+        return f" with {phrase}"
+    return rng.choice([f", {phrase}", f" — {phrase}", f" but {phrase}"])
 QA_SYN = [("light ice", "less_ice"), ("light on the ice", "less_ice"), ("easy on the ice", "less_ice"),
           ("not too sweet", "less_sugar"), ("half sweet", "less_sugar"), ("less sweet", "less_sugar"),
           ("with oat milk", "oat"), ("oat milk", "oat")]
 
 def mod_binding(regime):
     # smpl synonym — mod must bind to the RIGHT burger when two are ordered
-    syn, mod = rng.choice(SMPL_SYN)
+    syn, mod, joiner = rng.choice(SMPL_SYN)
     style = rng.choice(["single", "two-one-modded"])
     if style == "single":
         sku = rng.choice(["double_smash", "triple_smash"])
         emit("smpl", regime, "mod-binding", "synonym",
-             f"{o()} {sp(sku)} with {syn}", [L(sku, 1, [mod])], [])
+             f"{o()} {sp(sku)}{mod_join(syn, joiner)}", [L(sku, 1, [mod])], [])
     else:
         emit("smpl", regime, "mod-binding", "synonym",
              f"{o()} two double smashes, one of them {syn}",
              [L("double_smash", 1, [mod]), L("double_smash", 1, [])], [],
              note="mod binds to ONE of two same-sku lines")
     # smpl coref — "the same for" duplicates mods onto a second line
-    syn2, mod2 = rng.choice(SMPL_SYN[:6])
+    syn2, mod2, joiner2 = rng.choice(SMPL_SYN)
     emit("smpl", regime, "mod-binding", "coref",
-         f"{o()} {sp('double_smash')} with {syn2}, and the same for my {rng.choice(['son','friend','wife','coworker'])}",
+         f"{o()} {sp('double_smash')}{mod_join(syn2, joiner2)}, and the same for my {rng.choice(['son','friend','wife','coworker'])}",
          [L("double_smash", 2, [mod2])], [], note="coref duplicate: same item+mods x2")
     # qahwah synonym — size slot + non-canonical mod phrasing together
     synq, modq = rng.choice(QA_SYN)
@@ -173,7 +201,8 @@ def stateful_edit(regime):
         if variant == "update":
             mod_say, mod = rng.choice([("no onions", "no_onions"), ("just cheese", "just_cheese"),
                                        ("the works", "everything"), ("no pickles", "no_pickles")])
-            idx = rng.randrange(len(c))
+            burger_idx = [i for i, x in enumerate(c) if x["sku_id"] in ("double_smash", "triple_smash")]
+            idx = rng.choice(burger_idx)
             target = c[idx]
             ordinal = "first second third".split()[idx]
             if target["qty"] > 1:

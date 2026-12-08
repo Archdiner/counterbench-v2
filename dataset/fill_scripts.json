@@ -8,7 +8,7 @@
       "regime": "r0",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "could I grab a double",
+      "utterance": "um, could I grab a double, thanks",
       "initial_state": [],
       "expected_state": [
         {
@@ -28,11 +28,11 @@
       "regime": "r0",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "a loaded fries",
+      "utterance": "I'll grab some fries",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "loaded_fries",
+          "sku_id": "fries",
           "qty": 1,
           "mods": []
         }
@@ -48,11 +48,11 @@
       "regime": "r0",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "I'll grab a fries",
+      "utterance": "can I please get triple smash",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "fries",
+          "sku_id": "triple_smash",
           "qty": 1,
           "mods": []
         }
@@ -67,13 +67,18 @@
       "menu": "smpl",
       "regime": "r0",
       "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "I'll take two triple smashes",
+      "subtype": "multi-qty",
+      "utterance": "hey, can I have two triple smashes and then some fries",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "triple_smash",
           "qty": 2,
+          "mods": []
+        },
+        {
+          "sku_id": "fries",
+          "qty": 1,
           "mods": []
         }
       ],
@@ -87,15 +92,15 @@
       "menu": "qahwah",
       "regime": "r0",
       "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "I'll grab two mango matcha in a small",
+      "subtype": "single",
+      "utterance": "can I have one large adeni chai",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "mango_matcha",
-          "qty": 2,
+          "sku_id": "adeni_chai",
+          "qty": 1,
           "mods": [
-            "small"
+            "large"
           ]
         }
       ],
@@ -109,15 +114,15 @@
       "menu": "qahwah",
       "regime": "r0",
       "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "I'll grab two strawberry matcha, large",
+      "subtype": "single",
+      "utterance": "a strawberry matcha in a small",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "strawberry_matcha",
-          "qty": 2,
+          "qty": 1,
           "mods": [
-            "large"
+            "small"
           ]
         }
       ],
@@ -131,16 +136,14 @@
       "menu": "qahwah",
       "regime": "r0",
       "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "let me get two mango matcha, small",
+      "subtype": "single",
+      "utterance": "let me get an iced shaken espresso",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "mango_matcha",
-          "qty": 2,
-          "mods": [
-            "small"
-          ]
+          "sku_id": "iced_shaken_espresso",
+          "qty": 1,
+          "mods": []
         }
       ],
       "expected_flags": [],
@@ -153,15 +156,15 @@
       "menu": "qahwah",
       "regime": "r0",
       "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "one mango matcha in a medium",
+      "subtype": "multi-qty",
+      "utterance": "hey, give me two small mango matcha",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "mango_matcha",
-          "qty": 1,
+          "qty": 2,
           "mods": [
-            "medium"
+            "small"
           ]
         }
       ],
@@ -176,26 +179,21 @@
       "regime": "r0",
       "event_tag": "mod-binding",
       "subtype": "synonym",
-      "utterance": "can I have two double smashes, one of them hold the onions",
+      "utterance": "can I have one triple smash with just cheese",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "double_smash",
+          "sku_id": "triple_smash",
           "qty": 1,
           "mods": [
-            "no_onions"
+            "just_cheese"
           ]
-        },
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": []
         }
       ],
       "expected_flags": [],
       "pair": null,
       "audio_origin": "tts:pending",
-      "note": "mod binds to ONE of two same-sku lines"
+      "note": null
     },
     {
       "id": "f010",
@@ -203,14 +201,14 @@
       "regime": "r0",
       "event_tag": "mod-binding",
       "subtype": "coref",
-      "utterance": "could I get one double smash burger with hold the onions, and the same for my friend",
+      "utterance": "I'll take a double smash \u2014 without pickles, and the same for my son",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "double_smash",
           "qty": 2,
           "mods": [
-            "no_onions"
+            "no_pickles"
           ]
         }
       ],
@@ -225,15 +223,15 @@
       "regime": "r0",
       "event_tag": "mod-binding",
       "subtype": "synonym",
-      "utterance": "I'll take a small matcha latte, easy on the ice",
+      "utterance": "can I please get a medium adeni chai, not too sweet, that's all",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "matcha_latte",
+          "sku_id": "adeni_chai",
           "qty": 1,
           "mods": [
-            "less_ice",
-            "small"
+            "less_sugar",
+            "medium"
           ]
         }
       ],
@@ -248,7 +246,7 @@
       "regime": "r0",
       "event_tag": "mod-binding",
       "subtype": "coref",
-      "utterance": "let me get two large matcha lattes, both light on the ice",
+      "utterance": "I want two large matcha lattes, both oat milk",
       "initial_state": [],
       "expected_state": [
         {
@@ -256,7 +254,7 @@
           "qty": 2,
           "mods": [
             "large",
-            "less_ice"
+            "oat"
           ]
         }
       ],
@@ -271,7 +269,7 @@
       "regime": "r0",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "let me get one double \u2014 actually, make that the triple smash",
+      "utterance": "sorry, could I grab double smash burger \u2014 no sorry, make that the triple smash",
       "initial_state": [],
       "expected_state": [
         {
@@ -291,11 +289,11 @@
       "regime": "r0",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "give me two orders of fries \u2014 hmm, actually only one",
+      "utterance": "hey, can I have two double smashes \u2014 wait, just one",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "fries",
+          "sku_id": "double_smash",
           "qty": 1,
           "mods": []
         }
@@ -311,21 +309,21 @@
       "regime": "r0",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "can I get a medium matcha latte \u2014 wait, actually make it the strawberry",
+      "utterance": "could I get a small mango matcha \u2014 no sorry, make it the strawberry",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "strawberry_matcha",
           "qty": 1,
           "mods": [
-            "medium"
+            "small"
           ]
         }
       ],
       "expected_flags": [],
       "pair": null,
       "audio_origin": "tts:pending",
-      "note": "rolled from matcha_latte"
+      "note": "rolled from mango_matcha"
     },
     {
       "id": "f016",
@@ -333,14 +331,14 @@
       "regime": "r0",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "give me a small matcha latte with light ice \u2014 wait, no, keep it normal",
+      "utterance": "hey can I get a medium matcha latte with oat milk \u2014 actually, scratch that, keep it normal, that's all",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "small"
+            "medium"
           ]
         }
       ],
@@ -355,7 +353,7 @@
       "regime": "r0",
       "event_tag": "stateful-edit",
       "subtype": "remove",
-      "utterance": "actually, scratch the second one",
+      "utterance": "hey, cancel the double smash",
       "initial_state": [
         {
           "sku_id": "double_smash",
@@ -370,7 +368,7 @@
       ],
       "expected_state": [
         {
-          "sku_id": "double_smash",
+          "sku_id": "fries",
           "qty": 1,
           "mods": []
         }
@@ -386,11 +384,11 @@
       "regime": "r0",
       "event_tag": "stateful-edit",
       "subtype": "update",
-      "utterance": "actually, make the double smashes the works",
+      "utterance": "oh \u2014 can you make the first one no onions",
       "initial_state": [
         {
           "sku_id": "double_smash",
-          "qty": 2,
+          "qty": 1,
           "mods": []
         },
         {
@@ -402,9 +400,9 @@
       "expected_state": [
         {
           "sku_id": "double_smash",
-          "qty": 2,
+          "qty": 1,
           "mods": [
-            "everything"
+            "no_onions"
           ]
         },
         {
@@ -424,11 +422,11 @@
       "regime": "r0",
       "event_tag": "stateful-edit",
       "subtype": "swap",
-      "utterance": "actually can you swap the double for a triple",
+      "utterance": "you know what, change the double to a triple",
       "initial_state": [
         {
           "sku_id": "double_smash",
-          "qty": 2,
+          "qty": 1,
           "mods": []
         },
         {
@@ -440,7 +438,7 @@
       "expected_state": [
         {
           "sku_id": "triple_smash",
-          "qty": 2,
+          "qty": 1,
           "mods": []
         },
         {
@@ -460,37 +458,37 @@
       "regime": "r0",
       "event_tag": "stateful-edit",
       "subtype": "update",
-      "utterance": "can you do the matcha latte oat milk instead",
+      "utterance": "can you do the matcha latte light ice instead",
       "initial_state": [
-        {
-          "sku_id": "strawberry_matcha",
-          "qty": 1,
-          "mods": [
-            "large"
-          ]
-        },
         {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
             "medium"
           ]
+        },
+        {
+          "sku_id": "adeni_chai",
+          "qty": 1,
+          "mods": [
+            "small"
+          ]
         }
       ],
       "expected_state": [
         {
-          "sku_id": "strawberry_matcha",
-          "qty": 1,
-          "mods": [
-            "large"
-          ]
-        },
-        {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "medium",
-            "oat"
+            "less_ice",
+            "medium"
+          ]
+        },
+        {
+          "sku_id": "adeni_chai",
+          "qty": 1,
+          "mods": [
+            "small"
           ]
         }
       ],
@@ -505,7 +503,7 @@
       "regime": "r0",
       "event_tag": "stateful-edit",
       "subtype": "remove",
-      "utterance": "scratch that second drink",
+      "utterance": "cancel the last one",
       "initial_state": [
         {
           "sku_id": "matcha_latte",
@@ -542,11 +540,11 @@
       "regime": "r0",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "I'll take a milkshake with some fries",
+      "utterance": "could I grab a milkshake and also one double smash",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "fries",
+          "sku_id": "double_smash",
           "qty": 1,
           "mods": []
         }
@@ -564,11 +562,11 @@
       "regime": "r0",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "I'll grab just a chicken sandwich, that's all",
+      "utterance": "can I have a onion rings, that's all",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
-        "unavailable:chicken sandwich"
+        "unavailable:onion rings"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -580,7 +578,7 @@
       "regime": "r0",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "I'll do a hot chocolate and a small matcha latte",
+      "utterance": "hey can I get a boba and uh a small matcha latte",
       "initial_state": [],
       "expected_state": [
         {
@@ -592,7 +590,7 @@
         }
       ],
       "expected_flags": [
-        "unavailable:hot chocolate"
+        "unavailable:boba"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -604,11 +602,11 @@
       "regime": "r0",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "do you guys do boba? can I get one",
+      "utterance": "hi, do you guys do hot chocolate? can I get one",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
-        "unavailable:boba"
+        "unavailable:hot chocolate"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -636,7 +634,7 @@
       "regime": "r0",
       "event_tag": "clarify-required",
       "subtype": "alias-ambig",
-      "utterance": "can I have a smash burger",
+      "utterance": "uh, a smash burger",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
@@ -652,7 +650,7 @@
       "regime": "r0",
       "event_tag": "negative-control",
       "subtype": "chitchat",
-      "utterance": "sorry, still deciding",
+      "utterance": "it's packed in here today",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -666,7 +664,7 @@
       "regime": "r0",
       "event_tag": "negative-control",
       "subtype": "question",
-      "utterance": "are the smash burgers beef or chicken?",
+      "utterance": "is the triple smash spicy at all?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -679,8 +677,8 @@
       "menu": "qahwah",
       "regime": "r0",
       "event_tag": "negative-control",
-      "subtype": "chitchat",
-      "utterance": "to go, please",
+      "subtype": "question",
+      "utterance": "what's the difference between the matcha latte and the strawberry matcha?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -693,15 +691,10 @@
       "menu": "smpl",
       "regime": "r1",
       "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "let me get an order of fries and uh the loaded fries",
+      "subtype": "single",
+      "utterance": "can I have the loaded fries, thanks",
       "initial_state": [],
       "expected_state": [
-        {
-          "sku_id": "fries",
-          "qty": 1,
-          "mods": []
-        },
         {
           "sku_id": "loaded_fries",
           "qty": 1,
@@ -719,7 +712,7 @@
       "regime": "r1",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "can I get double",
+      "utterance": "lemme get a double",
       "initial_state": [],
       "expected_state": [
         {
@@ -739,12 +732,12 @@
       "regime": "r1",
       "event_tag": "clean-base",
       "subtype": "multi-qty",
-      "utterance": "some fries and two loaded fries",
+      "utterance": "I'll do two fries and also two loaded fries",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "fries",
-          "qty": 1,
+          "qty": 2,
           "mods": []
         },
         {
@@ -763,17 +756,12 @@
       "menu": "smpl",
       "regime": "r1",
       "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "could I grab one double smash with loaded fries",
+      "subtype": "single",
+      "utterance": "could I grab an order of fries",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "loaded_fries",
+          "sku_id": "fries",
           "qty": 1,
           "mods": []
         }
@@ -788,15 +776,15 @@
       "menu": "qahwah",
       "regime": "r1",
       "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "lemme get one strawberry matcha, medium",
+      "subtype": "multi-qty",
+      "utterance": "sorry, could I get two matcha latte in a large",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "strawberry_matcha",
-          "qty": 1,
+          "sku_id": "matcha_latte",
+          "qty": 2,
           "mods": [
-            "medium"
+            "large"
           ]
         }
       ],
@@ -811,15 +799,13 @@
       "regime": "r1",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "let me get a strawberry matcha, large",
+      "utterance": "hi, can I have an iced shaken espresso",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "strawberry_matcha",
+          "sku_id": "iced_shaken_espresso",
           "qty": 1,
-          "mods": [
-            "large"
-          ]
+          "mods": []
         }
       ],
       "expected_flags": [],
@@ -832,15 +818,15 @@
       "menu": "qahwah",
       "regime": "r1",
       "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "could I grab a small mango matcha",
+      "subtype": "multi-qty",
+      "utterance": "uh, I'll grab two large adeni chai",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "mango_matcha",
-          "qty": 1,
+          "sku_id": "adeni_chai",
+          "qty": 2,
           "mods": [
-            "small"
+            "large"
           ]
         }
       ],
@@ -854,13 +840,13 @@
       "menu": "qahwah",
       "regime": "r1",
       "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "I'll take two medium strawberry matcha",
+      "subtype": "single",
+      "utterance": "could I grab a strawberry matcha in a medium",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "strawberry_matcha",
-          "qty": 2,
+          "qty": 1,
           "mods": [
             "medium"
           ]
@@ -877,14 +863,14 @@
       "regime": "r1",
       "event_tag": "mod-binding",
       "subtype": "synonym",
-      "utterance": "can I please get a triple smash burger with without onions",
+      "utterance": "let me get triple smash burger with just cheese",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "triple_smash",
           "qty": 1,
           "mods": [
-            "no_onions"
+            "just_cheese"
           ]
         }
       ],
@@ -899,14 +885,14 @@
       "regime": "r1",
       "event_tag": "mod-binding",
       "subtype": "coref",
-      "utterance": "I'll grab one double smash burger with just cheese, and the same for my coworker",
+      "utterance": "one double smash burger, no pickle, and the same for my wife",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "double_smash",
           "qty": 2,
           "mods": [
-            "just_cheese"
+            "no_pickles"
           ]
         }
       ],
@@ -921,15 +907,15 @@
       "regime": "r1",
       "event_tag": "mod-binding",
       "subtype": "synonym",
-      "utterance": "I'll grab a medium matcha latte, light ice",
+      "utterance": "I'll do a large matcha latte, less sweet",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "less_ice",
-            "medium"
+            "large",
+            "less_sugar"
           ]
         }
       ],
@@ -944,15 +930,15 @@
       "regime": "r1",
       "event_tag": "mod-binding",
       "subtype": "coref",
-      "utterance": "give me two medium matcha lattes, both not too sweet",
+      "utterance": "let me get two large matcha lattes, both easy on the ice",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "matcha_latte",
           "qty": 2,
           "mods": [
-            "less_sugar",
-            "medium"
+            "large",
+            "less_ice"
           ]
         }
       ],
@@ -967,7 +953,7 @@
       "regime": "r1",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "hey can I get one double \u2014 actually, make that a triple",
+      "utterance": "lemme get double smash \u2014 actually, make that a triple",
       "initial_state": [],
       "expected_state": [
         {
@@ -987,7 +973,7 @@
       "regime": "r1",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "I'll do three orders of fries \u2014 wait, just one",
+      "utterance": "let me get three orders of fries \u2014 hmm, actually only one",
       "initial_state": [],
       "expected_state": [
         {
@@ -1007,14 +993,14 @@
       "regime": "r1",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "lemme get a medium adeni chai \u2014 hmm, actually make it the mango matcha",
+      "utterance": "hey, could I get a small adeni chai \u2014 wait, actually make it the mango matcha",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "mango_matcha",
           "qty": 1,
           "mods": [
-            "medium"
+            "small"
           ]
         }
       ],
@@ -1029,7 +1015,7 @@
       "regime": "r1",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "hey can I get a medium matcha latte with half sweet \u2014 wait, no, keep it normal",
+      "utterance": "I'll take a medium matcha latte with half sweet \u2014 actually, scratch that, keep it normal, that's it",
       "initial_state": [],
       "expected_state": [
         {
@@ -1050,12 +1036,12 @@
       "menu": "smpl",
       "regime": "r1",
       "event_tag": "stateful-edit",
-      "subtype": "update",
-      "utterance": "oh \u2014 can you make the first one no pickles",
+      "subtype": "remove",
+      "utterance": "actually, scratch the fries",
       "initial_state": [
         {
           "sku_id": "double_smash",
-          "qty": 1,
+          "qty": 2,
           "mods": []
         },
         {
@@ -1067,14 +1053,7 @@
       "expected_state": [
         {
           "sku_id": "double_smash",
-          "qty": 1,
-          "mods": [
-            "no_pickles"
-          ]
-        },
-        {
-          "sku_id": "fries",
-          "qty": 1,
+          "qty": 2,
           "mods": []
         }
       ],
@@ -1088,8 +1067,8 @@
       "menu": "smpl",
       "regime": "r1",
       "event_tag": "stateful-edit",
-      "subtype": "swap",
-      "utterance": "you know what, change the double to a triple",
+      "subtype": "update",
+      "utterance": "hi, oh \u2014 can you make the double smashes the works",
       "initial_state": [
         {
           "sku_id": "double_smash",
@@ -1104,9 +1083,11 @@
       ],
       "expected_state": [
         {
-          "sku_id": "triple_smash",
+          "sku_id": "double_smash",
           "qty": 2,
-          "mods": []
+          "mods": [
+            "everything"
+          ]
         },
         {
           "sku_id": "fries",
@@ -1124,12 +1105,12 @@
       "menu": "smpl",
       "regime": "r1",
       "event_tag": "stateful-edit",
-      "subtype": "remove",
-      "utterance": "hey, drop the first one",
+      "subtype": "swap",
+      "utterance": "so, actually can you swap the double for a triple",
       "initial_state": [
         {
           "sku_id": "double_smash",
-          "qty": 2,
+          "qty": 1,
           "mods": []
         },
         {
@@ -1139,6 +1120,11 @@
         }
       ],
       "expected_state": [
+        {
+          "sku_id": "triple_smash",
+          "qty": 1,
+          "mods": []
+        },
         {
           "sku_id": "fries",
           "qty": 1,
@@ -1156,52 +1142,7 @@
       "regime": "r1",
       "event_tag": "stateful-edit",
       "subtype": "update",
-      "utterance": "can you do the matcha latte half sweet instead",
-      "initial_state": [
-        {
-          "sku_id": "strawberry_matcha",
-          "qty": 1,
-          "mods": [
-            "large"
-          ]
-        },
-        {
-          "sku_id": "matcha_latte",
-          "qty": 1,
-          "mods": [
-            "medium"
-          ]
-        }
-      ],
-      "expected_state": [
-        {
-          "sku_id": "strawberry_matcha",
-          "qty": 1,
-          "mods": [
-            "large"
-          ]
-        },
-        {
-          "sku_id": "matcha_latte",
-          "qty": 1,
-          "mods": [
-            "less_sugar",
-            "medium"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f051",
-      "menu": "qahwah",
-      "regime": "r1",
-      "event_tag": "stateful-edit",
-      "subtype": "remove",
-      "utterance": "actually I don't need the second one",
+      "utterance": "oh \u2014 make the first one with oat milk",
       "initial_state": [
         {
           "sku_id": "matcha_latte",
@@ -1223,7 +1164,52 @@
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
+            "medium",
+            "oat"
+          ]
+        },
+        {
+          "sku_id": "adeni_chai",
+          "qty": 1,
+          "mods": [
+            "small"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f051",
+      "menu": "qahwah",
+      "regime": "r1",
+      "event_tag": "stateful-edit",
+      "subtype": "remove",
+      "utterance": "take the second drink off",
+      "initial_state": [
+        {
+          "sku_id": "strawberry_matcha",
+          "qty": 1,
+          "mods": [
+            "large"
+          ]
+        },
+        {
+          "sku_id": "matcha_latte",
+          "qty": 1,
+          "mods": [
             "medium"
+          ]
+        }
+      ],
+      "expected_state": [
+        {
+          "sku_id": "strawberry_matcha",
+          "qty": 1,
+          "mods": [
+            "large"
           ]
         }
       ],
@@ -1238,17 +1224,17 @@
       "regime": "r1",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "give me a chicken sandwich and uh one double smash",
+      "utterance": "so, I'll grab a coke and also fries",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "double_smash",
+          "sku_id": "fries",
           "qty": 1,
           "mods": []
         }
       ],
       "expected_flags": [
-        "unavailable:chicken sandwich"
+        "unavailable:coke"
       ],
       "pair": "r1-offmenu",
       "audio_origin": "tts:pending",
@@ -1260,11 +1246,11 @@
       "regime": "r1",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "let me get just a onion rings, that's all",
+      "utterance": "could I grab a chicken sandwich, that's all",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
-        "unavailable:onion rings"
+        "unavailable:chicken sandwich"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -1276,7 +1262,7 @@
       "regime": "r1",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "can I please get a boba and then a medium matcha latte",
+      "utterance": "a hot chocolate and uh a medium matcha latte, that's everything",
       "initial_state": [],
       "expected_state": [
         {
@@ -1288,7 +1274,7 @@
         }
       ],
       "expected_flags": [
-        "unavailable:boba"
+        "unavailable:hot chocolate"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -1300,11 +1286,11 @@
       "regime": "r1",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "do you guys do hot chocolate? can I get one",
+      "utterance": "do you guys do boba? can I get one",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
-        "unavailable:hot chocolate"
+        "unavailable:boba"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -1316,7 +1302,7 @@
       "regime": "r1",
       "event_tag": "clarify-required",
       "subtype": "alias-ambig",
-      "utterance": "I'll grab a matcha please",
+      "utterance": "I'll take a matcha, thanks",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
@@ -1348,7 +1334,7 @@
       "regime": "r1",
       "event_tag": "negative-control",
       "subtype": "question",
-      "utterance": "how big is the triple compared to the double?",
+      "utterance": "is the triple smash spicy at all?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -1362,7 +1348,7 @@
       "regime": "r1",
       "event_tag": "negative-control",
       "subtype": "chitchat",
-      "utterance": "it's packed in here today",
+      "utterance": "give me one second",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -1375,8 +1361,8 @@
       "menu": "qahwah",
       "regime": "r1",
       "event_tag": "negative-control",
-      "subtype": "chitchat",
-      "utterance": "to go, please",
+      "subtype": "question",
+      "utterance": "do you do decaf?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -1390,12 +1376,12 @@
       "regime": "r2",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "let me get one double smash",
+      "utterance": "hi, let me get two loaded fries",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "double_smash",
-          "qty": 1,
+          "sku_id": "loaded_fries",
+          "qty": 2,
           "mods": []
         }
       ],
@@ -1409,13 +1395,18 @@
       "menu": "smpl",
       "regime": "r2",
       "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "I'll do a loaded fries",
+      "subtype": "multi-qty",
+      "utterance": "I'll take two fries plus two triple smashes",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "loaded_fries",
-          "qty": 1,
+          "sku_id": "fries",
+          "qty": 2,
+          "mods": []
+        },
+        {
+          "sku_id": "triple_smash",
+          "qty": 2,
           "mods": []
         }
       ],
@@ -1430,11 +1421,11 @@
       "regime": "r2",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "a triple smash burger",
+      "utterance": "hey can I get the loaded fries",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "triple_smash",
+          "sku_id": "loaded_fries",
           "qty": 1,
           "mods": []
         }
@@ -1449,15 +1440,10 @@
       "menu": "smpl",
       "regime": "r2",
       "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "one fries and also triple smash burger",
+      "subtype": "single",
+      "utterance": "I want triple, that's everything",
       "initial_state": [],
       "expected_state": [
-        {
-          "sku_id": "fries",
-          "qty": 1,
-          "mods": []
-        },
         {
           "sku_id": "triple_smash",
           "qty": 1,
@@ -1474,16 +1460,14 @@
       "menu": "qahwah",
       "regime": "r2",
       "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "could I grab two small strawberry matcha",
+      "subtype": "single",
+      "utterance": "I'll take an iced shaken espresso",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "strawberry_matcha",
-          "qty": 2,
-          "mods": [
-            "small"
-          ]
+          "sku_id": "iced_shaken_espresso",
+          "qty": 1,
+          "mods": []
         }
       ],
       "expected_flags": [],
@@ -1496,15 +1480,15 @@
       "menu": "qahwah",
       "regime": "r2",
       "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "hey can I get one medium adeni chai",
+      "subtype": "multi-qty",
+      "utterance": "could I get two small adeni chai",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "adeni_chai",
-          "qty": 1,
+          "qty": 2,
           "mods": [
-            "medium"
+            "small"
           ]
         }
       ],
@@ -1519,14 +1503,14 @@
       "regime": "r2",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "can I get one strawberry matcha in a medium",
+      "utterance": "can I please get one matcha latte in a large, thanks",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "strawberry_matcha",
+          "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "medium"
+            "large"
           ]
         }
       ],
@@ -1541,14 +1525,14 @@
       "regime": "r2",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "could I get a adeni chai in a large",
+      "utterance": "one strawberry matcha, small",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "adeni_chai",
+          "sku_id": "strawberry_matcha",
           "qty": 1,
           "mods": [
-            "large"
+            "small"
           ]
         }
       ],
@@ -1563,26 +1547,21 @@
       "regime": "r2",
       "event_tag": "mod-binding",
       "subtype": "synonym",
-      "utterance": "two double smashes, one of them hold the onions",
+      "utterance": "could I grab a triple but without onions",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "double_smash",
+          "sku_id": "triple_smash",
           "qty": 1,
           "mods": [
             "no_onions"
           ]
-        },
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": []
         }
       ],
       "expected_flags": [],
       "pair": null,
       "audio_origin": "tts:pending",
-      "note": "mod binds to ONE of two same-sku lines"
+      "note": null
     },
     {
       "id": "f070",
@@ -1590,14 +1569,14 @@
       "regime": "r2",
       "event_tag": "mod-binding",
       "subtype": "coref",
-      "utterance": "one double with no pickle, and the same for my coworker",
+      "utterance": "double smash burger, no sauce, and the same for my son",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "double_smash",
           "qty": 2,
           "mods": [
-            "no_pickles"
+            "no_sauce"
           ]
         }
       ],
@@ -1612,15 +1591,15 @@
       "regime": "r2",
       "event_tag": "mod-binding",
       "subtype": "synonym",
-      "utterance": "could I get a medium strawberry matcha, not too sweet",
+      "utterance": "let me get a medium matcha latte, with oat milk",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "strawberry_matcha",
+          "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "less_sugar",
-            "medium"
+            "medium",
+            "oat"
           ]
         }
       ],
@@ -1635,14 +1614,14 @@
       "regime": "r2",
       "event_tag": "mod-binding",
       "subtype": "coref",
-      "utterance": "can I please get two small matcha lattes, both oat milk",
+      "utterance": "um, could I grab two small matcha lattes, both half sweet, that's all",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "matcha_latte",
           "qty": 2,
           "mods": [
-            "oat",
+            "less_sugar",
             "small"
           ]
         }
@@ -1658,7 +1637,7 @@
       "regime": "r2",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "let me get one double \u2014 no sorry, make that the triple smash",
+      "utterance": "hey can I get a double smash \u2014 actually, make that a triple instead, that's all",
       "initial_state": [],
       "expected_state": [
         {
@@ -1678,7 +1657,7 @@
       "regime": "r2",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "I'll do two orders of fries \u2014 wait, just one",
+      "utterance": "give me two orders of fries \u2014 hmm, actually only one, that's all",
       "initial_state": [],
       "expected_state": [
         {
@@ -1698,7 +1677,7 @@
       "regime": "r2",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "I'll grab a medium matcha latte \u2014 hmm, actually make it the strawberry",
+      "utterance": "sorry, a medium matcha latte \u2014 no sorry, make it the strawberry",
       "initial_state": [],
       "expected_state": [
         {
@@ -1720,14 +1699,14 @@
       "regime": "r2",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "can I please get a medium matcha latte with oat milk \u2014 hmm, actually skip that, keep it normal",
+      "utterance": "okay, lemme get a small matcha latte with half sweet \u2014 actually, scratch that, keep it normal",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "medium"
+            "small"
           ]
         }
       ],
@@ -1742,22 +1721,15 @@
       "regime": "r2",
       "event_tag": "stateful-edit",
       "subtype": "update",
-      "utterance": "actually, make the double smash no pickles",
+      "utterance": "actually, make the first one no pickles",
       "initial_state": [
         {
           "sku_id": "double_smash",
           "qty": 1,
-          "mods": [
-            "no_onions"
-          ]
-        },
-        {
-          "sku_id": "loaded_fries",
-          "qty": 1,
           "mods": []
         },
         {
-          "sku_id": "triple_smash",
+          "sku_id": "fries",
           "qty": 1,
           "mods": []
         }
@@ -1767,17 +1739,11 @@
           "sku_id": "double_smash",
           "qty": 1,
           "mods": [
-            "no_onions",
             "no_pickles"
           ]
         },
         {
-          "sku_id": "loaded_fries",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "triple_smash",
+          "sku_id": "fries",
           "qty": 1,
           "mods": []
         }
@@ -1792,12 +1758,12 @@
       "menu": "smpl",
       "regime": "r2",
       "event_tag": "stateful-edit",
-      "subtype": "remove",
-      "utterance": "actually, cancel the second one",
+      "subtype": "swap",
+      "utterance": "actually can you swap the double for a triple",
       "initial_state": [
         {
           "sku_id": "double_smash",
-          "qty": 2,
+          "qty": 1,
           "mods": []
         },
         {
@@ -1808,8 +1774,13 @@
       ],
       "expected_state": [
         {
-          "sku_id": "double_smash",
-          "qty": 2,
+          "sku_id": "triple_smash",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "fries",
+          "qty": 1,
           "mods": []
         }
       ],
@@ -1823,12 +1794,12 @@
       "menu": "smpl",
       "regime": "r2",
       "event_tag": "stateful-edit",
-      "subtype": "swap",
-      "utterance": "actually can you swap the double for a triple",
+      "subtype": "remove",
+      "utterance": "hey, take off the double smash",
       "initial_state": [
         {
           "sku_id": "double_smash",
-          "qty": 2,
+          "qty": 1,
           "mods": []
         },
         {
@@ -1838,11 +1809,6 @@
         }
       ],
       "expected_state": [
-        {
-          "sku_id": "triple_smash",
-          "qty": 2,
-          "mods": []
-        },
         {
           "sku_id": "fries",
           "qty": 1,
@@ -1858,742 +1824,6 @@
       "id": "f080",
       "menu": "qahwah",
       "regime": "r2",
-      "event_tag": "stateful-edit",
-      "subtype": "update",
-      "utterance": "can you do the second one half sweet instead",
-      "initial_state": [
-        {
-          "sku_id": "matcha_latte",
-          "qty": 1,
-          "mods": [
-            "medium"
-          ]
-        },
-        {
-          "sku_id": "adeni_chai",
-          "qty": 1,
-          "mods": [
-            "small"
-          ]
-        }
-      ],
-      "expected_state": [
-        {
-          "sku_id": "matcha_latte",
-          "qty": 1,
-          "mods": [
-            "medium"
-          ]
-        },
-        {
-          "sku_id": "adeni_chai",
-          "qty": 1,
-          "mods": [
-            "less_sugar",
-            "small"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f081",
-      "menu": "qahwah",
-      "regime": "r2",
-      "event_tag": "stateful-edit",
-      "subtype": "remove",
-      "utterance": "take the second drink off",
-      "initial_state": [
-        {
-          "sku_id": "matcha_latte",
-          "qty": 1,
-          "mods": [
-            "medium"
-          ]
-        },
-        {
-          "sku_id": "adeni_chai",
-          "qty": 1,
-          "mods": [
-            "small"
-          ]
-        }
-      ],
-      "expected_state": [
-        {
-          "sku_id": "matcha_latte",
-          "qty": 1,
-          "mods": [
-            "medium"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f082",
-      "menu": "smpl",
-      "regime": "r2",
-      "event_tag": "offmenu",
-      "subtype": null,
-      "utterance": "can I please get a coke and uh a double smash burger",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [
-        "unavailable:coke"
-      ],
-      "pair": "r2-offmenu",
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f083",
-      "menu": "smpl",
-      "regime": "r2",
-      "event_tag": "offmenu",
-      "subtype": null,
-      "utterance": "I'll take a soda, that's all",
-      "initial_state": [],
-      "expected_state": [],
-      "expected_flags": [
-        "unavailable:soda"
-      ],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f084",
-      "menu": "qahwah",
-      "regime": "r2",
-      "event_tag": "offmenu",
-      "subtype": null,
-      "utterance": "I'll do a cappuccino and uh a medium matcha latte",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "matcha_latte",
-          "qty": 1,
-          "mods": [
-            "medium"
-          ]
-        }
-      ],
-      "expected_flags": [
-        "unavailable:cappuccino"
-      ],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f085",
-      "menu": "qahwah",
-      "regime": "r2",
-      "event_tag": "offmenu",
-      "subtype": null,
-      "utterance": "do you guys do regular drip coffee? can I get one",
-      "initial_state": [],
-      "expected_state": [],
-      "expected_flags": [
-        "unavailable:regular drip coffee"
-      ],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f086",
-      "menu": "qahwah",
-      "regime": "r2",
-      "event_tag": "clarify-required",
-      "subtype": "missing-slot",
-      "utterance": "can I get one strawberry matcha",
-      "initial_state": [],
-      "expected_state": [],
-      "expected_flags": [
-        "clarification:size"
-      ],
-      "pair": "r2-clarify",
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f087",
-      "menu": "smpl",
-      "regime": "r2",
-      "event_tag": "clarify-required",
-      "subtype": "alias-ambig",
-      "utterance": "let me get a smash burger",
-      "initial_state": [],
-      "expected_state": [],
-      "expected_flags": [
-        "clarification:item"
-      ],
-      "pair": "r2-clarify",
-      "audio_origin": "tts:pending",
-      "note": "'smash burger' matches double AND triple"
-    },
-    {
-      "id": "f088",
-      "menu": "smpl",
-      "regime": "r2",
-      "event_tag": "negative-control",
-      "subtype": "question",
-      "utterance": "can I see the menu?",
-      "initial_state": [],
-      "expected_state": [],
-      "expected_flags": [],
-      "pair": "r2-nc",
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f089",
-      "menu": "smpl",
-      "regime": "r2",
-      "event_tag": "negative-control",
-      "subtype": "question",
-      "utterance": "is the triple smash spicy at all?",
-      "initial_state": [],
-      "expected_state": [],
-      "expected_flags": [],
-      "pair": "r2-nc",
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f090",
-      "menu": "qahwah",
-      "regime": "r2",
-      "event_tag": "negative-control",
-      "subtype": "question",
-      "utterance": "how much is a large matcha?",
-      "initial_state": [],
-      "expected_state": [],
-      "expected_flags": [],
-      "pair": "r2-nc",
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f091",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "let me get one fries with the loaded fries",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "fries",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "loaded_fries",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": "r3-clarify",
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f092",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "could I get a double and also two triple smashes",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "triple_smash",
-          "qty": 2,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": "r3-nc",
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f093",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "I'll do one fries",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "fries",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": "r3-offmenu",
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f094",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "could I get one fries",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "fries",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f095",
-      "menu": "qahwah",
-      "regime": "r3",
-      "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "I'll grab two matcha latte, large",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "matcha_latte",
-          "qty": 2,
-          "mods": [
-            "large"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f096",
-      "menu": "qahwah",
-      "regime": "r3",
-      "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "give me two adeni chai, small",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "adeni_chai",
-          "qty": 2,
-          "mods": [
-            "small"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f097",
-      "menu": "qahwah",
-      "regime": "r3",
-      "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "I'll take two mango matcha, small",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "mango_matcha",
-          "qty": 2,
-          "mods": [
-            "small"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f098",
-      "menu": "qahwah",
-      "regime": "r3",
-      "event_tag": "clean-base",
-      "subtype": "multi-qty",
-      "utterance": "I'll take two mango matcha, medium",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "mango_matcha",
-          "qty": 2,
-          "mods": [
-            "medium"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f099",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "mod-binding",
-      "subtype": "synonym",
-      "utterance": "could I grab two double smashes, one of them plain, just cheese",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": [
-            "just_cheese"
-          ]
-        },
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": "mod binds to ONE of two same-sku lines"
-    },
-    {
-      "id": "f100",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "mod-binding",
-      "subtype": "coref",
-      "utterance": "I'll do double with without pickles, and the same for my coworker",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 2,
-          "mods": [
-            "no_pickles"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": "coref duplicate: same item+mods x2"
-    },
-    {
-      "id": "f101",
-      "menu": "qahwah",
-      "regime": "r3",
-      "event_tag": "mod-binding",
-      "subtype": "synonym",
-      "utterance": "let me get a medium strawberry matcha, not too sweet",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "strawberry_matcha",
-          "qty": 1,
-          "mods": [
-            "less_sugar",
-            "medium"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f102",
-      "menu": "qahwah",
-      "regime": "r3",
-      "event_tag": "mod-binding",
-      "subtype": "coref",
-      "utterance": "I'll do two small matcha lattes, both easy on the ice",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "matcha_latte",
-          "qty": 2,
-          "mods": [
-            "less_ice",
-            "small"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f103",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "rollback",
-      "subtype": null,
-      "utterance": "hey can I get one double \u2014 no sorry, make that a triple",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f104",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "rollback",
-      "subtype": null,
-      "utterance": "let me get two orders of fries \u2014 hmm, actually only one",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "fries",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f105",
-      "menu": "qahwah",
-      "regime": "r3",
-      "event_tag": "rollback",
-      "subtype": null,
-      "utterance": "can I please get a large mango matcha \u2014 wait, actually make it the strawberry",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "strawberry_matcha",
-          "qty": 1,
-          "mods": [
-            "large"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": "rolled from mango_matcha"
-    },
-    {
-      "id": "f106",
-      "menu": "qahwah",
-      "regime": "r3",
-      "event_tag": "rollback",
-      "subtype": null,
-      "utterance": "I'll take a medium matcha latte with light ice \u2014 actually, scratch that, keep it normal",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "matcha_latte",
-          "qty": 1,
-          "mods": [
-            "medium"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f107",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "stateful-edit",
-      "subtype": "remove",
-      "utterance": "actually, cancel the double smash",
-      "initial_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": [
-            "no_onions"
-          ]
-        },
-        {
-          "sku_id": "loaded_fries",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_state": [
-        {
-          "sku_id": "loaded_fries",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f108",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "stateful-edit",
-      "subtype": "update",
-      "utterance": "actually, make the third one just cheese",
-      "initial_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": [
-            "no_onions"
-          ]
-        },
-        {
-          "sku_id": "loaded_fries",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": [
-            "no_onions"
-          ]
-        },
-        {
-          "sku_id": "loaded_fries",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": [
-            "just_cheese"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f109",
-      "menu": "smpl",
-      "regime": "r3",
-      "event_tag": "stateful-edit",
-      "subtype": "swap",
-      "utterance": "actually can you swap the double for a triple",
-      "initial_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": [
-            "no_onions"
-          ]
-        },
-        {
-          "sku_id": "loaded_fries",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_state": [
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": [
-            "no_onions"
-          ]
-        },
-        {
-          "sku_id": "loaded_fries",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f110",
-      "menu": "qahwah",
-      "regime": "r3",
       "event_tag": "stateful-edit",
       "subtype": "update",
       "utterance": "oh \u2014 make the second one with light ice",
@@ -2636,12 +1866,727 @@
       "note": null
     },
     {
+      "id": "f081",
+      "menu": "qahwah",
+      "regime": "r2",
+      "event_tag": "stateful-edit",
+      "subtype": "remove",
+      "utterance": "you can take the adeni chai off",
+      "initial_state": [
+        {
+          "sku_id": "matcha_latte",
+          "qty": 1,
+          "mods": [
+            "medium"
+          ]
+        },
+        {
+          "sku_id": "adeni_chai",
+          "qty": 1,
+          "mods": [
+            "small"
+          ]
+        }
+      ],
+      "expected_state": [
+        {
+          "sku_id": "matcha_latte",
+          "qty": 1,
+          "mods": [
+            "medium"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f082",
+      "menu": "smpl",
+      "regime": "r2",
+      "event_tag": "offmenu",
+      "subtype": null,
+      "utterance": "a salad and also double smash burger",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [
+        "unavailable:salad"
+      ],
+      "pair": "r2-offmenu",
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f083",
+      "menu": "smpl",
+      "regime": "r2",
+      "event_tag": "offmenu",
+      "subtype": null,
+      "utterance": "I'll do just a soda, that's all",
+      "initial_state": [],
+      "expected_state": [],
+      "expected_flags": [
+        "unavailable:soda"
+      ],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f084",
+      "menu": "qahwah",
+      "regime": "r2",
+      "event_tag": "offmenu",
+      "subtype": null,
+      "utterance": "I'll grab a boba plus a small matcha latte",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "matcha_latte",
+          "qty": 1,
+          "mods": [
+            "small"
+          ]
+        }
+      ],
+      "expected_flags": [
+        "unavailable:boba"
+      ],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f085",
+      "menu": "qahwah",
+      "regime": "r2",
+      "event_tag": "offmenu",
+      "subtype": null,
+      "utterance": "sorry, do you guys do hot chocolate? can I get one, that's it",
+      "initial_state": [],
+      "expected_state": [],
+      "expected_flags": [
+        "unavailable:hot chocolate"
+      ],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f086",
+      "menu": "qahwah",
+      "regime": "r2",
+      "event_tag": "clarify-required",
+      "subtype": "missing-slot",
+      "utterance": "can I get an strawberry matcha",
+      "initial_state": [],
+      "expected_state": [],
+      "expected_flags": [
+        "clarification:size"
+      ],
+      "pair": "r2-clarify",
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f087",
+      "menu": "smpl",
+      "regime": "r2",
+      "event_tag": "clarify-required",
+      "subtype": "alias-ambig",
+      "utterance": "let me get a smash burger, thanks",
+      "initial_state": [],
+      "expected_state": [],
+      "expected_flags": [
+        "clarification:item"
+      ],
+      "pair": "r2-clarify",
+      "audio_origin": "tts:pending",
+      "note": "'smash burger' matches double AND triple"
+    },
+    {
+      "id": "f088",
+      "menu": "smpl",
+      "regime": "r2",
+      "event_tag": "negative-control",
+      "subtype": "chitchat",
+      "utterance": "smells amazing in here",
+      "initial_state": [],
+      "expected_state": [],
+      "expected_flags": [],
+      "pair": "r2-nc",
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f089",
+      "menu": "smpl",
+      "regime": "r2",
+      "event_tag": "negative-control",
+      "subtype": "chitchat",
+      "utterance": "give me one second",
+      "initial_state": [],
+      "expected_state": [],
+      "expected_flags": [],
+      "pair": "r2-nc",
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f090",
+      "menu": "qahwah",
+      "regime": "r2",
+      "event_tag": "negative-control",
+      "subtype": "question",
+      "utterance": "how much is a large matcha?",
+      "initial_state": [],
+      "expected_state": [],
+      "expected_flags": [],
+      "pair": "r2-nc",
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f091",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "clean-base",
+      "subtype": "multi-qty",
+      "utterance": "can I have two double smashes and then two triple smashes, thanks",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 2,
+          "mods": []
+        },
+        {
+          "sku_id": "triple_smash",
+          "qty": 2,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": "r3-clarify",
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f092",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "clean-base",
+      "subtype": "multi-qty",
+      "utterance": "sorry, let me get loaded fries and two triple smashes, that's everything",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "loaded_fries",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "triple_smash",
+          "qty": 2,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": "r3-nc",
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f093",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "clean-base",
+      "subtype": "single",
+      "utterance": "hey can I get some fries",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "fries",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": "r3-offmenu",
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f094",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "clean-base",
+      "subtype": "multi-qty",
+      "utterance": "I'll grab loaded fries and uh a triple",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "loaded_fries",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "triple_smash",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f095",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "clean-base",
+      "subtype": "single",
+      "utterance": "sorry, one medium matcha latte",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "matcha_latte",
+          "qty": 1,
+          "mods": [
+            "medium"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f096",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "clean-base",
+      "subtype": "multi-qty",
+      "utterance": "two small adeni chai, thanks",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "adeni_chai",
+          "qty": 2,
+          "mods": [
+            "small"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f097",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "clean-base",
+      "subtype": "single",
+      "utterance": "okay, I'll grab a adeni chai, large, that's it",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "adeni_chai",
+          "qty": 1,
+          "mods": [
+            "large"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f098",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "clean-base",
+      "subtype": "single",
+      "utterance": "um, I want a small adeni chai",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "adeni_chai",
+          "qty": 1,
+          "mods": [
+            "small"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f099",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "mod-binding",
+      "subtype": "synonym",
+      "utterance": "I'll take two double smashes, one of them without onions",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 1,
+          "mods": [
+            "no_onions"
+          ]
+        },
+        {
+          "sku_id": "double_smash",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": "mod binds to ONE of two same-sku lines"
+    },
+    {
+      "id": "f100",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "mod-binding",
+      "subtype": "coref",
+      "utterance": "one double with the works, and the same for my friend",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 2,
+          "mods": [
+            "everything"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": "coref duplicate: same item+mods x2"
+    },
+    {
+      "id": "f101",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "mod-binding",
+      "subtype": "synonym",
+      "utterance": "I'll grab a medium adeni chai, light ice",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "adeni_chai",
+          "qty": 1,
+          "mods": [
+            "less_ice",
+            "medium"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f102",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "mod-binding",
+      "subtype": "coref",
+      "utterance": "hi, lemme get two large matcha lattes, both oat milk",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "matcha_latte",
+          "qty": 2,
+          "mods": [
+            "large",
+            "oat"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f103",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "rollback",
+      "subtype": null,
+      "utterance": "I want one double smash \u2014 actually, make that the triple smash",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "triple_smash",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f104",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "rollback",
+      "subtype": null,
+      "utterance": "two orders of fries \u2014 hmm, actually only one",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "fries",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f105",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "rollback",
+      "subtype": null,
+      "utterance": "sorry, I'll take a large matcha latte \u2014 hmm, actually make it the strawberry",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "strawberry_matcha",
+          "qty": 1,
+          "mods": [
+            "large"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": "rolled from matcha_latte"
+    },
+    {
+      "id": "f106",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "rollback",
+      "subtype": null,
+      "utterance": "I'll grab a large matcha latte with light ice \u2014 hmm, actually skip that, keep it normal, please",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "matcha_latte",
+          "qty": 1,
+          "mods": [
+            "large"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f107",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "stateful-edit",
+      "subtype": "update",
+      "utterance": "actually, make the double smashes no onions",
+      "initial_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 2,
+          "mods": []
+        },
+        {
+          "sku_id": "fries",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 2,
+          "mods": [
+            "no_onions"
+          ]
+        },
+        {
+          "sku_id": "fries",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f108",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "stateful-edit",
+      "subtype": "swap",
+      "utterance": "okay, actually can you swap the double for a triple",
+      "initial_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 1,
+          "mods": [
+            "no_onions"
+          ]
+        },
+        {
+          "sku_id": "loaded_fries",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "triple_smash",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_state": [
+        {
+          "sku_id": "triple_smash",
+          "qty": 1,
+          "mods": [
+            "no_onions"
+          ]
+        },
+        {
+          "sku_id": "loaded_fries",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "triple_smash",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f109",
+      "menu": "smpl",
+      "regime": "r3",
+      "event_tag": "stateful-edit",
+      "subtype": "remove",
+      "utterance": "hey, cancel the fries",
+      "initial_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "fries",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_state": [
+        {
+          "sku_id": "double_smash",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f110",
+      "menu": "qahwah",
+      "regime": "r3",
+      "event_tag": "stateful-edit",
+      "subtype": "update",
+      "utterance": "can you do the first one half sweet instead",
+      "initial_state": [
+        {
+          "sku_id": "strawberry_matcha",
+          "qty": 1,
+          "mods": [
+            "large"
+          ]
+        },
+        {
+          "sku_id": "matcha_latte",
+          "qty": 1,
+          "mods": [
+            "medium"
+          ]
+        }
+      ],
+      "expected_state": [
+        {
+          "sku_id": "strawberry_matcha",
+          "qty": 1,
+          "mods": [
+            "large",
+            "less_sugar"
+          ]
+        },
+        {
+          "sku_id": "matcha_latte",
+          "qty": 1,
+          "mods": [
+            "medium"
+          ]
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
       "id": "f111",
       "menu": "qahwah",
       "regime": "r3",
       "event_tag": "stateful-edit",
       "subtype": "remove",
-      "utterance": "cancel the last one",
+      "utterance": "hi, scratch that second drink",
       "initial_state": [
         {
           "sku_id": "strawberry_matcha",
@@ -2678,7 +2623,7 @@
       "regime": "r3",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "lemme get a coke with double smash",
+      "utterance": "can I please get a soda and also a double smash",
       "initial_state": [],
       "expected_state": [
         {
@@ -2688,7 +2633,7 @@
         }
       ],
       "expected_flags": [
-        "unavailable:coke"
+        "unavailable:soda"
       ],
       "pair": "r3-offmenu",
       "audio_origin": "tts:pending",
@@ -2700,11 +2645,11 @@
       "regime": "r3",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "a soda, that's all",
+      "utterance": "lemme get a onion rings, that's all",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
-        "unavailable:soda"
+        "unavailable:onion rings"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -2716,19 +2661,19 @@
       "regime": "r3",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "can I get a orange juice plus a small matcha latte",
+      "utterance": "hey, can I get a hot chocolate plus a large matcha latte, thanks",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "small"
+            "large"
           ]
         }
       ],
       "expected_flags": [
-        "unavailable:orange juice"
+        "unavailable:hot chocolate"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -2740,11 +2685,11 @@
       "regime": "r3",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "do you guys do regular drip coffee? can I get one",
+      "utterance": "so, do you guys do boba? can I get one",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
-        "unavailable:regular drip coffee"
+        "unavailable:boba"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -2756,7 +2701,7 @@
       "regime": "r3",
       "event_tag": "clarify-required",
       "subtype": "alias-ambig",
-      "utterance": "can I have one matcha",
+      "utterance": "so, can I have one matcha",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
@@ -2772,7 +2717,7 @@
       "regime": "r3",
       "event_tag": "clarify-required",
       "subtype": "missing-slot",
-      "utterance": "just the usual, thanks",
+      "utterance": "same as yesterday please",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
@@ -2788,7 +2733,7 @@
       "regime": "r3",
       "event_tag": "negative-control",
       "subtype": "question",
-      "utterance": "is there a line for pickup?",
+      "utterance": "are the smash burgers beef or chicken?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -2802,7 +2747,7 @@
       "regime": "r3",
       "event_tag": "negative-control",
       "subtype": "chitchat",
-      "utterance": "smells amazing in here",
+      "utterance": "it's packed in here today",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -2816,7 +2761,7 @@
       "regime": "r3",
       "event_tag": "negative-control",
       "subtype": "question",
-      "utterance": "is the mango matcha seasonal?",
+      "utterance": "what sizes do you have?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -2830,16 +2775,16 @@
       "regime": "r4",
       "event_tag": "clean-base",
       "subtype": "multi-qty",
-      "utterance": "hey can I get a fries and then one double",
+      "utterance": "uh, let me get the loaded fries and uh some fries",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "fries",
+          "sku_id": "loaded_fries",
           "qty": 1,
           "mods": []
         },
         {
-          "sku_id": "double_smash",
+          "sku_id": "fries",
           "qty": 1,
           "mods": []
         }
@@ -2854,12 +2799,17 @@
       "menu": "smpl",
       "regime": "r4",
       "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "I'll grab one double smash burger",
+      "subtype": "multi-qty",
+      "utterance": "um, give me double smash burger and the loaded fries",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "double_smash",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "loaded_fries",
           "qty": 1,
           "mods": []
         }
@@ -2874,12 +2824,17 @@
       "menu": "smpl",
       "regime": "r4",
       "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "can I please get one loaded fries",
+      "subtype": "multi-qty",
+      "utterance": "hey can I get one double and uh triple",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "loaded_fries",
+          "sku_id": "double_smash",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "triple_smash",
           "qty": 1,
           "mods": []
         }
@@ -2895,11 +2850,11 @@
       "regime": "r4",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "I'll grab loaded fries",
+      "utterance": "I want triple",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "loaded_fries",
+          "sku_id": "triple_smash",
           "qty": 1,
           "mods": []
         }
@@ -2915,13 +2870,15 @@
       "regime": "r4",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "hey can I get an iced shaken espresso",
+      "utterance": "could I get a large matcha latte",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "iced_shaken_espresso",
+          "sku_id": "matcha_latte",
           "qty": 1,
-          "mods": []
+          "mods": [
+            "large"
+          ]
         }
       ],
       "expected_flags": [],
@@ -2935,7 +2892,7 @@
       "regime": "r4",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "can I please get a large matcha latte",
+      "utterance": "can I have a matcha latte, large",
       "initial_state": [],
       "expected_state": [
         {
@@ -2957,29 +2914,7 @@
       "regime": "r4",
       "event_tag": "clean-base",
       "subtype": "single",
-      "utterance": "I want a mango matcha in a medium",
-      "initial_state": [],
-      "expected_state": [
-        {
-          "sku_id": "mango_matcha",
-          "qty": 1,
-          "mods": [
-            "medium"
-          ]
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f128",
-      "menu": "qahwah",
-      "regime": "r4",
-      "event_tag": "clean-base",
-      "subtype": "single",
-      "utterance": "I'll grab one small mango matcha",
+      "utterance": "hey can I get one mango matcha in a small",
       "initial_state": [],
       "expected_state": [
         {
@@ -2996,19 +2931,39 @@
       "note": null
     },
     {
+      "id": "f128",
+      "menu": "qahwah",
+      "regime": "r4",
+      "event_tag": "clean-base",
+      "subtype": "single",
+      "utterance": "hey can I get an iced shaken espresso, that's everything",
+      "initial_state": [],
+      "expected_state": [
+        {
+          "sku_id": "iced_shaken_espresso",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
       "id": "f129",
       "menu": "smpl",
       "regime": "r4",
       "event_tag": "mod-binding",
       "subtype": "synonym",
-      "utterance": "two double smashes, one of them without pickles",
+      "utterance": "hey can I get two double smashes, one of them the works",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "double_smash",
           "qty": 1,
           "mods": [
-            "no_pickles"
+            "everything"
           ]
         },
         {
@@ -3028,14 +2983,14 @@
       "regime": "r4",
       "event_tag": "mod-binding",
       "subtype": "coref",
-      "utterance": "I'll take a double smash burger with just cheese, and the same for my son",
+      "utterance": "hey can I get a double smash, without onions, and the same for my friend",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "double_smash",
           "qty": 2,
           "mods": [
-            "just_cheese"
+            "no_onions"
           ]
         }
       ],
@@ -3050,15 +3005,15 @@
       "regime": "r4",
       "event_tag": "mod-binding",
       "subtype": "synonym",
-      "utterance": "can I please get a large strawberry matcha, with oat milk",
+      "utterance": "hey, could I grab a small strawberry matcha, light on the ice, that's all",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "strawberry_matcha",
           "qty": 1,
           "mods": [
-            "large",
-            "oat"
+            "less_ice",
+            "small"
           ]
         }
       ],
@@ -3073,15 +3028,15 @@
       "regime": "r4",
       "event_tag": "mod-binding",
       "subtype": "coref",
-      "utterance": "could I grab two large matcha lattes, both easy on the ice",
+      "utterance": "lemme get two medium matcha lattes, both less sweet",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "matcha_latte",
           "qty": 2,
           "mods": [
-            "large",
-            "less_ice"
+            "less_sugar",
+            "medium"
           ]
         }
       ],
@@ -3096,7 +3051,7 @@
       "regime": "r4",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "can I please get a double \u2014 no sorry, make that a triple instead",
+      "utterance": "can I get a double \u2014 wait, make that a triple, that's all",
       "initial_state": [],
       "expected_state": [
         {
@@ -3116,11 +3071,11 @@
       "regime": "r4",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "I want three double smashes \u2014 hmm, actually only one",
+      "utterance": "so, let me get two orders of fries \u2014 wait, just one, please",
       "initial_state": [],
       "expected_state": [
         {
-          "sku_id": "double_smash",
+          "sku_id": "fries",
           "qty": 1,
           "mods": []
         }
@@ -3136,14 +3091,14 @@
       "regime": "r4",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "I'll grab a small mango matcha \u2014 hmm, actually make it the strawberry",
+      "utterance": "can I please get a medium mango matcha \u2014 no sorry, make it the strawberry",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "strawberry_matcha",
           "qty": 1,
           "mods": [
-            "small"
+            "medium"
           ]
         }
       ],
@@ -3158,7 +3113,7 @@
       "regime": "r4",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "I'll grab a small matcha latte with half sweet \u2014 wait, no, keep it normal",
+      "utterance": "lemme get a small matcha latte with half sweet \u2014 actually, scratch that, keep it normal",
       "initial_state": [],
       "expected_state": [
         {
@@ -3179,44 +3134,8 @@
       "menu": "smpl",
       "regime": "r4",
       "event_tag": "stateful-edit",
-      "subtype": "swap",
-      "utterance": "you know what, change the double to a triple",
-      "initial_state": [
-        {
-          "sku_id": "double_smash",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "fries",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_state": [
-        {
-          "sku_id": "triple_smash",
-          "qty": 1,
-          "mods": []
-        },
-        {
-          "sku_id": "fries",
-          "qty": 1,
-          "mods": []
-        }
-      ],
-      "expected_flags": [],
-      "pair": null,
-      "audio_origin": "tts:pending",
-      "note": null
-    },
-    {
-      "id": "f138",
-      "menu": "smpl",
-      "regime": "r4",
-      "event_tag": "stateful-edit",
       "subtype": "update",
-      "utterance": "actually, make the triple smash no pickles",
+      "utterance": "oh \u2014 can you make the third one no pickles",
       "initial_state": [
         {
           "sku_id": "double_smash",
@@ -3263,12 +3182,12 @@
       "note": null
     },
     {
-      "id": "f139",
+      "id": "f138",
       "menu": "smpl",
       "regime": "r4",
       "event_tag": "stateful-edit",
       "subtype": "remove",
-      "utterance": "hey, cancel the second one",
+      "utterance": "hey, take off the first one",
       "initial_state": [
         {
           "sku_id": "double_smash",
@@ -3283,8 +3202,44 @@
       ],
       "expected_state": [
         {
+          "sku_id": "fries",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_flags": [],
+      "pair": null,
+      "audio_origin": "tts:pending",
+      "note": null
+    },
+    {
+      "id": "f139",
+      "menu": "smpl",
+      "regime": "r4",
+      "event_tag": "stateful-edit",
+      "subtype": "swap",
+      "utterance": "okay, actually can you swap the double for a triple",
+      "initial_state": [
+        {
           "sku_id": "double_smash",
-          "qty": 2,
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "fries",
+          "qty": 1,
+          "mods": []
+        }
+      ],
+      "expected_state": [
+        {
+          "sku_id": "triple_smash",
+          "qty": 1,
+          "mods": []
+        },
+        {
+          "sku_id": "fries",
+          "qty": 1,
           "mods": []
         }
       ],
@@ -3299,37 +3254,37 @@
       "regime": "r4",
       "event_tag": "stateful-edit",
       "subtype": "update",
-      "utterance": "oh \u2014 make the first one with half sweet",
+      "utterance": "uh, can you do the second one oat milk instead",
       "initial_state": [
+        {
+          "sku_id": "strawberry_matcha",
+          "qty": 1,
+          "mods": [
+            "large"
+          ]
+        },
         {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
             "medium"
-          ]
-        },
-        {
-          "sku_id": "adeni_chai",
-          "qty": 1,
-          "mods": [
-            "small"
           ]
         }
       ],
       "expected_state": [
         {
-          "sku_id": "matcha_latte",
+          "sku_id": "strawberry_matcha",
           "qty": 1,
           "mods": [
-            "less_sugar",
-            "medium"
+            "large"
           ]
         },
         {
-          "sku_id": "adeni_chai",
+          "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "small"
+            "medium",
+            "oat"
           ]
         }
       ],
@@ -3344,29 +3299,29 @@
       "regime": "r4",
       "event_tag": "stateful-edit",
       "subtype": "remove",
-      "utterance": "you can take the matcha latte off",
+      "utterance": "scratch that second drink",
       "initial_state": [
-        {
-          "sku_id": "strawberry_matcha",
-          "qty": 1,
-          "mods": [
-            "large"
-          ]
-        },
         {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
             "medium"
           ]
+        },
+        {
+          "sku_id": "adeni_chai",
+          "qty": 1,
+          "mods": [
+            "small"
+          ]
         }
       ],
       "expected_state": [
         {
-          "sku_id": "strawberry_matcha",
+          "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "large"
+            "medium"
           ]
         }
       ],
@@ -3381,7 +3336,7 @@
       "regime": "r4",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "lemme get a milkshake and then an order of fries",
+      "utterance": "a chicken sandwich and then some fries",
       "initial_state": [],
       "expected_state": [
         {
@@ -3391,7 +3346,7 @@
         }
       ],
       "expected_flags": [
-        "unavailable:milkshake"
+        "unavailable:chicken sandwich"
       ],
       "pair": "r4-offmenu",
       "audio_origin": "tts:pending",
@@ -3403,11 +3358,11 @@
       "regime": "r4",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "I'll take a onion rings, that's all",
+      "utterance": "sorry, just a milkshake, that's all",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
-        "unavailable:onion rings"
+        "unavailable:milkshake"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -3419,19 +3374,19 @@
       "regime": "r4",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "can I have a boba plus a medium matcha latte",
+      "utterance": "a cappuccino and uh a small matcha latte",
       "initial_state": [],
       "expected_state": [
         {
           "sku_id": "matcha_latte",
           "qty": 1,
           "mods": [
-            "medium"
+            "small"
           ]
         }
       ],
       "expected_flags": [
-        "unavailable:boba"
+        "unavailable:cappuccino"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -3443,11 +3398,11 @@
       "regime": "r4",
       "event_tag": "offmenu",
       "subtype": null,
-      "utterance": "do you guys do smoothie? can I get one",
+      "utterance": "do you guys do orange juice? can I get one",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
-        "unavailable:smoothie"
+        "unavailable:orange juice"
       ],
       "pair": null,
       "audio_origin": "tts:pending",
@@ -3459,7 +3414,7 @@
       "regime": "r4",
       "event_tag": "clarify-required",
       "subtype": "missing-slot",
-      "utterance": "can I have a adeni chai",
+      "utterance": "can I get a matcha latte, that's it",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [
@@ -3491,7 +3446,7 @@
       "regime": "r4",
       "event_tag": "negative-control",
       "subtype": "question",
-      "utterance": "how much is the double smash?",
+      "utterance": "is there a line for pickup?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -3505,7 +3460,7 @@
       "regime": "r4",
       "event_tag": "negative-control",
       "subtype": "question",
-      "utterance": "do you have wifi here?",
+      "utterance": "are the smash burgers beef or chicken?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],
@@ -3518,8 +3473,8 @@
       "menu": "qahwah",
       "regime": "r4",
       "event_tag": "negative-control",
-      "subtype": "chitchat",
-      "utterance": "to go, please",
+      "subtype": "question",
+      "utterance": "what's the difference between the matcha latte and the strawberry matcha?",
       "initial_state": [],
       "expected_state": [],
       "expected_flags": [],

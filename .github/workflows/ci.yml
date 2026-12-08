@@ -8,6 +8,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -r requirements.txt
+      # external noise beds are license-gated out of the repo; fetch into
+      # the runner (NC/SA accepted per-run, never redistributed)
+      - run: python3 scenarios/pull_beds.py
       - run: python3 tests/test_cart.py
       - run: python3 tests/test_grader.py
       - run: python3 tests/test_regrade.py

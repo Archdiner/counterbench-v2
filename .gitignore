@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+
+# externally-licensed noise beds — fetch via scenarios/pull_beds.py
+dataset/noise_beds/demand_*.wav
+dataset/noise_beds/wham_pool/
