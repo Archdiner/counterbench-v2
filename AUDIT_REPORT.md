@@ -405,3 +405,113 @@ Composite picture: cascades fail acoustically (STT noise floor), natives
 fail agentically (sequencing depth). A production router could exploit
 this complementarity — cascade for simple orders at $0.80/1k, native for
 stateful complexity — at half the cost of native-everything.
+
+
+---
+
+## 11. Isolated Hard Capabilities (n=72, tts:elevenlabs)
+
+k=1 sweep on `isolated-hard-v1`: 72 isolated-capability tasks, n=12 per
+capability, compound=false, stratified across R0-R4 and the 15-voice pool.
+25-40s long-horizon clips via ffmpeg atempo (see turbo discovery below).
+Deepgram keyterms OFF. Frozen fill split untouched.
+
+### 11.1 Per-capability exact% matrix (n=12 per cell)
+
+```
+system                        row_split abs_rel impossible allergen ambiguous long_horiz   ALL
+gpt-audio-1.5 (native)            8       92       75        83        83       100        74
+luna TEXT-ORACLE (ceiling)       75       92       75        75        67        67        75
+sol cascade (nova-3)             75       58       58        58       100        50        67
+luna cascade (nova-3)            50       75       67        42        67        58        60
+inkling-batch (native)           42       83       50        33        83        42        56
+```
+
+### 11.2 Overall metrics
+
+```
+system              exact  itemF1  modF1   tap   copout  guess    p50ms   p95ms   $/1k ord
+gpt-audio-1.5        74    86.0   82.1   0.24     2%      0%      2318    4299    $ 6.65
+sol cascade          67    95.9   82.0   0.81    12%      0%      6522   25227    $25.89
+luna cascade         60    93.9   76.9   0.65    16%      0%      5627   29166    $ 2.54
+inkling-batch        56    90.9   74.4   0.75    12%     11%      6562   37213       n/a
+text-oracle          75    94.1   80.3   0.49     2%      0%      5380   24218    $ 0.75
+```
+
+### 11.3 The split discriminates where fill saturated
+
+```
+fill split      every system 87-93%, oracle 93%   — headroom ~7pt, nothing separates
+hard split      systems 54-74%, oracle 75%        — headroom 25pt, EVERYTHING separates
+```
+
+Oracle at 75% means a quarter of the hard split is hard even with perfect
+transcripts — the difficulty is semantic/agentic, not acoustic. This is
+the discrimination the benchmark was missing.
+
+### 11.4 Two clean inversion findings (both autopsy-verified genuine)
+
+```
+INVERSION 1 — row_split: the best system is the WORST
+  gpt-audio-1.5   8%  — best overall, worst at splitting
+  oracle          75% — failure is NOT acoustic
+  autopsy h001:   gpt-audio emits ONE update qty:1 and drops the
+                  customized unit entirely — it reduces quantity but
+                  never decomposes into remainder-row + custom-row.
+                  a genuine native-audio blind spot, not a harness artifact
+
+INVERSION 2 — long_horizon: native memory vs cascade accumulation
+  gpt-audio-1.5 100%  — flawless on 29s 5-6 item orders with edits
+  sol cascade     50%  luna cascade 58%
+  mechanism:      STT errors accumulate over long input, then the LLM
+                  inherits a corrupted world; native audio reasons over
+                  the raw signal end-to-end. the exact inverse of row_split
+```
+
+### 11.5 Harness/menu fixes this sweep forced (metagrader loop working)
+
+```
+1. qty_delta zero-default rejection — structured-output models fill the
+   whole schema (qty_delta:0 beside qty:N); strict mutual-exclusion
+   rejected EVERY qty edit, making row_split literally impossible
+   (oracle 0/12 pre-fix). zero-delta now treated as absent.
+2. espresso default_mods — 'iced' is the default state of an iced shaken
+   espresso (the word is in the name); emitting it is redundancy not
+   customization. sol's near-perfect h062 was failing on exactly this.
+   menu model fixed; sol long_horizon 17->50% on regrade alone.
+3. turbo speed discovery — eleven_v4_turbo silently IGNORES
+   voice_settings.speed (0.7 vs 1.3 render byte-identical durations).
+   fill corpus speed jitter was nominal-only; long-horizon duration is
+   now controlled by deterministic ffmpeg atempo, recorded in metadata.
+```
+
+### 11.6 System character readout
+
+```
+gpt-audio-1.5   ceiling-level overall at $6.65/1k with 2.3s p50 —
+                production default, but row_split is a real hole:
+                do not deploy it where shared-order customization matters
+sol cascade     strong on isolated semantics (ambig 100%, row_split 75%)
+                but $25.89/1k is 10x luna for +7pts — the agentic loop
+                cost explodes on long clips. hard to justify
+luna cascade    budget tier holds up shockingly well (60% at $2.54)
+inkling         weakest allergen (33%) — rings through stated constraints
+                instead of asking; only system with nonzero guess (11%);
+                p95 latency 37s on long clips is operationally rough
+```
+
+### 11.7 Interaction potential for the compound pass (ranked)
+
+```
+1. row_split x long_horizon — orthogonal failure profiles: natives fail
+   split, cascades fail horizon. one compound clip separates EVERY pair
+   of systems at once. highest information per clip.
+2. abs_rel_qty x ambiguous_target — qty edits on ambiguous referents;
+   forces clarify-then-edit sequencing neither capability tests alone.
+3. impossible_combo x allergen_implicit — constraint-conflict cluster:
+   dairy-free customer ordering hot+ice; tests unified constraint reasoning
+   vs independent rule-following.
+```
+
+Credits: ~9.8k chars ElevenLabs this pass (cumulative ~11.7k of 131k).
+Tests: 98/98 green across 8 files; validate 274/274 tasks.

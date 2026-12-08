@@ -84,7 +84,9 @@
         "brown sugar shaken espresso"
       ],
       "required_slots": [],
-      "default_mods": [],
+      "default_mods": [
+        "iced"
+      ],
       "defaults": [
         "espresso",
         "brown sugar syrup",
