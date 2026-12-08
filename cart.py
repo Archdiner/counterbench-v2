@@ -80,10 +80,19 @@ class Cart:
 
     # ---- the five tools ----
 
+    def _check_compat(self, menu: Menu, mods: list[str]) -> None:
+        conflict = menu.incompatible_conflict(mods)
+        if conflict:
+            raise ToolError(
+                f"incompatible modifiers {conflict[0]!r}+{conflict[1]!r} on one line "
+                f"(mutually exclusive per menu.incompatible_modifiers) — "
+                f"request_clarification(incompatible_modifier) instead")
+
     def add_item(self, menu: Menu, sku_id: Any, qty: Any = 1, mods: Any = None) -> None:
         sku = self._norm_sku(menu, sku_id)
         q = self._qty(qty)
         ms = self._norm_mods(menu, mods)
+        self._check_compat(menu, ms)
         for ln in self.lines:
             if ln.sku_id == sku and ln.mods == ms:
                 ln.qty += q
@@ -91,14 +100,34 @@ class Cart:
         self.lines.append(CartLine(sku_id=sku, qty=q, mods=ms))
 
     def update_item(self, menu: Menu, line_index: Any, qty: Any = None,
-                    add_mods: Any = None, remove_mods: Any = None) -> None:
+                    qty_delta: Any = None, add_mods: Any = None, remove_mods: Any = None) -> None:
+        """qty is ABSOLUTE ('make it 2' -> qty=2); qty_delta is RELATIVE
+        ('add 2 more' -> qty_delta=+2, 'drop one' -> qty_delta=-1).
+        Passing both is a schema error — the harness never guesses which
+        the model meant. A relative result below 1 is an error too: removing
+        the last unit of a line is remove_item's job, not update_item's."""
+        if qty is not None and qty_delta is not None:
+            raise ToolError("qty and qty_delta are mutually exclusive — "
+                            "absolute vs relative is the model's decision")
         i = self._idx(line_index)
         ln = self.lines[i]
         if qty is not None:
             ln.qty = self._qty(qty)
+        elif qty_delta is not None:
+            d = qty_delta if isinstance(qty_delta, int) and not isinstance(qty_delta, bool) else None
+            if d is None or d == 0:
+                raise ToolError(f"qty_delta must be a nonzero int, got {qty_delta!r}")
+            newq = ln.qty + d
+            if newq < 1:
+                raise ToolError(f"qty_delta {d} on qty {ln.qty} drops below 1 — use remove_item")
+            ln.qty = newq
         adds = self._norm_mods(menu, add_mods)
         rms = self._norm_mods(menu, remove_mods)
         ln.mods = sorted((set(ln.mods) | set(adds)) - set(rms))
+        self._check_compat(menu, ln.mods)
+        # NOTE: no merge-on-update here. Unlike add_item, silently collapsing
+        # a line mid-sequence would reindex later rows and corrupt subsequent
+        # line_index references in the same batch emission.
 
     def remove_item(self, line_index: Any) -> None:
         del self.lines[self._idx(line_index)]

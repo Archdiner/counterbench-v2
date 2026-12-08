@@ -30,6 +30,11 @@ class MenuItem(BaseModel):
     aliases: list[str] = Field(default_factory=list)
     required_slots: list[str] = Field(default_factory=list)
     default_mods: list[str] = Field(default_factory=list)
+    # additive v2.1 metadata — default_mods stays the cashier-default TOPPING
+    # list; `defaults` is the full component build (bun, patty, dairy milk...)
+    # for plain/removal reasoning; `allergens` tags component-level allergens
+    defaults: list[str] = Field(default_factory=list)
+    allergens: list[str] = Field(default_factory=list)
 
 
 class Modifier(BaseModel):
@@ -41,6 +46,9 @@ class Menu(BaseModel):
     menu_id: str
     items: list[MenuItem]
     modifiers: list[Modifier] = Field(default_factory=list)
+    # mutually-exclusive modifier groups/pairs (per-line): size slots, milk
+    # slots, temp slots, and logical contradictions like hot+extra_ice
+    incompatible_modifiers: list[list[str]] = Field(default_factory=list)
 
     def alias_to_sku(self) -> dict[str, str]:
         m = {it.id: it.id for it in self.items}
@@ -63,10 +71,31 @@ class Menu(BaseModel):
         it = self.item(sku_id)
         return set(it.default_mods) if it else set()
 
+    def incompatible_conflict(self, mods: list[str]) -> tuple[str, str] | None:
+        """First incompatible pair present in mods, else None."""
+        ms = set(mods)
+        for group in self.incompatible_modifiers:
+            hit = [m for m in group if m in ms]
+            if len(hit) >= 2:
+                return (sorted(hit)[0], sorted(hit)[1])
+        return None
+
 
 # ---------- task fixture ----------
 
-CLARIFY_SLOTS = frozenset({"item", "size", "temp", "milk", "other"})
+CLARIFY_SLOTS = frozenset({
+    "item", "size", "temp", "milk", "other",
+    # v2.1 capability enums — still clarification outcomes, still closed:
+    "incompatible_modifier",  # illegal/mutually-exclusive combo requested
+    "allergen_conflict",      # implicit constraint vs menu allergens/defaults
+    "ambiguous_target",       # edit/remove refers to one of 2+ matching lines
+})
+
+
+CAPABILITIES = frozenset({
+    "row_split", "abs_rel_qty", "impossible_combo",
+    "allergen_implicit", "ambiguous_target", "long_horizon",
+})
 
 
 PRIMARY_TAGS = frozenset({
@@ -101,6 +130,11 @@ class TaskMeta(BaseModel):
     verify_attempts: int = 0
     verify_keyterm_rescued: bool = False  # passed only with keyterm boost — word is OOV but pronounced correctly
     voice_settings: dict = Field(default_factory=dict)  # stability/similarity_boost/speed as rendered
+    # v2.1 capability tagging — isolated tasks carry exactly one capability
+    # and compound=false; compound multi-trait clips are a later pass
+    capabilities: list[str] = Field(default_factory=list)
+    compound: bool = False
+    split: str = ""               # e.g. isolated-hard-v1; empty = core corpus
 
 
 class TaskFixture(BaseModel):

@@ -39,7 +39,7 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
 
     t0 = time.monotonic()
     r = client.chat.completions.create(
-        model=MODEL, max_tokens=4000, temperature=0, tools=tool_schemas(),
+        model=MODEL, max_tokens=8000, temperature=0, tools=tool_schemas(),
         messages=[{"role": "user", "content": [
             {"type": "text", "text": prompt},
             {"type": "input_audio", "input_audio": {"data": wav, "format": "wav"}},

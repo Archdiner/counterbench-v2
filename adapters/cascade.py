@@ -136,7 +136,7 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
                               "output": json.dumps(result)})
         cart = Cart(task.initial_state)  # reset — events replay below for the trace
     else:
-        kwargs = dict(model=llm, temperature=0, tools=tool_schemas(), max_tokens=4000)
+        kwargs = dict(model=llm, temperature=0, tools=tool_schemas(), max_tokens=8000)
         r = client.chat.completions.create(**kwargs,
             messages=[{"role": "system", "content": prompt}, {"role": "user", "content": user_msg}])
     resolved_llm = getattr(r, "model", llm)

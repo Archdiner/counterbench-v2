@@ -192,6 +192,8 @@ def per_trace_row(trace, task, menu, pricing=None) -> dict:
         "guessed": guessed(trace, task),
         "parse_errors": sum(1 for e in trace.events if e.parse_error),
         "stop_reason": trace.header.stop_reason,
+        "capabilities": list(task.metadata.capabilities),
+        "compound": task.metadata.compound,
     }
 
 
@@ -334,6 +336,24 @@ def main() -> int:
         print(f"{s:<30} {b['pass_at_1']*100:>6.1f}% {ci:>15} {b['pass_all_trials']*100:>6.1f}% "
               f"{f1(b['item_f1'], b['item_f1_n']):>11} {f1(b['mod_f1'], b['mod_f1_n']):>11} {b['tap_distance']:>5.2f} "
               f"{lat:>7} {co:>7} {gu:>6} {ph:>6} {wa:>5} {ck:>8}")
+    # per-capability breakdown for isolated (non-compound) tagged tasks
+    cap_rows = [r for r in rows if r.get("capabilities") and not r.get("compound")]
+    if cap_rows:
+        caps = sorted({c for r in cap_rows for c in r["capabilities"]})
+        syss = sorted({f"{r['system_id']}@{r['origin']}" for r in cap_rows})
+        print()
+        print("per-capability exact% (isolated tasks only, compound=false):")
+        hdr2 = f"{'system@origin':<30}" + "".join(f"{c[:14]:>16}" for c in caps)
+        print(hdr2)
+        print("-" * len(hdr2))
+        for s in syss:
+            cells = []
+            for c in caps:
+                rr = [r for r in cap_rows
+                      if f"{r['system_id']}@{r['origin']}" == s and c in r["capabilities"]]
+                cells.append(f"{sum(r['exact'] for r in rr)/len(rr)*100:5.0f}%/n{len(rr):<3}   " if rr else f"{'—':>16}")
+            print(f"{s:<30}" + "".join(cells))
+
     for nm, tid, why in skipped:
         print(f"skipped ({why}): {nm} task={tid}")
     if args.compare:

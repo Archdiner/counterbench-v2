@@ -152,6 +152,19 @@ def check_task(task_dir: Path, menus: dict[str, Menu]) -> list[str]:
         errs.append(f"{task.task_id}: audio_origin {origin!r} must be human_studio|human_wild|fixture|tts:<provider>")
     if task.metadata.event_tags and "stateful-edit" in task.metadata.event_tags and not task.initial_state:
         errs.append(f"{task.task_id}: stateful-edit tag but initial_state is empty")
+
+    from schemas import CAPABILITIES
+    caps = task.metadata.capabilities
+    bad = [c for c in caps if c not in CAPABILITIES]
+    if bad:
+        errs.append(f"{task.task_id}: capabilities {bad} not in {sorted(CAPABILITIES)}")
+    if len(caps) != len(set(caps)):
+        errs.append(f"{task.task_id}: duplicate capabilities {caps}")
+    if not task.metadata.compound and len(caps) > 1:
+        errs.append(f"{task.task_id}: compound=false but {len(caps)} capabilities — "
+                    f"isolated tasks carry exactly one")
+    if caps and task.metadata.compound and len(caps) < 2:
+        errs.append(f"{task.task_id}: compound=true needs 2+ capabilities")
     return errs
 
 

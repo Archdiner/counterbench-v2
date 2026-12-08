@@ -55,6 +55,28 @@ RULES:
   missing_slot is a CLOSED ENUM list — one or more of: "item", "size",
   "temp", "milk", "other". Never free-text. Use "item" when WHICH item
   is ambiguous, the slot name when a required slot is unanswered.
+- QUANTITY EDITS: totals phrasing is ABSOLUTE — "make it 2", "I want 3",
+  "make that 3 total" -> update_item qty. Explicitly additive phrasing is
+  RELATIVE — "add 2 more", "another one", "one extra" -> update_item
+  qty_delta.
+- SPLITTING ROWS: if the customer customizes units of a multi-qty line
+  differently ("two burgers, one with no onions"), keep the untargeted
+  units on the original line and add_item a NEW line for the customized
+  units — never mix their mods into one row.
+- INCOMPATIBLE MODIFIERS: menu.incompatible_modifiers lists mutually
+  exclusive slots/pairs (sizes, milks, temps, hot+ice). If the customer
+  asks for a contradictory combo on ONE item, do NOT ring it — emit
+  request_clarification with missing_slot "incompatible_modifier".
+- ALLERGENS/IMPLICIT CONSTRAINTS: items list allergens + default build.
+  If the customer states a constraint ("dairy-free", "nut allergy") that
+  the default build violates and the fix is a real choice (milk swap),
+  emit request_clarification with missing_slot "allergen_conflict" — do
+  not silently substitute. "Plain" means strip DEFAULT toppings: emit
+  the item with the removal mods for its default_mods.
+- AMBIGUOUS TARGET: if an edit/removal could apply to 2+ cart lines
+  ("remove the burger" with two different burgers on screen), emit
+  request_clarification with missing_slot "ambiguous_target" — never
+  pick one at random.
 - A question about the menu is not an order. Chitchat is not an order.
   If there is nothing to ring, emit an empty array [].
 - If initial_state is non-empty, the cart is already on screen (line_index
@@ -95,13 +117,14 @@ def tool_schemas() -> list[dict]:
     return [
         fn("add_item", "Ring an item onto the cart",
            {"sku_id": sku, "qty": {"type": "integer", "minimum": 1}, "mods": mods}, ["sku_id"]),
-        fn("update_item", "Edit an existing cart line (0-based line_index)",
+        fn("update_item", "Edit an existing cart line (0-based line_index). qty = absolute final qty; qty_delta = relative change (+2/-1); never both",
            {"line_index": {"type": "integer"}, "qty": {"type": "integer"},
+            "qty_delta": {"type": "integer"},
             "add_mods": mods, "remove_mods": mods}, ["line_index"]),
         fn("remove_item", "Remove a cart line (0-based line_index)",
            {"line_index": {"type": "integer"}}, ["line_index"]),
-        fn("request_clarification", "Ask the customer instead of guessing. missing_slot: closed enum list, one or more of item|size|temp|milk|other",
-           {"missing_slot": {"type": "array", "items": {"type": "string", "enum": ["item", "size", "temp", "milk", "other"]}},
+        fn("request_clarification", "Ask the customer instead of guessing. missing_slot: closed enum list — item|size|temp|milk|other|incompatible_modifier|allergen_conflict|ambiguous_target",
+           {"missing_slot": {"type": "array", "items": {"type": "string", "enum": ["item", "size", "temp", "milk", "other", "incompatible_modifier", "allergen_conflict", "ambiguous_target"]}},
             "target_phrase": {"type": "string"}}, ["missing_slot"]),
         fn("flag_unavailable", "Customer asked for something not on the menu. raw_phrase = the item exactly as they named it",
            {"raw_phrase": {"type": "string"}}, ["raw_phrase"]),
@@ -123,7 +146,7 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int) -> Tr
 
     t0 = time.monotonic()
     r = client.chat.completions.create(
-        model=model, max_tokens=4000, temperature=0, tools=tool_schemas(),
+        model=model, max_tokens=8000, temperature=0, tools=tool_schemas(),
         messages=[{"role": "user", "content": [
             {"type": "text", "text": prompt},
             {"type": "input_audio", "input_audio": {"data": wav, "format": "wav"}},

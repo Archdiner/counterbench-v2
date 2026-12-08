@@ -83,9 +83,31 @@ def sha256_bytes(b: bytes) -> str:
 
 
 def bed_loop(bed: np.ndarray, n: int, offset: int) -> np.ndarray:
-    """Deterministic slice of bed, looped to length n from offset."""
-    idx = (np.arange(n) + offset) % len(bed)
-    return bed[idx]
+    """Deterministic slice of bed, looped to length n from offset.
+    When the bed must wrap (long-horizon 30-45s masters), seams get a
+    50ms equal-power overlap-add crossfade — a raw modulo wrap clicks
+    like a tape splice under R2/R4."""
+    rotated = np.concatenate([bed[offset:], bed[:offset]])
+    if n <= len(rotated):
+        return rotated[:n].copy()
+    xfade = min(int(0.05 * SR), len(rotated) // 4)
+    t = np.linspace(0, np.pi / 2, xfade)
+    out = np.zeros(n)
+    step = len(rotated) - xfade
+    pos = 0
+    while pos < n:
+        take = min(len(rotated), n - pos)
+        seg = rotated[:take]
+        if pos == 0:
+            out[:take] = seg
+        else:
+            k = min(xfade, take)
+            out[pos:pos + k] = (out[pos:pos + k] * np.cos(t[:k]) ** 2
+                                + seg[:k] * np.sin(t[:k]) ** 2)
+            if take > k:
+                out[pos + k:pos + take] = seg[k:]
+        pos += step if take == len(rotated) else take
+    return out
 
 
 def mix_at_snr(sig: np.ndarray, bed: np.ndarray, end_ms: int, target_db: float,
