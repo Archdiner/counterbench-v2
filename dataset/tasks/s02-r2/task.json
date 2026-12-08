@@ -37,7 +37,7 @@
       "bed": "bed_floor_r2",
       "target_snr_db": 2.5,
       "achieved_snr_db": 2.5,
-      "wav_sha256": "da622aa89ec2eb2c3a7fb5542914715855793a8ecd2b9f79b0b1696d5714a29f"
+      "wav_sha256": "5b0a61a358539b8ad5de0f46d070cfcf15d3c240662e1cbb93dde64a84f94603"
     }
   }
 }

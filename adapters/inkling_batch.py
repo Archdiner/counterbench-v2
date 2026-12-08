@@ -170,7 +170,11 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int) -> Tr
         task_id=task.task_id, system_id="inkling-batch", trial_idx=trial,
         t_start_ms=0, t_audio_end_ms=int(dur_ms),
         speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
-        usage=json.loads(r.usage.model_dump_json()) if r.usage else {},
+        usage={**(json.loads(r.usage.model_dump_json()) if r.usage else {}),
+               "temperature": 0, "mode": "batch",
+               "telemetry_note": "single-emission batch: phantom/wasted are n/a "
+                                 "by design; pass^k variance is lower-bounded by "
+                                 "temperature=0 determinism"},
     ), events=events)
 
 

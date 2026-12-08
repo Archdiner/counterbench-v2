@@ -18,7 +18,7 @@
   "expected_flags": [],
   "metadata": {
     "acoustic_category": "r4-degraded-channel",
-    "snr_db": null,
+    "snr_db": 9.17,
     "speaker_count": 1,
     "speech_end_ms": 3407,
     "event_tags": [
@@ -30,8 +30,11 @@
       "regime": "r4",
       "master": "s01-r0",
       "seed": 0,
+      "bed": "bed_cafe_r1",
+      "premix_snr_db": 9.17,
+      "achieved_premix_snr_db": 9.17,
       "channel": "bandpass300-3400+reverb+codec8k+clip",
-      "wav_sha256": "a7d7088cb0f804bacfeba2b71c8e15765e052ea95f8717d9610940112a167f79"
+      "wav_sha256": "9fcb468bf9c6e30e7e5e331099c497767780b3e06e17b70b9afbe7969e8a6207"
     }
   }
 }

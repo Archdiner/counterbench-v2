@@ -68,10 +68,14 @@ def main() -> None:
         lat = sorted(r["latency_ms"] for r in rs if r["latency_ms"] is not None)
         p50 = statistics.median(lat) if lat else 0
         p95 = lat[int(0.95 * (len(lat) - 1))] if lat else 0
-        w = statistics.mean(r["wasted_mutations"] for r in rs)
-        ph = sum(r["phantom"] for r in rs) / n
-        co = sum(r["cop_out"] for r in rs) / n
-        gu = sum(r["guessed"] for r in rs) / n
+        wv = [r["wasted_mutations"] for r in rs if r["wasted_mutations"] is not None]
+        w = f"{statistics.mean(wv):.2f}" if wv else "n/a"
+        phv = [r["phantom"] for r in rs if r["phantom"] is not None]
+        ph = f"{sum(phv)/len(phv)*100:.0f}%" if phv else "n/a"
+        cov = [r["cop_out"] for r in rs if r["cop_out"] is not None]
+        co = f"{sum(cov)/len(cov)*100:.0f}%/n{len(cov)}" if cov else "n/a"
+        guv = [r["guessed"] for r in rs if r["guessed"] is not None]
+        gu = f"{sum(guv)/len(guv)*100:.0f}%/n{len(guv)}" if guv else "n/a"
         if rg == "r0":
             mc = "—"
         else:
@@ -83,7 +87,7 @@ def main() -> None:
         print(f"| {rg} | {n} | {k/n*100:.0f}% | {lo*100:.0f}-{hi*100:.0f}% | "
               f"{f'{(fi or 0)*100:.0f} ({ni})'} | {f'{(fm or 0)*100:.0f} ({nm})'} | "
               f"{statistics.mean(r['tap_distance'] for r in rs):.2f} | {p50:.0f} | {p95:.0f} | "
-              f"{w:.2f} | {ph*100:.0f}% | {co*100:.0f}% | {gu*100:.0f}% | {mc} |")
+              f"{w} | {ph} | {co} | {gu} | {mc} |")
 
     print("\n## pass^3 (r0, r2 — all 3 trials must pass)")
     print("| regime | tasks | pass^3 | per-task trials pass pattern |")

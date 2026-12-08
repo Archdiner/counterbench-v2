@@ -41,7 +41,7 @@ REGIME_META = {
            "label": "r2-heavy-floor"},
     "r3": {"bed": "bed_talker_r3", "range": (0.0, 6.0), "kind": "sir",
            "label": "r3-crosstalk"},
-    "r4": {"bed": None, "range": None, "kind": "channel",
+    "r4": {"bed": "bed_cafe_r1", "range": (8.0, 12.0), "kind": "channel",
            "label": "r4-degraded-channel"},
 }
 
@@ -140,8 +140,17 @@ def render(master_dir: Path, regime: str, out_root: Path, seed: int = 0) -> dict
         recipe.update({"bed": meta["bed"], f"target_{meta['kind']}_db": target,
                        f"achieved_{meta['kind']}_db": round(achieved, 2)})
     else:
-        mixed = degrade_channel(sig, rng)
-        recipe.update({"channel": "bandpass300-3400+reverb+codec8k+clip"})
+        # drive-thru is noise AND channel: mix the floor bed at 8-12 dB
+        # FIRST (noise present at the mic), then the chain acts on both.
+        bed = load_wav(ROOT / "dataset" / "noise_beds" / f"{meta['bed']}.wav")
+        lo, hi = meta["range"]
+        target = round(float(rng.uniform(lo, hi)), 2)
+        premixed, achieved = mix_at_snr(sig, bed, end_ms, target, rng)
+        assert abs(achieved - target) <= TOL_DB, f"{tid}: premix {achieved:.2f} vs {target}"
+        mixed = degrade_channel(premixed, rng)
+        recipe.update({"bed": meta["bed"], "premix_snr_db": target,
+                       "achieved_premix_snr_db": round(achieved, 2),
+                       "channel": "bandpass300-3400+reverb+codec8k+clip"})
 
     out = out_root / tid
     out.mkdir(parents=True, exist_ok=True)
@@ -154,6 +163,8 @@ def render(master_dir: Path, regime: str, out_root: Path, seed: int = 0) -> dict
     task["metadata"]["acoustic_category"] = meta["label"]
     if meta["kind"] in ("snr", "sir"):
         task["metadata"]["snr_db"] = recipe[f"target_{meta['kind']}_db"]
+    elif "premix_snr_db" in recipe:
+        task["metadata"]["snr_db"] = recipe["premix_snr_db"]
     task["metadata"]["recipe"] = recipe
     task["metadata"]["audio_origin"] = "fixture"  # say-masters are calibration fixtures
     (out / "task.json").write_text(json.dumps(task, indent=2) + "\n")

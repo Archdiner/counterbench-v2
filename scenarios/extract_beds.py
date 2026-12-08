@@ -32,14 +32,51 @@ V1 = Path.home() / "Desktop" / "evals-hackathon" / "data" / "real"
 OUT = ROOT / "dataset" / "noise_beds"
 SR = 16000
 
-# (start_s, end_s) windows picked from the energy scan documented above.
-# quiet runs = low-energy relative floor of each tape; speech runs =
-# sustained high-energy stretches (>= 4 s, >= p60 loudness).
-CAFE_QUIET = [(36.5, 38.2), (45.9, 47.9), (538.4, 539.9),
-              (1229.3, 1231.9), (1736.5, 1738.2), (2328.9, 2333.6)]
-FLOOR_QUIET = [(562.6, 566.3), (668.1, 669.8), (679.2, 681.9),
-               (694.4, 697.0), (747.8, 749.4), (759.9, 766.8)]
-TALKER_SPEECH = [(251.8, 256.2), (325.5, 329.8), (2138.3, 2142.3)]
+# Windows are selected by scan_windows() below: energy-classified runs that
+# NEVER overlap any v1 task window (tasks.yaml start/end). Overlapping the
+# eval tape would leak test speech into noise beds — caught by
+# tests/test_degrade.py "noise beds never overlap wild windows".
+
+
+def task_exclusions(rec: str) -> list[tuple[float, float]]:
+    import yaml
+    spec = yaml.safe_load((V1 / rec / "tasks.yaml").read_text())
+    return [(float(t["start_sec"]), float(t["end_sec"])) for t in spec["tasks"]
+            if t.get("start_sec") is not None]
+
+
+def scan_windows(x: np.ndarray, exclusions, mode: str, n_pick: int,
+                 min_len: float = 1.5) -> list[tuple[float, float]]:
+    """mode='quiet': longest low-energy runs; mode='speech': sustained
+    high-energy runs. Anything intersecting an exclusion is dropped."""
+    win = SR // 10
+    nw = len(x) // win
+    rms = np.sqrt((x[:nw * win].reshape(nw, win).astype(np.float32) ** 2).mean(axis=1))
+    db = 20 * np.log10(np.maximum(rms, 1) / 32768)
+    thresh = np.percentile(db, 25) if mode == "quiet" else np.percentile(db, 60)
+    mask = db < thresh if mode == "quiet" else db > thresh
+    runs, start = [], None
+    for i, m in enumerate(mask):
+        if m and start is None:
+            start = i
+        elif not m and start is not None:
+            runs.append((start / 10, i / 10))
+            start = None
+    if start is not None:
+        runs.append((start / 10, nw / 10))
+    def overlaps(a, b):
+        return any(a < eb and ea < b for ea, eb in exclusions)
+    minlen = min_len if mode == "quiet" else 4.0
+    clean = [(a, b) for a, b in runs if b - a >= minlen and not overlaps(a, b)]
+    clean.sort(key=lambda w: -(w[1] - w[0]))
+    # spread picks across the tape: greedy longest-first, no two within 20s
+    picked = []
+    for w in clean:
+        if all(abs(w[0] - p[0]) > 20 for p in picked):
+            picked.append(w)
+        if len(picked) >= n_pick:
+            break
+    return sorted(picked)
 
 
 def decode(src: Path, dest: Path) -> None:
@@ -100,10 +137,13 @@ def main() -> None:
                 "sha256_16khz_mono_decode": sha256(dec)}
 
         beds = {
-            "bed_cafe_r1": ("rec25", CAFE_QUIET),
-            "bed_floor_r2": ("rec24", FLOOR_QUIET),
-            "bed_talker_r3": ("rec25", TALKER_SPEECH),
+            "bed_cafe_r1": ("rec25", scan_windows(recs["rec25"], task_exclusions("rec25"), "quiet", 6)),
+            "bed_floor_r2": ("rec24", scan_windows(recs["rec24"], task_exclusions("rec24"), "quiet", 6)),
+            "bed_talker_r3": ("rec25", scan_windows(recs["rec25"], task_exclusions("rec25"), "speech", 3)),
         }
+        for bed, (rec, windows) in beds.items():
+            if len(windows) < 2:
+                raise SystemExit(f"{bed}: only {len(windows)} exclusion-clean windows — inspect tape")
         for bed, (rec, windows) in beds.items():
             segs = [slice_wav(recs[rec], a, b) for a, b in windows]
             x = concat_xfade(segs)

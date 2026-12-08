@@ -125,4 +125,28 @@ with tempfile.TemporaryDirectory() as td:
     run("noise spans the tail", t_noise_in_tail)
     run("R4 channel degrade sane + deterministic", t_channel_r4)
     run("committed dataset passes validate.py", t_validate_passes)
-    print("5/5 degrade checks pass")
+
+    def t_no_bed_wild_leakage():
+        # noise-bed source windows in the full tapes must NEVER overlap the
+        # windows wild candidates were cut from — leakage would put test
+        # speech inside training-side noise beds
+        import json as _json
+        man = _json.loads((ROOT / "dataset/noise_beds/manifest.json").read_text())
+        wild = _json.loads((ROOT / "dataset/wild_candidates.json").read_text())
+        # rec tape windows per candidate (absolute full-tape seconds)
+        wild_wins = {"rec24": [], "rec25": []}
+        for c in wild["candidates"]:
+            if c["tape_start_sec"] is not None:
+                rec = "rec24" if "rec24" in c["task_ref"] else "rec25"
+                wild_wins[rec].append((c["tape_start_sec"], c["tape_end_sec"], c["task_ref"]))
+        overlaps = []
+        for bed, info in man["beds"].items():
+            rec = info["source_recording"]
+            for (a, b) in info["windows_s"]:
+                for (wa, wb, ref) in wild_wins.get(rec, []):
+                    if a < wb and wa < b:
+                        overlaps.append(f"{bed} [{a},{b}] overlaps {ref} [{wa},{wb}]")
+        assert not overlaps, "\n".join(overlaps)
+
+    run("noise beds never overlap wild windows", t_no_bed_wild_leakage)
+    print("6/6 degrade checks pass")

@@ -44,12 +44,22 @@ WHY it failed, not to soften it.
   noops alike. A phantom flash+delete costs 2. Hallucinating N wrong items
   in one shot costs 0 HERE — correctness is punished by exact_match /
   item_f1 / tap_distance; thrash and correctness stay orthogonal.
+  **Streaming-only metric**: batch adapters emit all calls at one instant —
+  intermediate snapshots are call-ordering artifacts, never visible UI.
+  Traces whose events share a single `t_emit_ms` report `n/a` for
+  wasted_mutations AND phantom, so 0 is never mistaken for proof of
+  no hallucination.
 - `phantom` — any NON-final snapshot contained a sku or mod absent from
   BOTH initial_state and expected_state.
-- `cop_out` — emitted `clarification`/`unavailable`, or emitted nothing,
-  on a task with non-empty expected_state and no expected_flags.
+- `cop_out` — emitted `clarification`/`unavailable`/`empty_noop` (or
+  nothing at all) on a task with non-empty expected_state and no
+  expected_flags. The RATE divides strictly by those eligible orderable
+  tasks — flag-tasks are excluded because bailing there is correct.
+  Board prints `(n=…)` of eligible tasks.
 - `guessing` — emitted `state_mutation` on a task with empty
-  expected_state AND expected_flags (gold says: nothing is orderable).
+  expected_state — whether it is a clarify/offmenu trap OR a plain
+  negative-control noop. Ringing a burger on a menu question IS guessing.
+  The RATE divides strictly by those un-orderable tasks, `(n=…)` printed.
   Failed off-schema attempts (e.g. off-menu adds) are counted separately
   as `parse_error` events.
 - `parse_errors` — count of events whose call failed schema validation.

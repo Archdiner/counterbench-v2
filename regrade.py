@@ -76,12 +76,13 @@ def phantom_flash(trace, task: TaskFixture) -> bool:
     return False
 
 
-def cop_out(trace, task: TaskFixture) -> bool:
+def cop_out(trace, task: TaskFixture) -> bool | None:
     """Bailed on a task whose gold is a complete order — asked a question,
     flagged something, or emitted nothing actionable (empty_noop counts:
-    silence on a valid order IS a bail)."""
+    silence on a valid order IS a bail). None on ineligible tasks so the
+    rate divides strictly by orderable tasks."""
     if not task.expected_state or task.expected_flags:
-        return False
+        return None
     if not trace.events:
         return True
     return any(e.outcome_type in (OutcomeType.clarification,
@@ -90,11 +91,13 @@ def cop_out(trace, task: TaskFixture) -> bool:
 
 
 def guessed(trace, task: TaskFixture) -> bool:
-    """Mutated state on a task gold expects to be un-orderable
-    (empty expected_state + expected_flags). Off-menu add *attempts*
-    that fail schema validation surface separately as parse_errors."""
-    if not task.expected_flags or task.expected_state:
-        return False
+    """Mutated state on a task gold expects to be un-orderable — empty
+    expected_state, whether it's a clarify/offmenu trap OR a plain
+    negative-control noop. Ringing a burger on a menu question IS guessing.
+    Off-menu add *attempts* that fail schema validation surface separately
+    as parse_errors."""
+    if task.expected_state:
+        return None  # ineligible: orderable task — excluded from the rate
     return any(e.outcome_type == OutcomeType.state_mutation for e in trace.events)
 
 
@@ -126,9 +129,19 @@ def origin_group(task) -> str:
     return o  # fixture | human_studio | human_wild
 
 
+def is_batch_single_emission(trace) -> bool:
+    """Batch adapters emit every event at one wall-clock instant after
+    hearing the whole clip — there is no streaming UI, so phantom flashes
+    and wasted mutations are meaningless (the intermediate snapshots are
+    an artifact of call ordering, not what a user ever saw)."""
+    ts = {e.t_emit_ms for e in trace.events}
+    return len(ts) <= 1
+
+
 def per_trace_row(trace, task, menu) -> dict:
     st = final_state(trace, task)
     fl = emitted_flags(trace)
+    batch = is_batch_single_emission(trace)
     return {
         "task_id": trace.header.task_id,
         "origin": origin_group(task),
@@ -139,8 +152,9 @@ def per_trace_row(trace, task, menu) -> dict:
         "mod_f1": mod_f1(st, task, menu),
         "tap_distance": tap_distance(st, task.expected_state, menu),
         "latency_ms": post_speech_latency_ms(trace),
-        "wasted_mutations": wasted_mutations(trace, task, menu),
-        "phantom": phantom_flash(trace, task),
+        "batch_single_emission": batch,
+        "wasted_mutations": None if batch else wasted_mutations(trace, task, menu),
+        "phantom": None if batch else phantom_flash(trace, task),
         "cop_out": cop_out(trace, task),
         "guessed": guessed(trace, task),
         "parse_errors": sum(1 for e in trace.events if e.parse_error),
@@ -151,6 +165,11 @@ def per_trace_row(trace, task, menu) -> dict:
 def _nullmean(rs: list[dict], key: str):
     vals = [r[key] for r in rs if r[key] is not None]
     return statistics.mean(vals) if vals else None
+
+
+def _nullrate(rs: list[dict], key: str):
+    vals = [r[key] for r in rs if r[key] is not None]
+    return sum(vals) / len(vals) if vals else None
 
 
 def aggregate(rows: list[dict]) -> dict:
@@ -182,10 +201,13 @@ def aggregate(rows: list[dict]) -> dict:
             "tap_distance": statistics.mean(r["tap_distance"] for r in rs),
             "latency_p50_ms": statistics.median(lat) if lat else None,
             "latency_p95_ms": lat[int(0.95 * (len(lat) - 1))] if lat else None,
-            "wasted_mutations": statistics.mean(r["wasted_mutations"] for r in rs),
-            "phantom_rate": sum(r["phantom"] for r in rs) / n,
-            "cop_out_rate": sum(r["cop_out"] for r in rs) / n,
-            "guessing_rate": sum(r["guessed"] for r in rs) / n,
+            "wasted_mutations": _nullmean(rs, "wasted_mutations"),
+            "wasted_mutations_n": sum(r["wasted_mutations"] is not None for r in rs),
+            "phantom_rate": _nullrate(rs, "phantom"),
+            "cop_out_rate": _nullrate(rs, "cop_out"),
+            "cop_out_n": sum(r["cop_out"] is not None for r in rs),
+            "guessing_rate": _nullrate(rs, "guessed"),
+            "guessing_n": sum(r["guessed"] is not None for r in rs),
             "parse_error_rate": sum(r["parse_errors"] for r in rs) / n,
         }
     return board
@@ -252,9 +274,15 @@ def main() -> int:
     for s, b in sorted(board.items(), key=lambda kv: (kv[0].split('@')[1], -kv[1]["pass_at_1"])):
         ci = f"{b['ci95'][0]*100:.1f}-{b['ci95'][1]*100:.1f}%"
         lat = f"{b['latency_p50_ms']:.0f}" if b["latency_p50_ms"] is not None else "-"
+        def rate(v, n_):
+            return f"{v*100:>4.0f}/n{n_}" if v is not None else "  n/a"
+        co = rate(b["cop_out_rate"], b["cop_out_n"])
+        gu = rate(b["guessing_rate"], b["guessing_n"])
+        ph = f"{b['phantom_rate']*100:.0f}" if b["phantom_rate"] is not None else "n/a"
+        wa = f"{b['wasted_mutations']:.2f}" if b["wasted_mutations"] is not None else "n/a"
         print(f"{s:<30} {b['pass_at_1']*100:>6.1f}% {ci:>15} {b['pass_all_trials']*100:>6.1f}% "
               f"{f1(b['item_f1'], b['item_f1_n']):>11} {f1(b['mod_f1'], b['mod_f1_n']):>11} {b['tap_distance']:>5.2f} "
-              f"{lat:>7} {b['cop_out_rate']*100:>6.1f} {b['guessing_rate']*100:>5.1f} {b['phantom_rate']*100:>5.1f} {b['wasted_mutations']:>5.2f}")
+              f"{lat:>7} {co:>7} {gu:>6} {ph:>6} {wa:>5}")
     for nm, tid, why in skipped:
         print(f"skipped ({why}): {nm} task={tid}")
     if args.compare:

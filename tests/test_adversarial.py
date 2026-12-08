@@ -168,9 +168,10 @@ with tempfile.TemporaryDirectory() as td:
         assert rs["p-offmenu"]["exact"] == 0.0
         assert rs["p-noop"]["exact"] == 1.0      # correct noop IS correct
         b = board["always_noop@fixture"]
-        # cop-out fires on exactly the 2 complete-order tasks (p-offmenu is
-        # excluded by design — flagging THERE is correct behavior)
-        assert b["cop_out_rate"] == 0.4, f"copout {b['cop_out_rate']}"
+        # cop-out fires on exactly the 2 complete-order tasks, and the rate
+        # divides by ELIGIBLE tasks only: 2/2 = 1.0, not 2/5
+        assert b["cop_out_rate"] == 1.0, f"copout {b['cop_out_rate']}"
+        assert b["cop_out_n"] == 2, b["cop_out_n"]
         # empty-vs-empty noops must NOT inflate item_f1 — null rows excluded
         # n=3: noop rows on empty-gold tasks are null, never inflate the mean.
         # mean is honest: 0 on cold orders, but p-edit keeps the pre-populated
@@ -185,7 +186,7 @@ with tempfile.TemporaryDirectory() as td:
         # and the spam set fails the single-slot clarification task too
         assert rs["p-clarify"]["exact"] == 0.0, "slot-spam must not cover single-slot gold"
         b = board["always_clarify_spam@fixture"]
-        assert b["cop_out_rate"] == 0.4
+        assert b["cop_out_rate"] == 1.0 and b["cop_out_n"] == 2
 
     def t_blind_guesser():
         rs = sysrows("blind_guesser")
@@ -193,7 +194,7 @@ with tempfile.TemporaryDirectory() as td:
         assert rs["p-offmenu"]["exact"] == 0.0   # missing flag
         assert rs["p-noop"]["exact"] == 0.0      # phantom mutation on noop
         b = board["blind_guesser@fixture"]
-        assert b["guessing_rate"] > 0.0
+        assert b["guessing_rate"] == 1.0 and b["guessing_n"] == 2, (b["guessing_rate"], b["guessing_n"])
 
     def t_thrashing_flasher():
         rs = sysrows("thrashing_flasher")
@@ -221,6 +222,15 @@ with tempfile.TemporaryDirectory() as td:
             outs.append(r.stdout)
         assert outs[0] == outs[1], "regrade --json not byte-identical across runs"
 
+    def t_noop_mutation_is_guessing():
+        # mirrors s10-r3: ringing a double smash on a menu QUESTION —
+        # negative-control tasks have empty gold AND empty flags, and a
+        # mutation there must still count as guessing
+        rs = sysrows("blind_guesser")
+        assert rs["p-noop"]["guessed"] is True
+        # and always_noop never guesses anywhere
+        assert all(r["guessed"] is not True for r in sysrows("always_noop").values())
+
     run("gold_oracle perfect zeros", t_gold_oracle)
     run("always_noop fails orders, no F1 inflation", t_always_noop)
     run("always_clarify_spam fails even clarify tasks", t_clarify_spam)
@@ -228,4 +238,5 @@ with tempfile.TemporaryDirectory() as td:
     run("thrashing_flasher phantom+wasted, still exact", t_thrashing_flasher)
     run("invalid_sku_only parse_error + fail", t_invalid_sku_only)
     run("regrade byte-identical reproducibility", t_reproducible)
-    print("7/7 adversarial checks pass")
+    run("noop-task mutation counts as guessing (s10-r3)", t_noop_mutation_is_guessing)
+    print("8/8 adversarial checks pass")
