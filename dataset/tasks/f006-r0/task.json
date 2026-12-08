@@ -1,0 +1,47 @@
+{
+  "task_id": "f006-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "clean",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2040,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "single",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "N3lb9fBo3sOSOXWYeC8i",
+    "voice_name": "Sota",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "kanto",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Sota",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "voice_settings": {
+      "stability": 0.438,
+      "similarity_boost": 0.75,
+      "speed": 1.118
+    }
+  }
+}

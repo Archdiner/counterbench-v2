@@ -1,0 +1,49 @@
+{
+  "task_id": "f011-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "less_sugar",
+        "medium"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "clean",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 4080,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "synonym",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_name": "Bill",
+    "voice_gender": "male",
+    "voice_age": "old",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Bill",
+    "voice_fallback": false,
+    "verify_attempts": 2,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.591,
+      "similarity_boost": 0.75,
+      "speed": 1.043
+    }
+  }
+}

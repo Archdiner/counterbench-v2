@@ -1,0 +1,47 @@
+{
+  "task_id": "f009-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "triple_smash",
+      "qty": 1,
+      "mods": [
+        "just_cheese"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2880,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "synonym",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Tj0qZXxb7mncl9FbsePr",
+    "voice_name": "Jin",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "seoul",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Jin",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "voice_settings": {
+      "stability": 0.418,
+      "similarity_boost": 0.75,
+      "speed": 1.101
+    }
+  }
+}

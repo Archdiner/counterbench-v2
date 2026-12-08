@@ -6,3 +6,4 @@ __pycache__/
 # externally-licensed noise beds — fetch via scenarios/pull_beds.py
 dataset/noise_beds/demand_*.wav
 dataset/noise_beds/wham_pool/
+.env

@@ -1,0 +1,45 @@
+{
+  "task_id": "f001-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "clean",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2500,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "single",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "EXAVITQu4vr4xnSDxMaL",
+    "voice_name": "Sarah",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Sarah",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "voice_settings": {
+      "stability": 0.451,
+      "similarity_boost": 0.75,
+      "speed": 0.935
+    }
+  }
+}

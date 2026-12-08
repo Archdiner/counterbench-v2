@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 ENV_FILES = [
+    Path(__file__).resolve().parent.parent / ".env",
     Path("/Users/asadr/Desktop/evals-hackathon/.env"),
     Path("/Users/asadr/Desktop/dental-recall/.env"),
     Path("/Users/asadr/Desktop/pitwall/.env"),

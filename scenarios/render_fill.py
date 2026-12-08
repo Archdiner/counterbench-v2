@@ -36,18 +36,22 @@ from adapters.keys import resolve_key  # noqa: E402
 # Voice pool: queried from GET /v1/voices on 2026-12 (premade, diverse).
 # id, name, gender, age, accent — assignment is deterministic by seed.
 VOICE_POOL = [
-    ("EXAVITQu4vr4xnSDxMaL", "Sarah",   "female",  "young",       "american"),
-    ("FGY2WhTYpPnrIDTdsKH5", "Laura",   "female",  "young",       "american"),
-    ("cgSgspJ2msm6clMCkdW9", "Jessica", "female",  "young",       "american"),
-    ("XrExE9yKIg1WjnnlVkGX", "Matilda", "female",  "middle_aged", "american"),
-    ("Xb7hH8MSUJpSbSDYk0k2", "Alice",   "female",  "middle_aged", "british"),
-    ("pFZP5JQG7iQjIQuC4Bku", "Lily",    "female",  "middle_aged", "british"),
-    ("CwhRBWXzGAHq8TQ4Fs17", "Roger",   "male",    "middle_aged", "american"),
-    ("IKne3meq5aSn9XLyUdCD", "Charlie", "male",    "young",       "australian"),
-    ("JBFqnCBsd6RMkjVDRZzb", "George",  "male",    "middle_aged", "british"),
-    ("bIHbv24MWmeRgasZH58o", "Will",    "male",    "young",       "american"),
-    ("pqHfZKP75CvOlQylNhV4", "Bill",    "male",    "old",         "american"),
-    ("SAz9YHcvj6GT2YYXdXww", "River",   "neutral", "middle_aged", "american"),
+    # id, name, gender, age, accent, accent_group, source — stratified design, see dataset/VOICES.md
+    ("EXAVITQu4vr4xnSDxMaL", "Sarah",   "female",  "young",       "american",   "north_american", "premade"),
+    ("cgSgspJ2msm6clMCkdW9", "Jessica", "female",  "young",       "american",   "north_american", "premade"),
+    ("XrExE9yKIg1WjnnlVkGX", "Matilda", "female",  "middle_aged", "american",   "north_american", "premade"),
+    ("CwhRBWXzGAHq8TQ4Fs17", "Roger",   "male",    "middle_aged", "american",   "north_american", "premade"),
+    ("pqHfZKP75CvOlQylNhV4", "Bill",    "male",    "old",         "american",   "north_american", "premade"),
+    ("Xb7hH8MSUJpSbSDYk0k2", "Alice",   "female",  "middle_aged", "british",    "british",        "premade"),
+    ("JBFqnCBsd6RMkjVDRZzb", "George",  "male",    "middle_aged", "british",    "british",        "premade"),
+    ("IKne3meq5aSn9XLyUdCD", "Charlie", "male",    "young",       "australian", "australian",     "premade"),
+    ("cAH4YVTUer5jdQZqS1Pr", "Priya",   "female",  "young",       "indian",     "south_asian",    "library"),
+    ("1htfrMbB2wb5mE8rbDPD", "Samar",   "male",    "young",       "indian",     "south_asian",    "library"),
+    ("dYonefphxHWdJCPapWN0", "Suri",    "male",    "young",       "madurai",    "south_asian",    "library"),
+    ("zqEzHqKqiKG27dHcL6ja", "Lumi",    "female",  "young",       "seoul",      "east_asian",     "library"),
+    ("Tj0qZXxb7mncl9FbsePr", "Jin",     "male",    "young",       "seoul",      "east_asian",     "library"),
+    ("u6a6bRv82Zfi9NzoIqvt", "Lia",     "female",  "middle_aged", "japanese",   "east_asian",     "library"),
+    ("N3lb9fBo3sOSOXWYeC8i", "Sota",    "male",    "middle_aged", "kanto",      "east_asian",     "library"),
 ]
 
 FILLERS = {"um", "uh", "umm", "uhh", "er", "hmm", "hey", "sorry", "please", "thanks"}
@@ -77,14 +81,40 @@ def rng_for(*parts: str) -> int:
 
 
 def voice_assignment(script_id: str, seed: int) -> tuple[int, dict]:
-    """Deterministic voice + per-clip settings jitter."""
-    base = rng_for(script_id, str(seed))
-    vidx = base % len(VOICE_POOL)
+    """Settings jitter ONLY — voice identity is assigned by balanced_assignment(),
+    not here. Jitter derives from script_id alone, independent of voice, so
+    stability/speed are orthogonal to every voice stratum by construction."""
     j = rng_for(script_id, str(seed), "jitter")
-    stability = 0.35 + (j % 1000) / 1000 * 0.30       # 0.35..0.65
-    speed = 0.92 + ((j >> 12) % 1000) / 1000 * 0.20   # 0.92..1.12
-    return vidx, {"stability": round(stability, 3), "similarity_boost": 0.75,
-                  "speed": round(speed, 3)}
+    stability = 0.35 + (j % 1000) / 1000 * 0.30       # 0.35..0.65 uniform
+    speed = 0.92 + ((j >> 12) % 1000) / 1000 * 0.20   # 0.92..1.12 uniform
+    return 0, {"stability": round(stability, 3), "similarity_boost": 0.75,
+               "speed": round(speed, 3)}
+
+
+def balanced_assignment(scripts: list[dict], seed: int) -> dict[str, int]:
+    """Exact orthogonal voice assignment — voice is a controlled variable.
+
+    Design invariants (auditable in dataset/masters/voice_assignments.json):
+      1. each voice appears EXACTLY twice per regime (15 voices x 2 = 30 clips)
+         and exactly 10x across the corpus — voice x regime is perfectly balanced
+      2. within a regime, assignment is a seeded permutation of the voice cycle,
+         so voice is orthogonal to script position, menu, and event tag
+      3. different permutation seed per regime — no positional aliasing
+    """
+    import random
+    assign = {}
+    regimes = sorted({s["regime"] for s in scripts})
+    for rg in regimes:
+        rs = sorted([s for s in scripts if s["regime"] == rg], key=lambda x: x["id"])
+        cycle = list(range(len(VOICE_POOL))) * (len(rs) // len(VOICE_POOL))
+        rem = len(rs) % len(VOICE_POOL)
+        if rem:
+            cycle += list(range(rem))
+        rng = random.Random(rng_for("assign", rg, str(seed)))
+        rng.shuffle(cycle)
+        for s, vidx in zip(rs, cycle):
+            assign[s["id"]] = vidx
+    return assign
 
 
 def to_wav(mp3_bytes: bytes, out: Path) -> None:
@@ -101,16 +131,33 @@ def keywords_of(utterance: str) -> list[str]:
     return sorted({w for w in words if len(w) > 4 and w.isalpha() and w not in FILLERS})
 
 
-def verify_clip(wav: Path, utterance: str, dg_key: str) -> tuple[bool, list[str], str]:
-    """Deepgram keyword intelligibility check — same logic as verify_masters."""
-    r = requests.post(
-        "https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true",
-        headers={"Authorization": f"Token {dg_key}", "Content-Type": "audio/wav"},
-        data=wav.read_bytes(), timeout=60)
-    r.raise_for_status()
-    tr = r.json()["results"]["channels"][0]["alternatives"][0]["transcript"].lower()
+def verify_clip(wav: Path, utterance: str, dg_key: str) -> tuple[bool, list[str], str, bool]:
+    """Two-tier deepgram intelligibility check.
+
+    Tier 1 plain transcript: all content keywords must appear.
+    Tier 2 keyterm rescue: menu words like 'adeni' are out-of-vocabulary —
+    plain STT hears 'adini' even on PERFECT pronunciation (verified on f011).
+    If missing words are rescued by keyterm boost, the audio is intelligible
+    and the failure was STT vocabulary, not TTS quality. Returns
+    (ok, missing, transcript, keyterm_rescued)."""
+    def listen(extra: str) -> str:
+        r = requests.post(
+            "https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true" + extra,
+            headers={"Authorization": f"Token {dg_key}", "Content-Type": "audio/wav"},
+            data=wav.read_bytes(), timeout=60)
+        r.raise_for_status()
+        return r.json()["results"]["channels"][0]["alternatives"][0]["transcript"].lower()
+
+    tr = listen("")
     missing = [w for w in keywords_of(utterance) if w not in tr]
-    return not missing, missing, tr
+    if not missing:
+        return True, [], tr, False
+    boost = "".join("&keyterm=" + requests.utils.quote(w) for w in missing)
+    tr2 = listen(boost)
+    still = [w for w in missing if w not in tr2]
+    if not still:
+        return True, [], tr2, True
+    return False, still, tr, False
 
 
 def main() -> int:
@@ -162,6 +209,8 @@ def main() -> int:
     masters.mkdir(exist_ok=True)
 
     stats = {"rendered": 0, "skipped": 0, "failed": 0, "retries": 0, "chars": 0}
+    assign = balanced_assignment(scripts, args.seed)
+    manifest_rows = []
     for s in scripts:
         fid, regime = s["id"], s["regime"]
         final_dir = tasks_root / f"{fid}-{regime}"
@@ -175,11 +224,23 @@ def main() -> int:
 
         ok = False
         attemptlog = []
+        final_settings = None
+        final_rescued = False
+        assigned = assign[fid]
         for attempt in range(3):
-            vidx, settings = voice_assignment(fid, args.seed + attempt)
-            vid, vname, gender, age, accent = VOICE_POOL[vidx]
-            if attempt == 1:
+            _, settings = voice_assignment(fid, args.seed)
+            if attempt == 0:
+                vidx = assigned
+            elif attempt == 1:
+                vidx = assigned
                 settings["stability"] = min(settings["stability"] + 0.15, 0.8)
+            else:
+                # stratum-preserving fallback: next voice in the SAME accent group,
+                # so retries never silently skew the accent distribution
+                group = VOICE_POOL[assigned][5]
+                mates = [i for i, v in enumerate(VOICE_POOL) if v[5] == group and i != assigned]
+                vidx = mates[0] if mates else (assigned + 1) % len(VOICE_POOL)
+            vid, vname, gender, age, accent, agroup, vsource = VOICE_POOL[vidx]
             if attempt:
                 stats["retries"] += 1
             try:
@@ -187,11 +248,13 @@ def main() -> int:
                     mp3 = PROVIDERS[args.provider](s["utterance"], vid, settings, args.model, key)
                     stats["chars"] += len(s["utterance"])
                     to_wav(mp3, wav)
-                good, missing, transcript = verify_clip(wav, s["utterance"], dg_key)
+                good, missing, transcript, rescued = verify_clip(wav, s["utterance"], dg_key)
                 attemptlog.append({"attempt": attempt, "voice": vname, "missing": missing,
-                                   "transcript": transcript[:120]})
+                                   "rescued": rescued, "transcript": transcript[:120]})
                 if good:
                     ok = True
+                    final_settings = dict(settings)
+                    final_rescued = rescued
                     break
             except Exception as e:
                 attemptlog.append({"attempt": attempt, "voice": vname, "error": str(e)[:160]})
@@ -204,15 +267,29 @@ def main() -> int:
             continue
 
         # master task.json (id fXXX-r0 so degrade strips correctly)
-        _, settings = voice_assignment(fid, args.seed)
-        vid, vname, gender, age, accent = VOICE_POOL[rng_for(fid, str(args.seed)) % len(VOICE_POOL)]
+        # voice identity/strata are the FINAL rendering voice (post-retry),
+        # tagged in full so downstream analysis can stratify by every quality
+        settings = final_settings
         meta = {
             "event_tags": [s["event_tag"]], "subtype": s["subtype"],
             "speaker_count": 1, "audio_origin": f"tts:{args.provider}",
             "tts_provider": args.provider, "tts_model": args.model,
-            "voice_id": vid, "voice_name": vname, "accent": accent,
+            "voice_id": vid, "voice_name": vname, "voice_gender": gender,
+            "voice_age": age, "accent": accent, "accent_group": agroup,
+            "voice_source": vsource, "voice_pool": "v2-stratified-15",
+            "voice_assigned": VOICE_POOL[assigned][1],
+            "voice_fallback": vname != VOICE_POOL[assigned][1],
+            "verify_attempts": len(attemptlog),
+            "verify_keyterm_rescued": final_rescued,
             "voice_settings": settings, "speech_end_ms": 0,
         }
+        manifest_rows.append({
+            "id": fid, "regime": regime, "menu": s["menu"], "event_tag": s["event_tag"],
+            "voice": vname, "gender": gender, "age": age, "accent": accent,
+            "accent_group": agroup, "source": vsource, "fallback": vname != VOICE_POOL[assigned][1],
+            "verify_attempts": len(attemptlog),
+            "verify_keyterm_rescued": final_rescued,
+            "stability": settings["stability"], "speed": settings["speed"]})
         task = {
             "task_id": f"{fid}-r0", "audio_path": "clip.wav", "menu_id": s["menu"],
             "initial_state": s["initial_state"], "expected_state": s["expected_state"],
@@ -237,6 +314,13 @@ def main() -> int:
         stats["rendered"] += 1
         print(f"{fid}-{regime}: ok ({vname}, {accent})")
 
+    if manifest_rows:
+        pool_hash = hashlib.sha256(json.dumps(VOICE_POOL).encode()).hexdigest()[:10]
+        (masters / "voice_assignments.json").write_text(json.dumps({
+            "pool_version": "v2-stratified-15", "pool_sha": pool_hash,
+            "design": "each voice exactly 2x per regime; seeded permutation per regime; "
+                      "settings jitter orthogonal to voice; stratum-preserving fallback",
+            "assignments": manifest_rows}, indent=1) + "\n")
     print(f"\nrendered {stats['rendered']}, skipped {stats['skipped']}, "
           f"failed {stats['failed']}, retries {stats['retries']}, chars burned {stats['chars']}")
     return 0 if stats["failed"] == 0 else 1

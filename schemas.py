@@ -84,6 +84,23 @@ class TaskMeta(BaseModel):
     subtype: str = ""             # e.g. coref|synonym, update|remove|swap, missing-slot|alias-ambig
     audio_origin: str = ""        # human_studio | human_wild | fixture | tts:<provider>
     recipe: dict = Field(default_factory=dict)  # degradation recipe + sha256 pins (regime renders)
+    # TTS provenance (fill corpus): voice is a controlled experimental variable —
+    # every stratum is tagged so analysis can slice by accent/gender/age/settings
+    tts_provider: str = ""
+    tts_model: str = ""
+    voice_id: str = ""
+    voice_name: str = ""
+    voice_gender: str = ""
+    voice_age: str = ""
+    accent: str = ""
+    accent_group: str = ""        # north_american | british | australian | south_asian | east_asian
+    voice_source: str = ""        # premade | library | human
+    voice_pool: str = ""          # pool design version, e.g. v2-stratified-15
+    voice_assigned: str = ""      # originally-assigned voice (pre-fallback)
+    voice_fallback: bool = False  # True when verify retries moved off the assigned voice
+    verify_attempts: int = 0
+    verify_keyterm_rescued: bool = False  # passed only with keyterm boost — word is OOV but pronounced correctly
+    voice_settings: dict = Field(default_factory=dict)  # stability/similarity_boost/speed as rendered
 
 
 class TaskFixture(BaseModel):
