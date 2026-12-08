@@ -18,7 +18,7 @@
   "expected_flags": [],
   "metadata": {
     "acoustic_category": "r1-busy-counter",
-    "snr_db": 9.78,
+    "snr_db": 8.59,
     "speaker_count": 1,
     "speech_end_ms": 3407,
     "event_tags": [
@@ -30,10 +30,10 @@
       "regime": "r1",
       "master": "s01-r0",
       "seed": 0,
-      "bed": "bed_cafe_r1",
-      "target_snr_db": 9.78,
-      "achieved_snr_db": 9.78,
-      "wav_sha256": "58b057fabd8df31639ba62e81eb32093404848e43ac03d00a77f22b40cb300a2"
+      "bed": "wham_pool/wham_33_01na010p.wav",
+      "target_snr_db": 8.59,
+      "achieved_snr_db": 8.59,
+      "wav_sha256": "9010be36915e14f1e0962dac339b0b864eaf39d1ac540f38a26c8f9c21fbd3b7"
     }
   }
 }

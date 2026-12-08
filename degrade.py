@@ -35,15 +35,28 @@ SR = 16000
 TOL_DB = 1.5
 
 REGIME_META = {
-    "r1": {"bed": "bed_cafe_r1", "range": (8.0, 12.0), "kind": "snr",
+    "r1": {"bed": "wham_pool", "range": (8.0, 12.0), "kind": "snr",
            "label": "r1-busy-counter"},
-    "r2": {"bed": "bed_floor_r2", "range": (0.0, 5.0), "kind": "snr",
+    "r2": {"bed": "demand_dkitchen", "range": (0.0, 5.0), "kind": "snr",
            "label": "r2-heavy-floor"},
     "r3": {"bed": "bed_talker_r3", "range": (0.0, 6.0), "kind": "sir",
            "label": "r3-crosstalk"},
-    "r4": {"bed": "bed_cafe_r1", "range": (8.0, 12.0), "kind": "channel",
+    "r4": {"bed": "demand_presto", "range": (8.0, 12.0), "kind": "channel",
            "label": "r4-degraded-channel"},
 }
+
+
+def resolve_bed(bed_key: str, rng: np.random.Generator) -> tuple[np.ndarray, str]:
+    """Load the noise bed for a regime. 'wham_pool' picks ONE distinct scene
+    per seed — 200 clips never loop the same 13-second bed. Long DEMAND beds
+    use seeded windows downstream. Returns (samples, provenance_id)."""
+    beds_dir = ROOT / "dataset" / "noise_beds"
+    if bed_key == "wham_pool":
+        ext = json.loads((beds_dir / "manifest.json").read_text())
+        scenes = ext["beds"]["wham_pool"]["scenes"]
+        scene = scenes[int(rng.integers(0, len(scenes)))]
+        return load_wav(beds_dir / scene["file"]), scene["file"]
+    return load_wav(beds_dir / f"{bed_key}.wav"), bed_key
 
 
 def load_wav(path: Path) -> np.ndarray:
@@ -132,23 +145,23 @@ def render(master_dir: Path, regime: str, out_root: Path, seed: int = 0) -> dict
     meta = REGIME_META[regime]
     recipe = {"regime": regime, "master": master_id, "seed": seed}
     if meta["kind"] in ("snr", "sir"):
-        bed = load_wav(ROOT / "dataset" / "noise_beds" / f"{meta['bed']}.wav")
+        bed, bed_prov = resolve_bed(meta["bed"], rng)
         lo, hi = meta["range"]
         target = round(float(rng.uniform(lo, hi)), 2)
         mixed, achieved = mix_at_snr(sig, bed, end_ms, target, rng)
         assert abs(achieved - target) <= TOL_DB, f"{tid}: achieved {achieved:.2f} vs target {target}"
-        recipe.update({"bed": meta["bed"], f"target_{meta['kind']}_db": target,
+        recipe.update({"bed": bed_prov, f"target_{meta['kind']}_db": target,
                        f"achieved_{meta['kind']}_db": round(achieved, 2)})
     else:
         # drive-thru is noise AND channel: mix the floor bed at 8-12 dB
         # FIRST (noise present at the mic), then the chain acts on both.
-        bed = load_wav(ROOT / "dataset" / "noise_beds" / f"{meta['bed']}.wav")
+        bed, bed_prov = resolve_bed(meta["bed"], rng)
         lo, hi = meta["range"]
         target = round(float(rng.uniform(lo, hi)), 2)
         premixed, achieved = mix_at_snr(sig, bed, end_ms, target, rng)
         assert abs(achieved - target) <= TOL_DB, f"{tid}: premix {achieved:.2f} vs {target}"
         mixed = degrade_channel(premixed, rng)
-        recipe.update({"bed": meta["bed"], "premix_snr_db": target,
+        recipe.update({"bed": bed_prov, "premix_snr_db": target,
                        "achieved_premix_snr_db": round(achieved, 2),
                        "channel": "bandpass300-3400+reverb+codec8k+clip"})
 

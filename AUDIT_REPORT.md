@@ -60,19 +60,27 @@ $ python3 validate.py dataset/        → all invariants hold (53 tasks, 2 menus
 
 ## 4. Noise-bed provenance & SNR calibration proof
 
-Beds are real slices of the v1 Ithaca tapes — zero synthetic static anywhere.
-`cat dataset/noise_beds/manifest.json`:
+Beds are real recordings — zero synthetic static anywhere. Since the
+DEMAND/WHAM upgrade, R1/R2/R4 use external open corpora so 200 clips never
+loop a 13-second bed; R3 keeps v1-tape speech because WHAM has intelligible
+speech REMOVED — useless for crosstalk. `cat dataset/noise_beds/manifest.json`
+(licenses in `dataset/noise_beds/LICENSES.md`):
 
-| bed | source | slices | duration | sha256 (first 16) |
-|---|---|---|---|---|
-| `bed_cafe_r1` | rec25 full.mp3 (Qahwah, quiet-run ambient) | 6 | 13.95 s | `d9afb0869df59c81` |
-| `bed_floor_r2` | rec24 full.m4a (SMPL grill/crowd floor) | 6 | 18.95 s | `3d6fc4f2dbf82f7d` |
-| `bed_talker_r3` | rec25 sustained-speech runs | 3 | 12.6 s | `386b29089aa92154` |
+| bed | source | size | role |
+|---|---|---|---|
+| `wham_pool` (40 scenes) | WHAM! noise dataset, CC BY 4.0 — real cafe/restaurant/bar babble | 6–21.6 s each | **R1** — one distinct scene per clip, seed-picked |
+| `demand_dkitchen` | DEMAND DKITCHEN ch01, CC BY-SA 3.0 | 90 s | **R2** heavy floor, seeded windows |
+| `demand_presto` | DEMAND PRESTO ch01 (restaurant) | 90 s | **R4** premix under channel chain |
+| `demand_pcafeter` | DEMAND PCAFETER ch01 (cafeteria) | 90 s | reserve / fill diversity |
+| `bed_talker_r3` | rec25 sustained-speech runs (v1 tape) | 12.6 s | **R3** crosstalk — intelligible competing speech |
+| `bed_cafe_r1`, `bed_floor_r2` | v1 tapes | 14/19 s | retired from regime recipes, kept for provenance |
 
-Honest limitation, recorded in the manifest: segments are machine
-energy-classified, not human-verified by ear. R1/R2 beds are the same
-venue ambient at different loudness characters (Qahwah cafe vs SMPL
-grill) — a venue-diversity fill should add more beds later.
+Extraction is reproducible without monolithic downloads:
+`python3 scenarios/pull_beds.py` uses HTTP-range zip reads (9.6 MB per
+DEMAND channel, ~1 MB per WHAM scene, out of 110 MB / 17 GB archives).
+Leakage guard: `tests/test_degrade.py` proves v1-derived bed windows never
+overlap `wild_candidates.json` windows — external beds can't overlap by
+construction.
 
 Achieved-vs-target verification (anchored on the active speech window
 `[0, speech_end_ms]`, from per-task recipes in `dataset/tasks/s*-r*/task.json`):
@@ -88,6 +96,11 @@ Achieved-vs-target verification (anchored on the active speech window
 noise in the tail, and bandpass suppression on R4.)
 
 ## 5. 50-cell calibration sweep — inkling-batch (fixture spine)
+
+> **Staleness note:** these numbers were run against the v1-tape beds.
+> After the DEMAND/WHAM upgrade the spine audio re-rendered deterministically;
+> the sweep below stands as calibration history, and the multi-system
+> metagrader sweep (next milestone) runs on the new beds.
 
 90 calls, 0 errors: k=1 across all 50 cells + trials 1–2 on R0/R2.
 Reproduce: `python3 regrade.py traces/ --dataset dataset --include-fixtures`

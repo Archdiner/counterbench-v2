@@ -21,10 +21,10 @@
       "regime": "r2",
       "master": "s08-r0",
       "seed": 0,
-      "bed": "bed_floor_r2",
+      "bed": "demand_dkitchen",
       "target_snr_db": 4.53,
       "achieved_snr_db": 4.53,
-      "wav_sha256": "dc378faaa4430ae339711ab33dc529d88ba65715a01bb9a3c46bd91e25e136fb"
+      "wav_sha256": "d6212a636f7f45c13d0d9c238ba389e538266b2a191f9569ee8bc9b8bc06efb2"
     }
   }
 }

@@ -21,11 +21,11 @@
       "regime": "r4",
       "master": "s09-r0",
       "seed": 0,
-      "bed": "bed_cafe_r1",
+      "bed": "demand_presto",
       "premix_snr_db": 9.82,
       "achieved_premix_snr_db": 9.82,
       "channel": "bandpass300-3400+reverb+codec8k+clip",
-      "wav_sha256": "6dc37b8452930bb86b8856c9e04e72e6ae5135494f2deb15df21f922d750799b"
+      "wav_sha256": "410092a132e73a36795fffdb25daec5bae47ddde395d580d15141699df16790d"
     }
   }
 }

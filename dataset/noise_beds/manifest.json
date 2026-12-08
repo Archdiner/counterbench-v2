@@ -95,6 +95,289 @@
       "duration_s": 13.9,
       "sha256": "d0b65f7d6f376a52fd9b8497bbb57c164be0291d7316944e32def973c9eba35f",
       "character": "competing counter speech"
+    },
+    "demand_pcafeter": {
+      "kind": "ambient",
+      "source": "DEMAND",
+      "environment": "PCAFETER",
+      "member": "PCAFETER/ch01.wav",
+      "seconds": 90,
+      "url": "https://zenodo.org/records/1227121/files/PCAFETER_16k.zip?download=1",
+      "license": "CC BY-SA 3.0",
+      "citation": "Thiemann, Ito, Vincent \u2014 DEMAND, ICA 2013, doi:10.5281/zenodo.1227121",
+      "sha256": "cc0de6f1348674e5b84d2314b4b475185a55633974ba9b637e25a92b787d2b75"
+    },
+    "demand_presto": {
+      "kind": "ambient",
+      "source": "DEMAND",
+      "environment": "PRESTO",
+      "member": "PRESTO/ch01.wav",
+      "seconds": 90,
+      "url": "https://zenodo.org/records/1227121/files/PRESTO_16k.zip?download=1",
+      "license": "CC BY-SA 3.0",
+      "citation": "Thiemann, Ito, Vincent \u2014 DEMAND, ICA 2013, doi:10.5281/zenodo.1227121",
+      "sha256": "e0b6930997c62e4ef4b83a07c2959a9b896c471d9115f03c00bb4c9e06ac3154"
+    },
+    "demand_dkitchen": {
+      "kind": "ambient",
+      "source": "DEMAND",
+      "environment": "DKITCHEN",
+      "member": "DKITCHEN/ch01.wav",
+      "seconds": 90,
+      "url": "https://zenodo.org/records/1227121/files/DKITCHEN_16k.zip?download=1",
+      "license": "CC BY-SA 3.0",
+      "citation": "Thiemann, Ito, Vincent \u2014 DEMAND, ICA 2013, doi:10.5281/zenodo.1227121",
+      "sha256": "fea193285055136ced6655a5870492d307acf295fe6c67f7fa0866f4855f765e"
+    },
+    "wham_pool": {
+      "kind": "babble_pool",
+      "source": "WHAM! noise dataset",
+      "url": "https://my-bucket-a8b4b49c25c811ee9a7e8bba05fa24c7.s3.amazonaws.com/wham_noise.zip",
+      "license": "CC BY 4.0",
+      "citation": "Wichern et al. \u2014 WHAM!: Extending Speech Separation to Noisy Environments, 2019",
+      "note": "intelligible speech removed by dataset authors; cafe/restaurant/bar scenes",
+      "scenes": [
+        {
+          "file": "wham_pool/wham_00_011a0101.wav",
+          "seconds": 9.8,
+          "member": "wham_noise/tr/011a0101_0.061105_401c020r_-0.061105.wav",
+          "sha256": "91eaba709e76285545e459930b8650c6944a6a38d6db039cec2be1535110fb85"
+        },
+        {
+          "file": "wham_pool/wham_01_011o0304.wav",
+          "seconds": 15.56,
+          "member": "wham_noise/tr/011o0304_1.7407_40jc020k_-1.7407.wav",
+          "sha256": "45ad87e686f75a4e8764e1eb09122ec8c07ac6168e0effe930ff009e23a62c0a"
+        },
+        {
+          "file": "wham_pool/wham_02_012c020b.wav",
+          "seconds": 9.61,
+          "member": "wham_noise/tr/012c020b_1.3585_01vc0204_-1.3585.wav",
+          "sha256": "ae4a0f881852809cd960c5b75b4c8fe6f109607fda36839cfa79a828065b8d1e"
+        },
+        {
+          "file": "wham_pool/wham_03_013a0103.wav",
+          "seconds": 8.9,
+          "member": "wham_noise/tr/013a0103_1.8672_026o030q_-1.8672.wav",
+          "sha256": "2fee1771aeacc09f6da3eaf037aa44d771a87fb4a0d2fe188fe5fde4b40e795f"
+        },
+        {
+          "file": "wham_pool/wham_04_013o0309.wav",
+          "seconds": 10.48,
+          "member": "wham_noise/tr/013o0309_0.70281_019c020j_-0.70281.wav",
+          "sha256": "7ee91311fcd8c73bcdc3364c3ecbd974e31d104be13d083884f0fae136147fb7"
+        },
+        {
+          "file": "wham_pool/wham_05_014c020b.wav",
+          "seconds": 10.47,
+          "member": "wham_noise/tr/014c020b_2.2701_020o0306_-2.2701.wav",
+          "sha256": "1a0760ee1fd68361b6d2adc066a6cc3db5fc1bc772b8bde80f6027c9dd18f6c5"
+        },
+        {
+          "file": "wham_pool/wham_06_015a0108.wav",
+          "seconds": 7.89,
+          "member": "wham_noise/tr/015a0108_1.723_028a0114_-1.723.wav",
+          "sha256": "6accca76281c69e103255281234f689c83480aad06c1adebec3ea774f842fea7"
+        },
+        {
+          "file": "wham_pool/wham_07_015o030n.wav",
+          "seconds": 17.08,
+          "member": "wham_noise/tr/015o030n_2.0555_01gc0207_-2.0555.wav",
+          "sha256": "3aaffdc4337471b926d119bfe750ba7577aa7d8b1cd49a3eed4523fbc89cb748"
+        },
+        {
+          "file": "wham_pool/wham_08_016c020g.wav",
+          "seconds": 10.17,
+          "member": "wham_noise/tr/016c020g_2.1107_015c020t_-2.1107.wav",
+          "sha256": "d68dca60a2d1e60b7c008f3406f8cc186037c60d97c2adb4977b388574b9b3e3"
+        },
+        {
+          "file": "wham_pool/wham_09_016o0314.wav",
+          "seconds": 8.73,
+          "member": "wham_noise/tr/016o0314_1.4125_401o030l_-1.4125.wav",
+          "sha256": "8e9d504b7234eb16fc1dbc32c3236f30e042663e3281003b0df5d732f14003e5"
+        },
+        {
+          "file": "wham_pool/wham_10_017c0213.wav",
+          "seconds": 8.39,
+          "member": "wham_noise/tr/017c0213_2.0468_01lo0303_-2.0468.wav",
+          "sha256": "5a3d439fb9fcf9dc35ddc27d5ea333b3aaf7067561f3974b8098b335d781a1c6"
+        },
+        {
+          "file": "wham_pool/wham_11_018a0110.wav",
+          "seconds": 9.02,
+          "member": "wham_noise/tr/018a0110_1.8576_40ga010y_-1.8576.wav",
+          "sha256": "77ed01b364e42b75ad3e67dd361adba2f696dd0570ab0a0da41d7da56f7c9037"
+        },
+        {
+          "file": "wham_pool/wham_12_018o030o.wav",
+          "seconds": 17.38,
+          "member": "wham_noise/tr/018o030o_1.0993_205o010q_-1.0993.wav",
+          "sha256": "e71d9b4427892440ab4bb3e44be1b08ea9af9bb38e2e2ab97afdbae9d6ff45b1"
+        },
+        {
+          "file": "wham_pool/wham_13_019c020h.wav",
+          "seconds": 6.03,
+          "member": "wham_noise/tr/019c020h_0.73956_01xa010t_-0.73956.wav",
+          "sha256": "758d5792331b837fc7d0cd71e5f65b96d201bbe287ff27d12730d0df926bdd76"
+        },
+        {
+          "file": "wham_pool/wham_14_01aa0109.wav",
+          "seconds": 7.64,
+          "member": "wham_noise/tr/01aa0109_0.16474_40oa010h_-0.16474.wav",
+          "sha256": "782d1215e3e27b86be8c993a1fc28f5c79cb4620453e7e3f0354c272c62074fd"
+        },
+        {
+          "file": "wham_pool/wham_15_01ao030e.wav",
+          "seconds": 14.89,
+          "member": "wham_noise/tr/01ao030e_2.2257_025a010v_-2.2257.wav",
+          "sha256": "6942650166fff809fdd174dbf745125c6edeeb00c8b138197ffa0bcb26472f8a"
+        },
+        {
+          "file": "wham_pool/wham_16_01bc020c.wav",
+          "seconds": 5.98,
+          "member": "wham_noise/tr/01bc020c_0.96431_011a010y_-0.96431.wav",
+          "sha256": "0d185568331d02e431560a416281ed93ac6516b8b323851fe1e9470b4f1eea2f"
+        },
+        {
+          "file": "wham_pool/wham_17_01ca010d.wav",
+          "seconds": 8.84,
+          "member": "wham_noise/tr/01ca010d_1.9779_207a010i_-1.9779.wav",
+          "sha256": "7fc3319d2b9719690444ace71ec509d741ec25040cef75ca1ffe1d1e79c71f79"
+        },
+        {
+          "file": "wham_pool/wham_18_01co030l.wav",
+          "seconds": 9.28,
+          "member": "wham_noise/tr/01co030l_0.48807_023o030g_-0.48807.wav",
+          "sha256": "c3fe0c8906aae7f5688ef31d7ee9c1e3eef13eb9dc78641a70939fbe6d176b00"
+        },
+        {
+          "file": "wham_pool/wham_19_01dc020s.wav",
+          "seconds": 11.33,
+          "member": "wham_noise/tr/01dc020s_2.0563_20ca010u_-2.0563.wav",
+          "sha256": "e2af226e3e29bdfcb2301858437914fc9f89c9c72f4e1d42b047535dc39b1db5"
+        },
+        {
+          "file": "wham_pool/wham_20_01ea010b.wav",
+          "seconds": 7.11,
+          "member": "wham_noise/tr/01ea010b_1.1481_405a010i_-1.1481.wav",
+          "sha256": "ce47b37a4a449eca1337d169878d07d30c31ad539871332c80ae2f960e7e3f3c"
+        },
+        {
+          "file": "wham_pool/wham_21_01eo030b.wav",
+          "seconds": 12.0,
+          "member": "wham_noise/tr/01eo030b_0.65631_20rc010l_-0.65631.wav",
+          "sha256": "d21e872d9eab3a343f0fa166e0b4e346754590432e52547daffdd7e2123746f3"
+        },
+        {
+          "file": "wham_pool/wham_22_01fc020q.wav",
+          "seconds": 9.24,
+          "member": "wham_noise/tr/01fc020q_2.2413_026c020c_-2.2413.wav",
+          "sha256": "8099a0ce2650bb6dd96cf785a96cd3cfcd66e6b981688d672ce47334312389a2"
+        },
+        {
+          "file": "wham_pool/wham_23_01ga010h.wav",
+          "seconds": 11.07,
+          "member": "wham_noise/tr/01ga010h_2.0259_01ec021f_-2.0259.wav",
+          "sha256": "a2af3b8cbba43139f74144583ef722c097c47be70b64a5e4338ae835a33599f8"
+        },
+        {
+          "file": "wham_pool/wham_24_01go0301.wav",
+          "seconds": 7.16,
+          "member": "wham_noise/tr/01go0301_1.2199_029o0308_-1.2199.wav",
+          "sha256": "554d2032c6f942e1ef416a41ee2f7624be7184e5f9d354cb061e7b9c43e443bb"
+        },
+        {
+          "file": "wham_pool/wham_25_01ia0113.wav",
+          "seconds": 8.44,
+          "member": "wham_noise/tr/01ia0113_1.4351_20io010n_-1.4351.wav",
+          "sha256": "e8180863b2832e3179916f8b697dfeaba42fa8ee654cdb657ceba6a5e8774746"
+        },
+        {
+          "file": "wham_pool/wham_26_01io0316.wav",
+          "seconds": 14.74,
+          "member": "wham_noise/tr/01io0316_1.6789_404o030a_-1.6789.wav",
+          "sha256": "a607ab63034b2e3df671299fc714ccb5001a356a97199ad0c2903001a5db0fbe"
+        },
+        {
+          "file": "wham_pool/wham_27_01jc0216.wav",
+          "seconds": 9.21,
+          "member": "wham_noise/tr/01jc0216_2.4366_020c021a_-2.4366.wav",
+          "sha256": "0c5c5cabfccbee0f099ec07985d12ac7e292aea9ea04ccf5d98aa31b888f152c"
+        },
+        {
+          "file": "wham_pool/wham_28_01ka0113.wav",
+          "seconds": 8.51,
+          "member": "wham_noise/tr/01ka0113_1.8925_20ta0104_-1.8925.wav",
+          "sha256": "1026269ce22ee0b7968cc6e5a731f3031a15035fd5d0b473c8551f62ab5d3add"
+        },
+        {
+          "file": "wham_pool/wham_29_01ko030t.wav",
+          "seconds": 11.06,
+          "member": "wham_noise/tr/01ko030t_1.2755_20ia010q_-1.2755.wav",
+          "sha256": "56d768a6caca1de67a0f025fe2d3929d8e5dabc24469806bd272024fa2b6838e"
+        },
+        {
+          "file": "wham_pool/wham_30_01lc020w.wav",
+          "seconds": 8.19,
+          "member": "wham_noise/tr/01lc020w_2.3964_01qo030n_-2.3964.wav",
+          "sha256": "776b98f1a6485c3632143459b75e635fd9a7096a8919e884365bab3dc66a8130"
+        },
+        {
+          "file": "wham_pool/wham_31_01ma0104.wav",
+          "seconds": 8.58,
+          "member": "wham_noise/tr/01ma0104_2.1507_20ra010s_-2.1507.wav",
+          "sha256": "b61350f53ba10e9217153a4fdeac6cf3026c7184724a6bebebf87613ebfe8c34"
+        },
+        {
+          "file": "wham_pool/wham_32_01mc0219.wav",
+          "seconds": 6.9,
+          "member": "wham_noise/tr/01mc0219_1.641_01bc0218_-1.641.wav",
+          "sha256": "fbaf6b8a75a6d6122ad6c64c3dd1a9b4644b6fecab756180b5557beb82fb8437"
+        },
+        {
+          "file": "wham_pool/wham_33_01na010p.wav",
+          "seconds": 7.89,
+          "member": "wham_noise/tr/01na010p_1.0088_20ra010m_-1.0088.wav",
+          "sha256": "b2315de38011bdfdb79eabe126ac6531e9077210a963d59eb6f3840f57023819"
+        },
+        {
+          "file": "wham_pool/wham_34_01no0302.wav",
+          "seconds": 21.57,
+          "member": "wham_noise/tr/01no0302_2.1123_026a010f_-2.1123.wav",
+          "sha256": "7d332dea45487f9c11805e9356f9c90dc21d8872868120518fd20d2a874b14a8"
+        },
+        {
+          "file": "wham_pool/wham_35_01oo030f.wav",
+          "seconds": 13.41,
+          "member": "wham_noise/tr/01oo030f_2.2249_026c020i_-2.2249.wav",
+          "sha256": "ae999785da054d1fa9529741ae02f9ab8506ca02921820bdadfdf7182e3f80c4"
+        },
+        {
+          "file": "wham_pool/wham_36_01pa010r.wav",
+          "seconds": 7.0,
+          "member": "wham_noise/tr/01pa010r_2.1348_405a010p_-2.1348.wav",
+          "sha256": "9729da050fa071dfdd67240ca1bff027e27e971b1af5041272565f04be16e013"
+        },
+        {
+          "file": "wham_pool/wham_37_01po0314.wav",
+          "seconds": 14.38,
+          "member": "wham_noise/tr/01po0314_0.38198_20so0108_-0.38198.wav",
+          "sha256": "dfc8ac2f44067abf18092867312b05de00e6c1ec60e1ee4aab8a91073d5813b1"
+        },
+        {
+          "file": "wham_pool/wham_38_01qc0219.wav",
+          "seconds": 10.42,
+          "member": "wham_noise/tr/01qc0219_1.6933_20no010n_-1.6933.wav",
+          "sha256": "ac4c13c2ba8cd3e3cb8b3b16923f7acee5f0d2e87ea000f54b617c45f24340d6"
+        },
+        {
+          "file": "wham_pool/wham_39_01ra010r.wav",
+          "seconds": 10.16,
+          "member": "wham_noise/tr/01ra010r_0.36535_026c021d_-0.36535.wav",
+          "sha256": "820bc780387d3dcd3a56d6d2f3de40cd08ab277086d6299d99ebe11ec8969d29"
+        }
+      ]
     }
   }
 }
