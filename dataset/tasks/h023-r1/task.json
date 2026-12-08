@@ -1,0 +1,65 @@
+{
+  "task_id": "h023-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "iced_shaken_espresso",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "iced_shaken_espresso",
+      "qty": 2,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 11.21,
+    "speaker_count": 1,
+    "speech_end_ms": 2060,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "absolute",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "h023-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_04_013o0309.wav",
+      "target_snr_db": 11.21,
+      "achieved_snr_db": 11.21,
+      "wav_sha256": "42011debc2856bbdb97c5347e27690069d5482fa984976ca50aa0c3b6ad59e83"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "cAH4YVTUer5jdQZqS1Pr",
+    "voice_name": "Priya",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "indian",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Priya",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.561,
+      "similarity_boost": 0.75,
+      "speed": 0.929
+    },
+    "capabilities": [
+      "abs_rel_qty"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

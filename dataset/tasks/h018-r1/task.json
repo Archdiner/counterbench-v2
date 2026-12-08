@@ -1,0 +1,65 @@
+{
+  "task_id": "h018-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 2,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 11.01,
+    "speaker_count": 1,
+    "speech_end_ms": 1620,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "relative-down",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "h018-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_33_01na010p.wav",
+      "target_snr_db": 11.01,
+      "achieved_snr_db": 11.01,
+      "wav_sha256": "1902ef5c694039f4930d9908713df9e2b7a9389d13381b4aac4d6e96ad7087c4"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "cgSgspJ2msm6clMCkdW9",
+    "voice_name": "Jessica",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Jessica",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.509,
+      "similarity_boost": 0.75,
+      "speed": 0.985
+    },
+    "capabilities": [
+      "abs_rel_qty"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

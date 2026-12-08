@@ -1,0 +1,77 @@
+{
+  "task_id": "h007-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 2,
+      "mods": [
+        "medium"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "less_sugar",
+        "medium"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 10.78,
+    "speaker_count": 1,
+    "speech_end_ms": 4080,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "split-one-mod",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "h007-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_26_01io0316.wav",
+      "target_snr_db": 10.78,
+      "achieved_snr_db": 10.78,
+      "wav_sha256": "05dbfd27d7a9200feb214b1caf0bbe4080503ed26e2d9690eacf7431efb30bd0"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+    "voice_name": "Alice",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Alice",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.649,
+      "similarity_boost": 0.75,
+      "speed": 1.086
+    },
+    "capabilities": [
+      "row_split"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

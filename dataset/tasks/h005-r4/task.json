@@ -1,0 +1,77 @@
+{
+  "task_id": "h005-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "adeni_chai",
+      "qty": 2,
+      "mods": [
+        "large"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "large"
+      ]
+    },
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 11.5,
+    "speaker_count": 1,
+    "speech_end_ms": 3860,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "split-size-swap",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "h005-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 11.5,
+      "achieved_premix_snr_db": 11.5,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "f84822ab68e84c5bda6aec165ca5209456f386785e6f123d8f4cc0290b4e40f4"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "EXAVITQu4vr4xnSDxMaL",
+    "voice_name": "Sarah",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Sarah",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.445,
+      "similarity_boost": 0.75,
+      "speed": 0.972
+    },
+    "capabilities": [
+      "row_split"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "task_id": "h010-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 2,
+      "mods": [
+        "no_onions"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "no_onions"
+      ]
+    },
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 8.74,
+    "speaker_count": 1,
+    "speech_end_ms": 3240,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "split-remove-mod",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "h010-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 8.74,
+      "achieved_premix_snr_db": 8.74,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "cecc8dce4770163969c06064b37436e1105c4edc2a0b353e7e1a270f248a3ab9"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
+    "voice_name": "Roger",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Roger",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.599,
+      "similarity_boost": 0.75,
+      "speed": 0.959
+    },
+    "capabilities": [
+      "row_split"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

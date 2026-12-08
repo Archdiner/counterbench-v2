@@ -1,0 +1,55 @@
+{
+  "task_id": "h037-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [
+    "clarification:allergen_conflict"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 0.14,
+    "speaker_count": 1,
+    "speech_end_ms": 3340,
+    "event_tags": [
+      "clarify-required"
+    ],
+    "subtype": "dairy-free-default-dairy",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r3",
+      "master": "h037-r0",
+      "seed": 0,
+      "bed": "talker_pool/talker_rec24_00.wav",
+      "target_sir_db": 0.14,
+      "achieved_sir_db": 0.14,
+      "wav_sha256": "583649eb9a8086c97def0607ba751f20097140966978a225698720340d8bfa96"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "EXAVITQu4vr4xnSDxMaL",
+    "voice_name": "Sarah",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Sarah",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.57,
+      "similarity_boost": 0.75,
+      "speed": 0.998
+    },
+    "capabilities": [
+      "allergen_implicit"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

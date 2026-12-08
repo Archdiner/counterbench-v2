@@ -183,9 +183,15 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--scripts", default="fill_scripts.json",
+                    help="scripts json inside dataset/ (hard split: hard_scripts.json)")
+    ap.add_argument("--only", default="", help="comma list of script ids to render")
     args = ap.parse_args()
 
-    scripts = json.loads((ROOT / "dataset" / "fill_scripts.json").read_text())["scripts"]
+    scripts = json.loads((ROOT / "dataset" / args.scripts).read_text())["scripts"]
+    if args.only:
+        keep = set(args.only.split(","))
+        scripts = [s for s in scripts if s["id"] in keep]
     if args.limit:
         # round-robin across regimes so --limit 5 covers r0..r4
         by_regime: dict[str, list] = {}
@@ -224,7 +230,8 @@ def main() -> int:
     masters.mkdir(exist_ok=True)
 
     stats = {"rendered": 0, "skipped": 0, "failed": 0, "retries": 0, "chars": 0}
-    assign = balanced_assignment(scripts, args.seed)
+    full_corpus = json.loads((ROOT / "dataset" / args.scripts).read_text())["scripts"]
+    assign = balanced_assignment(full_corpus, args.seed)
     manifest_rows: list[dict] = []
     import threading
     lock = threading.Lock()
@@ -248,6 +255,10 @@ def main() -> int:
         assigned = assign[fid]
         for attempt in range(3):
             _, settings = voice_assignment(fid, args.seed)
+            # NOTE: eleven_v4_turbo SILENTLY IGNORES voice_settings.speed
+            # (verified: identical durations at 0.7 vs 1.3). The speed value
+            # in metadata is nominal-only on turbo. Duration control for
+            # long_horizon happens post-hoc via atempo below.
             if attempt == 0:
                 vidx = assigned
             elif attempt == 1:
@@ -269,6 +280,21 @@ def main() -> int:
                     with lock:
                         stats["chars"] += len(s["utterance"])
                     to_wav(mp3, wav)
+                if s.get("capability") == "long_horizon":
+                    # turbo ignores speed; stretch at the wav layer instead.
+                    # target 28s nominal — inside 25-40s with margin for
+                    # script-length variance across the 12 clips
+                    import wave as _wv
+                    with _wv.open(str(wav), "rb") as _w:
+                        dur = _w.getnframes() / _w.getframerate()
+                    if dur < 27.0:
+                        factor = round(dur / 28.0, 3)  # <1.0 = slower/longer
+                        stretched = wav.with_suffix(". stretched.tmp.wav".replace(" ", ""))
+                        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav),
+                                        "-af", f"atempo={factor}", "-ar", "16000", "-ac", "1",
+                                        "-sample_fmt", "s16", str(stretched)], check=True)
+                        stretched.replace(wav)
+                        settings["atempo"] = factor
                 good, missing, transcript, rescued = verify_clip(wav, s["utterance"], dg_key)
                 attemptlog.append({"attempt": attempt, "voice": vname, "missing": missing,
                                    "rescued": rescued, "transcript": transcript[:120]})
@@ -304,6 +330,9 @@ def main() -> int:
             "verify_attempts": len(attemptlog),
             "verify_keyterm_rescued": final_rescued,
             "voice_settings": settings, "speech_end_ms": 0,
+            "capabilities": [s["capability"]] if s.get("capability") else [],
+            "compound": False,
+            "split": s.get("split", ""),
         }
         task = {
             "task_id": f"{fid}-r0", "audio_path": "clip.wav", "menu_id": s["menu"],
@@ -341,6 +370,16 @@ def main() -> int:
 
     if manifest_rows:
         pool_hash = hashlib.sha256(json.dumps(VOICE_POOL).encode()).hexdigest()[:10]
+        prior_rows = []
+        va_path = masters / "voice_assignments.json"
+        if va_path.exists():
+            try:
+                prior_rows = json.loads(va_path.read_text()).get("assignments", [])
+            except Exception:
+                prior_rows = []
+        seen = {r["id"] for r in manifest_rows}
+        merged = [r for r in prior_rows if r.get("id") not in seen] + manifest_rows
+        manifest_rows = merged
         (masters / "voice_assignments.json").write_text(json.dumps({
             "pool_version": "v2-stratified-15", "pool_sha": pool_hash,
             "design": "each voice exactly 2x per regime; seeded permutation per regime; "

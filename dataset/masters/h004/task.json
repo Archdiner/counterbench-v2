@@ -1,0 +1,69 @@
+{
+  "task_id": "h004-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 2,
+      "mods": [
+        "medium"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium",
+        "oat"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 3680,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "split-one-mod",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "dYonefphxHWdJCPapWN0",
+    "voice_name": "Suri",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "madurai",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Suri",
+    "voice_fallback": false,
+    "verify_attempts": 2,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.797,
+      "similarity_boost": 0.75,
+      "speed": 0.979
+    },
+    "capabilities": [
+      "row_split"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "task_id": "h035-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [
+    "clarification:incompatible_modifier"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 4.96,
+    "speaker_count": 1,
+    "speech_end_ms": 4660,
+    "event_tags": [
+      "clarify-required"
+    ],
+    "subtype": "dual-milk-oat-whole",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "h035-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 4.96,
+      "achieved_snr_db": 4.96,
+      "wav_sha256": "505e1bcc25926d42860f5a915c3beef1db1fd57a6caa151f691f553ce9124556"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "1htfrMbB2wb5mE8rbDPD",
+    "voice_name": "Samar",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "indian",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Samar",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.601,
+      "similarity_boost": 0.75,
+      "speed": 1.112
+    },
+    "capabilities": [
+      "impossible_combo"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

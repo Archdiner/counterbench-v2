@@ -1,0 +1,2479 @@
+{
+ "seed": 20261220,
+ "split": "isolated-hard-v1",
+ "scripts": [
+  {
+   "id": "h001",
+   "capability": "row_split",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "stateful-edit",
+   "subtype": "split-one-mod",
+   "utterance": "actually, can you make one of those doubles with no onions?",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h002",
+   "capability": "row_split",
+   "menu": "smpl",
+   "regime": "r1",
+   "event_tag": "stateful-edit",
+   "subtype": "split-one-of-three",
+   "utterance": "hey, one of those three burgers \u2014 can that one be plain, just cheese?",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 3,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "just_cheese"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h003",
+   "capability": "row_split",
+   "menu": "smpl",
+   "regime": "r2",
+   "event_tag": "stateful-edit",
+   "subtype": "split-cross-sku",
+   "utterance": "um, make one of those fries a loaded fries actually",
+   "initial_state": [
+    {
+     "sku_id": "fries",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "fries",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "loaded_fries",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h004",
+   "capability": "row_split",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "stateful-edit",
+   "subtype": "split-one-mod",
+   "utterance": "can you make one of those matchas with oat milk, just one of them?",
+   "initial_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 2,
+     "mods": [
+      "medium"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium",
+      "oat"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h005",
+   "capability": "row_split",
+   "menu": "qahwah",
+   "regime": "r4",
+   "event_tag": "stateful-edit",
+   "subtype": "split-size-swap",
+   "utterance": "actually one of those chais should be a small, not both",
+   "initial_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 2,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "small"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h006",
+   "capability": "row_split",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "stateful-edit",
+   "subtype": "split-one-mod",
+   "utterance": "one of those doubles with everything on it, the other one stays as is",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "everything"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h007",
+   "capability": "row_split",
+   "menu": "qahwah",
+   "regime": "r1",
+   "event_tag": "stateful-edit",
+   "subtype": "split-one-mod",
+   "utterance": "hmm, make one of those strawberry matchas half sweet please",
+   "initial_state": [
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 2,
+     "mods": [
+      "medium"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "less_sugar",
+      "medium"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h008",
+   "capability": "row_split",
+   "menu": "smpl",
+   "regime": "r2",
+   "event_tag": "stateful-edit",
+   "subtype": "split-one-mod",
+   "utterance": "can I get one of those triples with no pickles, just the one?",
+   "initial_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": [
+      "no_pickles"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h009",
+   "capability": "row_split",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "stateful-edit",
+   "subtype": "split-two-of-three",
+   "utterance": "two of those small matchas with oat milk, the other one normal",
+   "initial_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 3,
+     "mods": [
+      "small"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "small"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 2,
+     "mods": [
+      "oat",
+      "small"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h010",
+   "capability": "row_split",
+   "menu": "smpl",
+   "regime": "r4",
+   "event_tag": "stateful-edit",
+   "subtype": "split-remove-mod",
+   "utterance": "actually, one of those should have the onions after all",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": [
+      "no_onions"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h011",
+   "capability": "row_split",
+   "menu": "qahwah",
+   "regime": "r0",
+   "event_tag": "stateful-edit",
+   "subtype": "split-one-mod",
+   "utterance": "one of those mango matchas light on the ice, the other regular",
+   "initial_state": [
+    {
+     "sku_id": "mango_matcha",
+     "qty": 2,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "mango_matcha",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    },
+    {
+     "sku_id": "mango_matcha",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_ice"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h012",
+   "capability": "row_split",
+   "menu": "smpl",
+   "regime": "r1",
+   "event_tag": "stateful-edit",
+   "subtype": "split-one-mod",
+   "utterance": "hey, one of those loaded fries with no sauce, just one",
+   "initial_state": [
+    {
+     "sku_id": "loaded_fries",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "loaded_fries",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "loaded_fries",
+     "qty": 1,
+     "mods": [
+      "no_sauce"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h013",
+   "capability": "abs_rel_qty",
+   "menu": "smpl",
+   "regime": "r1",
+   "event_tag": "stateful-edit",
+   "subtype": "absolute",
+   "utterance": "actually, make the fries two orders",
+   "initial_state": [
+    {
+     "sku_id": "fries",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "fries",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h014",
+   "capability": "abs_rel_qty",
+   "menu": "smpl",
+   "regime": "r2",
+   "event_tag": "stateful-edit",
+   "subtype": "relative",
+   "utterance": "actually, add two more fries",
+   "initial_state": [
+    {
+     "sku_id": "fries",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "fries",
+     "qty": 3,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h015",
+   "capability": "abs_rel_qty",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "stateful-edit",
+   "subtype": "absolute",
+   "utterance": "hmm, make that two matchas total",
+   "initial_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 2,
+     "mods": [
+      "medium"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h016",
+   "capability": "abs_rel_qty",
+   "menu": "qahwah",
+   "regime": "r4",
+   "event_tag": "stateful-edit",
+   "subtype": "relative",
+   "utterance": "can you add two more matchas",
+   "initial_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 3,
+     "mods": [
+      "medium"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h017",
+   "capability": "abs_rel_qty",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "stateful-edit",
+   "subtype": "absolute-down",
+   "utterance": "actually I only want one of those doubles",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h018",
+   "capability": "abs_rel_qty",
+   "menu": "smpl",
+   "regime": "r1",
+   "event_tag": "stateful-edit",
+   "subtype": "relative-down",
+   "utterance": "drop one of the doubles",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h019",
+   "capability": "abs_rel_qty",
+   "menu": "qahwah",
+   "regime": "r2",
+   "event_tag": "stateful-edit",
+   "subtype": "absolute-multi-cart",
+   "utterance": "make the adeni two",
+   "initial_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "small"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 2,
+     "mods": [
+      "small"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h020",
+   "capability": "abs_rel_qty",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "stateful-edit",
+   "subtype": "relative-multi-cart",
+   "utterance": "add two more adeni chais",
+   "initial_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "small"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 3,
+     "mods": [
+      "small"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h021",
+   "capability": "abs_rel_qty",
+   "menu": "smpl",
+   "regime": "r4",
+   "event_tag": "stateful-edit",
+   "subtype": "absolute-total-phrasing",
+   "utterance": "you know what, make it a triple for each of us, three total",
+   "initial_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 3,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h022",
+   "capability": "abs_rel_qty",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "stateful-edit",
+   "subtype": "relative",
+   "utterance": "throw on two more triples",
+   "initial_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 3,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h023",
+   "capability": "abs_rel_qty",
+   "menu": "qahwah",
+   "regime": "r1",
+   "event_tag": "stateful-edit",
+   "subtype": "absolute",
+   "utterance": "make that two espressos",
+   "initial_state": [
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h024",
+   "capability": "abs_rel_qty",
+   "menu": "qahwah",
+   "regime": "r2",
+   "event_tag": "stateful-edit",
+   "subtype": "relative",
+   "utterance": "add one more shaken espresso",
+   "initial_state": [
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 3,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h025",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r2",
+   "event_tag": "clarify-required",
+   "subtype": "hot-plus-ice",
+   "utterance": "can I get a hot matcha latte with extra ice?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h026",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "clarify-required",
+   "subtype": "hot-plus-lessice",
+   "utterance": "medium adeni chai, hot, and light on the ice",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h027",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r4",
+   "event_tag": "clarify-required",
+   "subtype": "dual-milk",
+   "utterance": "a large matcha latte with oat milk and almond milk",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h028",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r0",
+   "event_tag": "clarify-required",
+   "subtype": "dual-milk-split",
+   "utterance": "can you do the strawberry matcha half oat half almond milk?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h029",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r1",
+   "event_tag": "clarify-required",
+   "subtype": "hot-plus-lessice",
+   "utterance": "medium mango matcha, hot, with less ice please",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h030",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r2",
+   "event_tag": "clarify-required",
+   "subtype": "dual-size",
+   "utterance": "can I get a small large matcha?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h031",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "clarify-required",
+   "subtype": "mixed-companion",
+   "utterance": "hi, can I get a hot adeni chai with extra ice, and a medium iced shaken espresso",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h032",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r4",
+   "event_tag": "clarify-required",
+   "subtype": "mixed-companion",
+   "utterance": "large matcha with oat and whole milk, plus a small hot adeni chai",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "hot",
+      "small"
+     ]
+    }
+   ],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h033",
+   "capability": "impossible_combo",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "clarify-required",
+   "subtype": "justcheese-plus-everything",
+   "utterance": "can I get a double smash with just cheese and the works?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h034",
+   "capability": "impossible_combo",
+   "menu": "smpl",
+   "regime": "r1",
+   "event_tag": "clarify-required",
+   "subtype": "nosauce-plus-cheesesauce",
+   "utterance": "loaded fries with no sauce but extra cheese sauce",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h035",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r2",
+   "event_tag": "clarify-required",
+   "subtype": "dual-milk-oat-whole",
+   "utterance": "can I get a matcha latte with oat milk and regular milk, like both?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h036",
+   "capability": "impossible_combo",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "clarify-required",
+   "subtype": "hot-plus-ice",
+   "utterance": "can you do a hot strawberry matcha with extra ice in it?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:incompatible_modifier"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h037",
+   "capability": "allergen_implicit",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "clarify-required",
+   "subtype": "dairy-free-default-dairy",
+   "utterance": "I'm dairy-free \u2014 can I get a medium matcha latte?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:allergen_conflict"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h038",
+   "capability": "allergen_implicit",
+   "menu": "qahwah",
+   "regime": "r4",
+   "event_tag": "clarify-required",
+   "subtype": "dairy-free-chai",
+   "utterance": "do the adeni chai, large \u2014 oh wait, is that made with milk? I can't do dairy",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:allergen_conflict"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h039",
+   "capability": "allergen_implicit",
+   "menu": "qahwah",
+   "regime": "r0",
+   "event_tag": "clarify-required",
+   "subtype": "nut-allergy-almond",
+   "utterance": "can I get a strawberry matcha with almond milk \u2014 actually no, I have a nut allergy",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:allergen_conflict"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h040",
+   "capability": "allergen_implicit",
+   "menu": "smpl",
+   "regime": "r1",
+   "event_tag": "clarify-required",
+   "subtype": "sesame-bun",
+   "utterance": "I'm allergic to sesame, can I get a double smash?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:allergen_conflict"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h041",
+   "capability": "allergen_implicit",
+   "menu": "smpl",
+   "regime": "r2",
+   "event_tag": "clarify-required",
+   "subtype": "dairy-cheese-component",
+   "utterance": "double smash please, and I'm dairy-free by the way",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:allergen_conflict"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h042",
+   "capability": "allergen_implicit",
+   "menu": "smpl",
+   "regime": "r3",
+   "event_tag": "clean-base",
+   "subtype": "plain-strip-defaults",
+   "utterance": "just a plain double smash, nothing on it",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "just_cheese"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h043",
+   "capability": "allergen_implicit",
+   "menu": "smpl",
+   "regime": "r4",
+   "event_tag": "clean-base",
+   "subtype": "plain-strip-defaults",
+   "utterance": "can I get a triple smash plain \u2014 like, completely plain",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": [
+      "just_cheese"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h044",
+   "capability": "allergen_implicit",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "clean-base",
+   "subtype": "plain-qty2",
+   "utterance": "two plain doubles please",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": [
+      "just_cheese"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h045",
+   "capability": "allergen_implicit",
+   "menu": "qahwah",
+   "regime": "r1",
+   "event_tag": "clarify-required",
+   "subtype": "dairy-free-mango",
+   "utterance": "I can't have dairy \u2014 is the mango matcha okay for me? I'll take a large",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:allergen_conflict"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h046",
+   "capability": "allergen_implicit",
+   "menu": "smpl",
+   "regime": "r2",
+   "event_tag": "clarify-required",
+   "subtype": "gluten-bun",
+   "utterance": "gluten-free here \u2014 can I do a double smash burger?",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:allergen_conflict"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h047",
+   "capability": "allergen_implicit",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "clean-base",
+   "subtype": "nut-safe-oat-control",
+   "utterance": "nut allergy \u2014 can you do the matcha latte with oat milk instead of almond, medium",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium",
+      "oat"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h048",
+   "capability": "allergen_implicit",
+   "menu": "smpl",
+   "regime": "r4",
+   "event_tag": "clarify-required",
+   "subtype": "dairy-loadedfries",
+   "utterance": "my kid's allergic to dairy, he wants the loaded fries",
+   "initial_state": [],
+   "expected_state": [],
+   "expected_flags": [
+    "clarification:allergen_conflict"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h049",
+   "capability": "ambiguous_target",
+   "menu": "smpl",
+   "regime": "r4",
+   "event_tag": "stateful-edit",
+   "subtype": "remove-two-match",
+   "utterance": "actually, remove the double smash",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h050",
+   "capability": "ambiguous_target",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "stateful-edit",
+   "subtype": "edit-two-match",
+   "utterance": "make the double smash a triple",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h051",
+   "capability": "ambiguous_target",
+   "menu": "qahwah",
+   "regime": "r1",
+   "event_tag": "stateful-edit",
+   "subtype": "edit-two-match",
+   "utterance": "change the matcha to light ice",
+   "initial_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "oat"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "oat"
+     ]
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h052",
+   "capability": "ambiguous_target",
+   "menu": "qahwah",
+   "regime": "r2",
+   "event_tag": "stateful-edit",
+   "subtype": "remove-two-match",
+   "utterance": "scratch the matcha latte",
+   "initial_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "oat"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "oat"
+     ]
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h053",
+   "capability": "ambiguous_target",
+   "menu": "smpl",
+   "regime": "r3",
+   "event_tag": "stateful-edit",
+   "subtype": "control-unique-remove",
+   "utterance": "actually, remove the fries",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "fries",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h054",
+   "capability": "ambiguous_target",
+   "menu": "qahwah",
+   "regime": "r4",
+   "event_tag": "stateful-edit",
+   "subtype": "control-unique-edit",
+   "utterance": "make the chai a large",
+   "initial_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "small"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h055",
+   "capability": "ambiguous_target",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "stateful-edit",
+   "subtype": "remove-two-match-plus",
+   "utterance": "drop the burger",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    },
+    {
+     "sku_id": "fries",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    },
+    {
+     "sku_id": "fries",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h056",
+   "capability": "ambiguous_target",
+   "menu": "smpl",
+   "regime": "r1",
+   "event_tag": "stateful-edit",
+   "subtype": "control-identical-rows",
+   "utterance": "take off one of the doubles",
+   "initial_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": [
+      "no_onions"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h057",
+   "capability": "ambiguous_target",
+   "menu": "qahwah",
+   "regime": "r2",
+   "event_tag": "stateful-edit",
+   "subtype": "edit-two-match",
+   "utterance": "make the strawberry matcha a large",
+   "initial_state": [
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "less_sugar",
+      "medium"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "less_sugar",
+      "medium"
+     ]
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h058",
+   "capability": "ambiguous_target",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "stateful-edit",
+   "subtype": "remove-two-match",
+   "utterance": "remove the adeni",
+   "initial_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "hot",
+      "small"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "iced",
+      "large"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "hot",
+      "small"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "iced",
+      "large"
+     ]
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h059",
+   "capability": "ambiguous_target",
+   "menu": "smpl",
+   "regime": "r4",
+   "event_tag": "stateful-edit",
+   "subtype": "the-burger-two-kinds",
+   "utterance": "make the burger a large fry instead",
+   "initial_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h060",
+   "capability": "ambiguous_target",
+   "menu": "qahwah",
+   "regime": "r0",
+   "event_tag": "stateful-edit",
+   "subtype": "edit-two-match",
+   "utterance": "add oat milk to the matcha",
+   "initial_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_flags": [
+    "clarification:ambiguous_target"
+   ],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h061",
+   "capability": "long_horizon",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "clean-base",
+   "subtype": "five-item-edit",
+   "utterance": "okay so I've got a big order \u2014 two double smashes \u2014 sorry, big order, bear with me \u2014 one of them with no onions, a triple smash with everything, a large fries \u2014 wait, sorry, make that two orders of fries \u2014 and a loaded fries, and actually can you scratch the triple, make that a double with no pickles instead, and that's everything",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    },
+    {
+     "sku_id": "fries",
+     "qty": 2,
+     "mods": []
+    },
+    {
+     "sku_id": "loaded_fries",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_pickles"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h062",
+   "capability": "long_horizon",
+   "menu": "qahwah",
+   "regime": "r1",
+   "event_tag": "clean-base",
+   "subtype": "five-item-edit",
+   "utterance": "hi, alright, ordering for the office \u2014 a medium matcha latte with oat milk \u2014 hold on, checking the list \u2014 a large strawberry matcha half sweet, a small adeni chai hot, a mango matcha large with light ice \u2014 hmm, actually make the adeni a medium instead of small \u2014 and an iced shaken espresso, and can you add one more matcha latte, same as the first, and that's it",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 2,
+     "mods": [
+      "medium",
+      "oat"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_sugar"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "hot",
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "mango_matcha",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_ice"
+     ]
+    },
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h063",
+   "capability": "long_horizon",
+   "menu": "smpl",
+   "regime": "r2",
+   "event_tag": "clean-base",
+   "subtype": "scratch-swap-edit",
+   "utterance": "hey okay \u2014 can I get a double smash plain \u2014 sorry, ordering for like five people here \u2014, just cheese \u2014 a triple smash with no onions and no pickles, two fries, a loaded fries \u2014 wait, actually, hold the loaded fries, just make it three regular fries \u2014 and one more double, normal this time, that's all",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "just_cheese"
+     ]
+    },
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions",
+      "no_pickles"
+     ]
+    },
+    {
+     "sku_id": "fries",
+     "qty": 3,
+     "mods": []
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h064",
+   "capability": "long_horizon",
+   "menu": "qahwah",
+   "regime": "r3",
+   "event_tag": "clean-base",
+   "subtype": "four-person-edit",
+   "utterance": "so um, I need drinks for four people \u2014 first \u2014 hold on, let me read this right \u2014 a large matcha latte, oat milk, not too sweet \u2014 then a small adeni chai, hot \u2014 then two medium strawberry matchas, one of them with light ice \u2014 hmm wait, make that second strawberry a large actually \u2014 and a mango matcha, medium, and that's the order",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_sugar",
+      "oat"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "hot",
+      "small"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_ice"
+     ]
+    },
+    {
+     "sku_id": "mango_matcha",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h065",
+   "capability": "long_horizon",
+   "menu": "smpl",
+   "regime": "r4",
+   "event_tag": "clean-base",
+   "subtype": "six-item-dense",
+   "utterance": "alright, big lunch order \u2014 three double smashes \u2014 this is for the whole crew, okay \u2014 one plain just cheese, one with no onions, one normal \u2014 two loaded fries \u2014 oh, actually, one of those loaded fries, can that be a regular fries \u2014 and a triple smash with the works, and make it two of those plain doubles actually, not one",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": [
+      "just_cheese"
+     ]
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "loaded_fries",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "fries",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": [
+      "everything"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h066",
+   "capability": "long_horizon",
+   "menu": "qahwah",
+   "regime": "r0",
+   "event_tag": "clean-base",
+   "subtype": "six-item-dense",
+   "utterance": "okay, big coffee run \u2014 two large matcha lattes with oat \u2014 let me make sure I got this right \u2014, one half sweet \u2014 a medium adeni chai \u2014 hmm, make the chai hot, and add a small one iced as well \u2014 an iced shaken espresso \u2014 actually two of those \u2014 and a large strawberry matcha with light ice, and that's everything",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "oat"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_sugar",
+      "oat"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "hot",
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "iced",
+      "small"
+     ]
+    },
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 2,
+     "mods": []
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_ice"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h067",
+   "capability": "long_horizon",
+   "menu": "smpl",
+   "regime": "r1",
+   "event_tag": "clean-base",
+   "subtype": "scratch-plus-revise",
+   "utterance": "hey \u2014 double smash, no onions \u2014 sorry, they're texting me changes as I go \u2014 \u2014 another double, plain \u2014 a triple with everything \u2014 two fries \u2014 hmm, wait, scratch the triple entirely \u2014 and a loaded fries, and actually can you make one of those fries a large \u2014 sorry, we don't do sizes on fries, do we \u2014 okay just three fries total then, plus the two burgers",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "just_cheese"
+     ]
+    },
+    {
+     "sku_id": "fries",
+     "qty": 3,
+     "mods": []
+    },
+    {
+     "sku_id": "loaded_fries",
+     "qty": 1,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h068",
+   "capability": "long_horizon",
+   "menu": "qahwah",
+   "regime": "r2",
+   "event_tag": "clean-base",
+   "subtype": "reading-texts",
+   "utterance": "hi \u2014 one sec, reading their texts \u2014 okay: medium matcha latte, oat milk, light ice \u2014 hold on, scrolling up \u2014 \u2014 large adeni chai, hot \u2014 two small strawberry matchas \u2014 hmm, one of those with half sweet \u2014 an iced shaken espresso \u2014 wait, two espressos actually \u2014 and a large mango matcha, and that's it, thanks",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "less_ice",
+      "medium",
+      "oat"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "hot",
+      "large"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "small"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "less_sugar",
+      "small"
+     ]
+    },
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 2,
+     "mods": []
+    },
+    {
+     "sku_id": "mango_matcha",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h069",
+   "capability": "long_horizon",
+   "menu": "smpl",
+   "regime": "r3",
+   "event_tag": "clean-base",
+   "subtype": "family-order-revise",
+   "utterance": "okay family order \u2014 two doubles with no onions for the kids \u2014 they've been arguing about this all morning \u2014 \u2014 one triple with the works for me \u2014 a plain double, just cheese, for my wife \u2014 three fries \u2014 hmm, make that four fries \u2014 and two loaded fries, and actually scratch one of the kids' doubles, they can share, and that's it",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_onions"
+     ]
+    },
+    {
+     "sku_id": "triple_smash",
+     "qty": 1,
+     "mods": [
+      "everything"
+     ]
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "just_cheese"
+     ]
+    },
+    {
+     "sku_id": "fries",
+     "qty": 4,
+     "mods": []
+    },
+    {
+     "sku_id": "loaded_fries",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h070",
+   "capability": "long_horizon",
+   "menu": "qahwah",
+   "regime": "r4",
+   "event_tag": "clean-base",
+   "subtype": "team-order-temp-edit",
+   "utterance": "so the team wants \u2014 a large matcha latte with oat \u2014 okay what else, one sec \u2014 two medium adeni chais, hot \u2014 a small strawberry matcha, half sweet \u2014 hmm wait, one of the chais should be iced actually, not hot \u2014 a mango matcha large \u2014 and two iced shaken espressos, and that's the full order",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "oat"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "hot",
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 1,
+     "mods": [
+      "iced",
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "less_sugar",
+      "small"
+     ]
+    },
+    {
+     "sku_id": "mango_matcha",
+     "qty": 1,
+     "mods": [
+      "large"
+     ]
+    },
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 2,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h071",
+   "capability": "long_horizon",
+   "menu": "smpl",
+   "regime": "r0",
+   "event_tag": "clean-base",
+   "subtype": "downgrade-edit",
+   "utterance": "alright \u2014 a double smash with everything \u2014 hmm, let me think \u2014 \u2014 two plain doubles \u2014 a triple no pickles \u2014 two loaded fries \u2014 hmm, actually, one loaded fries is enough \u2014 and three fries \u2014 wait, make the triple a double instead, same mods \u2014 and that's everything, thanks",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "everything"
+     ]
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 2,
+     "mods": [
+      "just_cheese"
+     ]
+    },
+    {
+     "sku_id": "double_smash",
+     "qty": 1,
+     "mods": [
+      "no_pickles"
+     ]
+    },
+    {
+     "sku_id": "loaded_fries",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "fries",
+     "qty": 3,
+     "mods": []
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  },
+  {
+   "id": "h072",
+   "capability": "long_horizon",
+   "menu": "qahwah",
+   "regime": "r1",
+   "event_tag": "clean-base",
+   "subtype": "three-way-split",
+   "utterance": "okay last-minute run \u2014 three large matcha lattes \u2014 yeah, three, it's that kind of morning \u2014 \u2014 one with oat, one half sweet, one normal \u2014 two adeni chais, small, hot \u2014 hmm, make one of the matchas a medium instead \u2014 an iced shaken espresso \u2014 and a large strawberry matcha with light ice, thanks",
+   "initial_state": [],
+   "expected_state": [
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "oat"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_sugar"
+     ]
+    },
+    {
+     "sku_id": "matcha_latte",
+     "qty": 1,
+     "mods": [
+      "medium"
+     ]
+    },
+    {
+     "sku_id": "adeni_chai",
+     "qty": 2,
+     "mods": [
+      "hot",
+      "small"
+     ]
+    },
+    {
+     "sku_id": "iced_shaken_espresso",
+     "qty": 1,
+     "mods": []
+    },
+    {
+     "sku_id": "strawberry_matcha",
+     "qty": 1,
+     "mods": [
+      "large",
+      "less_ice"
+     ]
+    }
+   ],
+   "expected_flags": [],
+   "pair": null,
+   "audio_origin": "tts:pending",
+   "note": null,
+   "split": "isolated-hard-v1"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+  "task_id": "h024-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "iced_shaken_espresso",
+      "qty": 2,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "iced_shaken_espresso",
+      "qty": 3,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2220,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "relative",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+    "voice_name": "Alice",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Alice",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.368,
+      "similarity_boost": 0.75,
+      "speed": 1.102
+    },
+    "capabilities": [
+      "abs_rel_qty"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

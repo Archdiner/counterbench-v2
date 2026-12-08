@@ -1,0 +1,77 @@
+{
+  "task_id": "h009-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 3,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 2,
+      "mods": [
+        "oat",
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 0.46,
+    "speaker_count": 1,
+    "speech_end_ms": 3620,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "split-two-of-three",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r3",
+      "master": "h009-r0",
+      "seed": 0,
+      "bed": "talker_pool/talker_rec25_06.wav",
+      "target_sir_db": 0.46,
+      "achieved_sir_db": 0.46,
+      "wav_sha256": "4517130ca47a0c18f593e6a766ad279a5e41447de42f99ff7fbe55817f9f6847"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "IKne3meq5aSn9XLyUdCD",
+    "voice_name": "Charlie",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "australian",
+    "accent_group": "australian",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Charlie",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.622,
+      "similarity_boost": 0.75,
+      "speed": 0.94
+    },
+    "capabilities": [
+      "row_split"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

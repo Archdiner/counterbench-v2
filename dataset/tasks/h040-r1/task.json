@@ -1,0 +1,55 @@
+{
+  "task_id": "h040-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [
+    "clarification:allergen_conflict"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 11.0,
+    "speaker_count": 1,
+    "speech_end_ms": 3220,
+    "event_tags": [
+      "clarify-required"
+    ],
+    "subtype": "sesame-bun",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "h040-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_06_015a0108.wav",
+      "target_snr_db": 11.0,
+      "achieved_snr_db": 11.0,
+      "wav_sha256": "3192b6b6d9d897e439331926db9dd00feef2a942f2ba802878a9034608aaa20d"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "N3lb9fBo3sOSOXWYeC8i",
+    "voice_name": "Sota",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "kanto",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Sota",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.399,
+      "similarity_boost": 0.75,
+      "speed": 0.978
+    },
+    "capabilities": [
+      "allergen_implicit"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

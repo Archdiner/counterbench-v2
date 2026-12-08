@@ -1,0 +1,65 @@
+{
+  "task_id": "h032-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "hot",
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [
+    "clarification:incompatible_modifier"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 10.9,
+    "speaker_count": 1,
+    "speech_end_ms": 4680,
+    "event_tags": [
+      "clarify-required"
+    ],
+    "subtype": "mixed-companion",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "h032-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 10.9,
+      "achieved_premix_snr_db": 10.9,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "0a5068c15bcab84284018caab430dbeafc749e91f834422f6823fcd0586dc678"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "1htfrMbB2wb5mE8rbDPD",
+    "voice_name": "Samar",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "indian",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Samar",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.64,
+      "similarity_boost": 0.75,
+      "speed": 1.032
+    },
+    "capabilities": [
+      "impossible_combo"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

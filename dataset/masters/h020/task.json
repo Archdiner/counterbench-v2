@@ -1,0 +1,75 @@
+{
+  "task_id": "h020-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "large"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "adeni_chai",
+      "qty": 3,
+      "mods": [
+        "small"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "large"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 1660,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "relative-multi-cart",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "zqEzHqKqiKG27dHcL6ja",
+    "voice_name": "Lumi",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "seoul",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Lumi",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.593,
+      "similarity_boost": 0.75,
+      "speed": 0.969
+    },
+    "capabilities": [
+      "abs_rel_qty"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}
