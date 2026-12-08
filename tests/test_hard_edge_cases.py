@@ -100,12 +100,23 @@ def t_qty_delta_below_one():
 
 def t_qty_delta_nonzero_int():
     c = Cart([CartLine(sku_id="fries", qty=2, mods=[])])
-    for bad in (0, 1.5, "2"):
+    for bad in (1.5, "2"):
         try:
             c.update_item(SMPL, 0, qty_delta=bad)
         except ToolError:
             continue
         raise AssertionError(f"qty_delta={bad!r} accepted")
+
+def t_qty_delta_zero_is_absent():
+    """zero-delta tolerance: structured-output models fill the whole schema
+    with zero-defaults — qty_delta:0 alongside qty is a no-op, not a conflict.
+    Regression test for the h001 harness audit (every row-split rejected)."""
+    c = Cart([CartLine(sku_id="double_smash", qty=2, mods=[])])
+    c.update_item(SMPL, 0, qty=1, qty_delta=0, add_mods=[], remove_mods=[])
+    assert c.lines[0].qty == 1
+    c2 = Cart([CartLine(sku_id="fries", qty=2, mods=[])])
+    c2.update_item(SMPL, 0, qty_delta=0)   # lone zero delta: harmless no-op
+    assert c2.lines[0].qty == 2
 
 # ---------------- incompatible modifiers ----------------
 

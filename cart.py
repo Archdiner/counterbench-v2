@@ -106,6 +106,13 @@ class Cart:
         Passing both is a schema error — the harness never guesses which
         the model meant. A relative result below 1 is an error too: removing
         the last unit of a line is remove_item's job, not update_item's."""
+        # zero-value tolerance: structured-output models emit the full schema
+        # with zero/empty defaults (qty_delta:0 alongside qty:2). A zero delta
+        # is semantically a no-op — treat it as absent, not as a conflict.
+        # (harness audit h001: every split died here — updates rejected as
+        # "mutually exclusive" because the model filled both fields)
+        if qty_delta == 0:
+            qty_delta = None
         if qty is not None and qty_delta is not None:
             raise ToolError("qty and qty_delta are mutually exclusive — "
                             "absolute vs relative is the model's decision")

@@ -112,7 +112,7 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
         cart = Cart(task.initial_state)  # feedback cart — reset below before trace replay
         r = None
         loop_usage = {"input_tokens": 0, "output_tokens": 0}
-        for _round in range(6):
+        for _round in range(10):  # 6-item carts + edits can need 8+ rounds
             r = client.responses.create(model=llm, reasoning={"effort": "low"}, tools=rtools, input=convo)
             u = getattr(r, "usage", None)
             if u:
