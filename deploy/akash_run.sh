@@ -41,8 +41,12 @@ api() { # method path [body]
 cmd_up() {
   local model="${1:?usage: akash_run.sh up <hf-model-id>}"
   local vllm_key
-  vllm_key=$(python3 -c "import secrets; print('vk-'+secrets.token_hex(16))")
-  echo "$vllm_key" > deploy/.vllm_api_key
+  if [ -f deploy/.vllm_api_key ]; then
+    vllm_key=$(cat deploy/.vllm_api_key)
+  else
+    vllm_key=$(python3 -c "import secrets; print('vk-'+secrets.token_hex(16))")
+    echo "$vllm_key" > deploy/.vllm_api_key
+  fi
   chmod 600 deploy/.vllm_api_key
 
   # build SDL body — service-shape silently drops command/args (probed live); SDL preserves them
