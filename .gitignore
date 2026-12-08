@@ -7,3 +7,7 @@ __pycache__/
 dataset/noise_beds/demand_*.wav
 dataset/noise_beds/wham_pool/
 .env
+
+# akash runtime state — never commit lease ids or ephemeral keys
+deploy/.akash_state*
+deploy/.vllm_api_key
