@@ -20,6 +20,8 @@ computes $/1k verified orders honestly. Otherwise cost is n/a.
 """
 from __future__ import annotations
 
+import re
+
 import argparse
 import base64
 import json
@@ -38,22 +40,58 @@ from adapters.keys import resolve_key  # noqa: E402
 
 
 def parse_text_tool_calls(raw: str) -> tuple[list, str | None]:
-    """--text-tool-fallback path: model emits the tool calls as a JSON array
-    in content (the base PROMPT contract). Tolerates markdown fences and
-    leading/trailing prose around the array."""
-    raw = raw.strip()
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
+    """--text-tool-fallback path: parse whatever tool-call text the model emits.
+    Two formats, tried in order:
+      1. the JSON-array contract from the base PROMPT (instruction-following models)
+      2. <tool_call><function=name>{json args}</function></tool_call> blocks —
+         the trained emission format of the LiquidAI LFM family (and similar).
+    Reasoning-model <think>...</think> blocks are stripped first — they carry
+    no calls and only pollute both parsers."""
+    raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
+
+    # format 2 first: trained-format markers are unambiguous when present
+    tc = re.findall(r"<tool_call>\s*<function=([^>\n]+)>(.*?)</function>\s*</tool_call>",
+                    raw, flags=re.DOTALL)
+    if tc:
+        calls, bad = [], 0
+        for name, argtext in tc:
+            argtext = argtext.strip()
+            if "<parameter=" in argtext:
+                # qwen3-coder style: <parameter=key>value</parameter> — values are
+                # strings, coerced via json.loads where possible ("0" -> 0)
+                args = {}
+                for pk, pv in re.findall(r"<parameter=([^>\n]+)>(.*?)</parameter>",
+                                         argtext, flags=re.DOTALL):
+                    pv = pv.strip()
+                    try:
+                        args[pk.strip()] = json.loads(pv)
+                    except ValueError:
+                        args[pk.strip()] = pv
+                calls.append({"name": name.strip(), "args": args})
+                continue
+            try:
+                calls.append({"name": name.strip(),
+                              "args": json.loads(argtext or "{}")})
+            except ValueError:
+                bad += 1
+        if calls:
+            note = f"{bad} tool_call args unparsable" if bad else None
+            return calls, note
+
+    # format 1: json array, tolerating markdown fences and prose
+    raw2 = raw.strip()
+    if raw2.startswith("```"):
+        raw2 = raw2.split("```")[1]
+        if raw2.startswith("json"):
+            raw2 = raw2[4:]
     try:
-        if "[" in raw and "]" in raw:
-            calls = json.loads(raw[raw.index("["): raw.rindex("]") + 1])
+        if "[" in raw2 and "]" in raw2:
+            calls = json.loads(raw2[raw2.index("["): raw2.rindex("]") + 1])
             if isinstance(calls, list):
                 return calls, None
     except (ValueError, IndexError):
         pass
-    return [], f"response not a JSON array; raw={raw[:200]}"
+    return [], f"response not a JSON array; raw={raw[-200:]}"
 
 
 def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
@@ -119,7 +157,11 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
             outcome_type=OutcomeType.parse_error, raw_call=None,
             state_after=list(cart.lines), parse_error=note))
     for c in calls:
-        name, args = (c or {}).get("name", ""), (c or {}).get("args", {}) or {}
+        if not isinstance(c, dict):
+            continue
+        name, args = c.get("name", ""), c.get("args", {}) or {}
+        if not isinstance(args, dict):
+            args = {}
         rc = RawCall(name=name, args=args)
         err = None
         try:

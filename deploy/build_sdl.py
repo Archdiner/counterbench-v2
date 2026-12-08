@@ -11,13 +11,29 @@ import sys
 
 model, vk, hf = sys.argv[1], sys.argv[2], sys.argv[3]
 
-cmd = ["python3", "-m", "vllm.entrypoints.openai.api_server",
-       "--model", model,
-       "--api-key", vk,
-       "--max-model-len", "8192",
-       "--gpu-memory-utilization", "0.90",
-       "--disable-log-requests"]
+vllm_argv = " ".join([
+    "python3", "-m", "vllm.entrypoints.openai.api_server",
+    "--model", model,
+    "--api-key", vk,
+    "--max-model-len", "8192",
+    "--gpu-memory-utilization", "0.90",
+    "--trust-remote-code",
+    "--disable-log-requests"])
+# no `wait -n` — sh is dash on debian and `wait -n` is a bashism that crashes
+# the wrapper instantly. instead: background the log server, then exec vllm so
+# it replaces the shell; the redirect survives exec.
+# supervision inversion: the log server must OUTLIVE vllm. if vllm is pid1
+# (exec), its crash kills the container and wipes /tmp with the log — blind.
+# instead: http.server + vllm as background children, plain `wait` (posix —
+# `wait -n` is a bashism that crashes dash). vllm crash leaves container alive
+# and appends the exit code to the log, so crashes are diagnosable remotely.
+shell = ("python3 -m http.server 8001 --directory /tmp >/dev/null 2>&1 & "
+         "(" + vllm_argv + " >/tmp/vllm.log 2>&1; "
+         "echo \"VLLM EXITED rc=$?\" >>/tmp/vllm.log) & "
+         "wait")
+cmd = ["sh", "-c", shell]
 cmd_yaml = "[" + ", ".join(json.dumps(c) for c in cmd) + "]"
+hf_line = "\n      - HF_TOKEN=" + hf if hf and hf != "none" else ""
 
 sdl = f"""version: "2.0"
 services:
@@ -25,11 +41,14 @@ services:
     image: vllm/vllm-openai:latest
     command: {cmd_yaml}
     env:
-      - HF_TOKEN={hf}
-      - VLLM_LOGGING_LEVEL=INFO
+      - VLLM_LOGGING_LEVEL=INFO{hf_line}
     expose:
       - port: 8000
         as: 8000
+        to:
+          - global: true
+      - port: 8001
+        as: 8001
         to:
           - global: true
 profiles:
