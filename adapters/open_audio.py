@@ -39,6 +39,23 @@ from adapters.inkling_batch import native_prompt, PROMPT, tool_schemas, audio_du
 from adapters.keys import resolve_key  # noqa: E402
 
 
+def lean_native_prompt(native: str) -> str:
+    """Native-tools prompt for vLLM serving: the tool schemas arrive through the
+    chat template (tools=[...] payload), so the inline TOOLS enumeration is
+    redundant — and worse, small models pattern-match its echo-able phrasing
+    ("emit tool calls") into literal function names. Strip the block and
+    rewrite the mission line without echo-able verbs."""
+    import re as _re
+    out = native.replace(
+        "Your ONLY job: emit tool calls that build/edit the on-screen cart.",
+        "Your ONLY job: build and edit the on-screen cart by calling the "
+        "provided functions.")
+    # drop the inline TOOLS enumeration — schemas ride the template
+    out = _re.sub(r"TOOLS \(call the provided functions[^\n]*\n(?:  \{[^\n]*\n)+",
+                  "", out)
+    return out
+
+
 def parse_text_tool_calls(raw: str) -> tuple[list, str | None]:
     """--text-tool-fallback path: parse whatever tool-call text the model emits.
     Two formats, tried in order:
@@ -101,7 +118,7 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
                  .replace("{initial_json}", initial_json)
     # native-tools models get the rewritten prompt + real tool schemas;
     # fallback models get the original text-JSON contract verbatim
-    prompt = base if text_fallback else native_prompt(base)
+    prompt = base if text_fallback else lean_native_prompt(native_prompt(base))
     wav = base64.b64encode(audio_path.read_bytes()).decode()
     dur_ms = audio_duration_ms(audio_path)
 

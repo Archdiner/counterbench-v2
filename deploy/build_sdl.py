@@ -18,6 +18,9 @@ vllm_argv = " ".join([
     "--max-model-len", "8192",
     "--gpu-memory-utilization", "0.90",
     "--trust-remote-code",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser", "qwen3_coder",
+    "--reasoning-parser", "qwen3",
     "--disable-log-requests"])
 # no `wait -n` — sh is dash on debian and `wait -n` is a bashism that crashes
 # the wrapper instantly. instead: background the log server, then exec vllm so
