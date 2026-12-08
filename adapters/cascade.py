@@ -40,10 +40,11 @@ def stt_scribe(audio_path: Path, key: str) -> tuple[str, float]:
     return r.json().get("text", ""), time.monotonic() - t0
 
 
-def stt_deepgram(audio_path: Path, key: str) -> tuple[str, float]:
+def stt_deepgram(audio_path: Path, key: str, keyterms: list[str] | None = None) -> tuple[str, float]:
     t0 = time.monotonic()
+    kt = "".join("&keyterm=" + requests.utils.quote(k) for k in (keyterms or []))
     r = requests.post(
-        "https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true",
+        "https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true" + kt,
         headers={"Authorization": f"Token {key}", "Content-Type": "audio/wav"},
         data=audio_path.read_bytes(), timeout=120)
     r.raise_for_status()
@@ -58,7 +59,7 @@ STT = {
 }
 
 
-def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, trial: int) -> Trace:
+def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, trial: int, keyterms=None) -> Trace:
     price_key, env_name, fn = STT[stt_name]
     key = resolve_key(env_name)
     if not key:
@@ -69,28 +70,48 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
                   .replace("{initial_json}", initial_json))
     dur_ms = audio_duration_ms(audio_path)
 
-    transcript, stt_secs = fn(audio_path, key)
+    transcript, stt_secs = fn(audio_path, key, keyterms) if stt_name == "deepgram" else fn(audio_path, key)
     t0 = time.monotonic()
-    r = client.chat.completions.create(
-        model=llm, max_tokens=4000, temperature=0, tools=tool_schemas(),
-        messages=[{"role": "system", "content": prompt},
-                  {"role": "user", "content":
-                   f"Customer audio transcript (verbatim, may contain recognition errors):\n{transcript}"}])
+    user_msg = f"Customer audio transcript (verbatim, may contain recognition errors):\n{transcript}"
+    use_responses = llm.startswith("gpt-6")
+    if use_responses:
+        # gpt-6 family: function tools only via /v1/responses
+        rtools = [{"type": "function", "name": t["function"]["name"],
+                   "description": t["function"].get("description", ""),
+                   "parameters": t["function"]["parameters"]} for t in tool_schemas()]
+        r = client.responses.create(model=llm, reasoning={"effort": "low"}, tools=rtools,
+            input=[{"role": "system", "content": prompt}, {"role": "user", "content": user_msg}])
+    else:
+        kwargs = dict(model=llm, temperature=0, tools=tool_schemas(), max_tokens=4000)
+        r = client.chat.completions.create(**kwargs,
+            messages=[{"role": "system", "content": prompt}, {"role": "user", "content": user_msg}])
     resolved_llm = getattr(r, "model", llm)
     llm_secs = time.monotonic() - t0
     emit_ms = int(dur_ms + (stt_secs + llm_secs) * 1000)
 
-    msg = r.choices[0].message
     calls, note = [], None
-    if msg.tool_calls:
-        for tc in msg.tool_calls:
-            try:
-                calls.append({"name": tc.function.name,
-                              "args": json.loads(tc.function.arguments or "{}")})
-            except json.JSONDecodeError as e:
-                note = f"bad tool args json: {e}"
+    if use_responses:
+        for item in r.output or []:
+            if getattr(item, "type", None) == "function_call":
+                try:
+                    calls.append({"name": item.name, "args": json.loads(item.arguments or "{}")})
+                except json.JSONDecodeError as e:
+                    note = f"bad tool args json: {e}"
+        if not calls and note is None:
+            note = f"no tool calls; output={str(getattr(r, 'output_text', ''))[:200]}"
+        msg = None
     else:
-        note = f"no tool calls; content={str(msg.content)[:200]}"
+        msg = r.choices[0].message
+    if not use_responses:
+        if msg.tool_calls:
+            for tc in msg.tool_calls:
+                try:
+                    calls.append({"name": tc.function.name,
+                                  "args": json.loads(tc.function.arguments or "{}")})
+                except json.JSONDecodeError as e:
+                    note = f"bad tool args json: {e}"
+        else:
+            note = f"no tool calls; content={str(msg.content)[:200]}"
 
     cart = Cart(task.initial_state)
     events: list[TraceEvent] = []
@@ -125,11 +146,11 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
         usage={"temperature": 0, "mode": "batch",
                "stt_transcript": transcript,
                "stt_seconds": round(stt_secs, 2), "llm_seconds": round(llm_secs, 2),
-               "resolved_models": {"stt": "deepgram_nova-3 (no keyterms)", "llm": resolved_llm},
+               "resolved_models": {"stt": "deepgram_nova-3 (keyterms:%d)" % len(keyterms or []) if stt_name == "deepgram" else stt_name, "llm": resolved_llm},
                "cost_components": {
                    price_key: {"audio_seconds": dur_ms / 1000},
-                   llm_key: {"input_tokens": u.prompt_tokens if u else 0,
-                             "output_tokens": u.completion_tokens if u else 0}},
+                   llm_key: {"input_tokens": (u.input_tokens if use_responses else u.prompt_tokens) if u else 0,
+                             "output_tokens": (u.output_tokens if use_responses else u.completion_tokens) if u else 0}},
                "telemetry_note": "single-emission batch cascade; transcript logged for audit"},
     ), events=events)
 
@@ -141,7 +162,8 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--out", type=Path, default=Path("traces"))
     ap.add_argument("--stt", choices=list(STT), default="deepgram")
-    ap.add_argument("--llm", default="gpt-4o")
+    ap.add_argument("--llm", default="gpt-6.1-sol")  # frontier; gpt-6-luna cheap alt
+    ap.add_argument("--keyterms", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
@@ -166,14 +188,17 @@ def main() -> int:
         for trial in range(args.trials):
             jobs.append((task, menu, d / task.audio_path, trial))
 
-    sysid = f"cascade-{args.stt}+{args.llm}"
+    keyterm_list = None
+    if args.keyterms:
+        keyterm_list = sorted({it.name.lower() for m in menus.values() for it in m.items})
+    sysid = f"cascade-{args.stt}{'+kt' if args.keyterms else ''}+{args.llm}"
     outdir = args.out / sysid
     outdir.mkdir(parents=True, exist_ok=True)
     done = errs = 0
 
     def one(job):
         task, menu, audio, trial = job
-        tr = run_task(client, args.llm, args.stt, task, menu, audio, trial)
+        tr = run_task(client, args.llm, args.stt, task, menu, audio, trial, keyterm_list)
         dump_trace(tr, outdir / f"{task.task_id}-t{trial}.jsonl")
 
     with ThreadPoolExecutor(args.workers) as ex:

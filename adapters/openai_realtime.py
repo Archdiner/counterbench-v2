@@ -26,7 +26,7 @@ from schemas import (OutcomeType, RawCall, Trace, TraceEvent, TraceHeader,  # no
 from adapters.inkling_batch import PROMPT, tool_schemas, audio_duration_ms  # noqa: E402
 from adapters.keys import resolve_key  # noqa: E402
 
-MODEL = "gpt-audio"
+MODEL = "gpt-audio-1.5"  # gpt-realtime-2.1/-mini reserved for streaming wire-up
 
 
 def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
@@ -89,7 +89,7 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
 
     u = r.usage
     return Trace(header=TraceHeader(
-        task_id=task.task_id, system_id="openai-audio-batch", trial_idx=trial,
+        task_id=task.task_id, system_id=f"openai-{MODEL}", trial_idx=trial,
         t_start_ms=0, t_audio_end_ms=int(dur_ms),
         speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
         usage={"temperature": 0, "mode": "batch", "model": MODEL, "resolved_model": getattr(r, "model", MODEL),
@@ -130,7 +130,7 @@ def main() -> int:
         for trial in range(args.trials):
             jobs.append((task, menus[task.menu_id], d / task.audio_path, trial))
 
-    outdir = args.out / "openai-audio-batch"
+    outdir = args.out / f"openai-{MODEL}"
     outdir.mkdir(parents=True, exist_ok=True)
     done = errs = 0
 
