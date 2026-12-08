@@ -45,6 +45,9 @@ RULES:
 - Use exact menu sku ids and modifier ids from menu.json. Aliases are how
   customers SPEAK; ids are what you emit.
 - mods are NON-DEFAULT customizations only. Never list default toppings.
+  REQUIRED-SLOT VALUES ARE MODS: if the customer specifies a size,
+  temperature, or milk choice, emit that modifier id (e.g. "medium",
+  "iced", "oat"). Omitting a spoken slot value is a wrong ticket.
 - If the customer asks for something NOT on the menu: do NOT add it, do NOT
   substitute a similar item. Emit flag_unavailable for it and ring the rest.
 - If a required slot (see required_slots) is unanswered, or the request is

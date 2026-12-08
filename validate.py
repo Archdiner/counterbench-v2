@@ -132,8 +132,14 @@ def check_task(task_dir: Path, menus: dict[str, Menu]) -> list[str]:
             if ln.sku_id not in ids:
                 errs.append(f"{task.task_id}: {ln.sku_id!r} not a {task.menu_id} sku")
 
+    from schemas import CLARIFY_SLOTS
     for f in task.expected_flags:
-        if not (f.startswith("clarification:") or f.startswith("unavailable:")):
+        if f.startswith("clarification:"):
+            slots = f.split(":", 1)[1].split("+")
+            bad = [s for s in slots if s not in CLARIFY_SLOTS]
+            if bad:
+                errs.append(f"{task.task_id}: clarify slots {bad} not in {sorted(CLARIFY_SLOTS)}")
+        elif not f.startswith("unavailable:"):
             errs.append(f"{task.task_id}: malformed expected_flag {f!r}")
 
     from schemas import PRIMARY_TAGS

@@ -5,7 +5,7 @@
   "initial_state": [],
   "expected_state": [],
   "expected_flags": [
-    "clarification:item"
+    "clarification:item+size"
   ],
   "metadata": {
     "acoustic_category": "r2-heavy-floor",

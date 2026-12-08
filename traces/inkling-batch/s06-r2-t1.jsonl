@@ -1,0 +1,2 @@
+{"task_id":"s06-r2","system_id":"inkling-batch","trial_idx":1,"t_start_ms":0,"t_audio_end_ms":2942,"speech_end_ms":1942,"stop_reason":"completed","usage":{"completion_tokens":138,"prompt_tokens":1306,"total_tokens":1444,"completion_tokens_details":null,"prompt_tokens_details":{"audio_tokens":null,"cached_tokens":1280}}}
+{"t_emit_ms":4668,"audio_cursor_ms":2942,"outcome_type":"state_mutation","raw_call":{"name":"remove_item","args":{"line_index":1}},"state_after":[{"sku_id":"double_smash","qty":1,"mods":[]}],"parse_error":null}
