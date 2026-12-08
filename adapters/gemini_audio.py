@@ -21,10 +21,10 @@ sys.path.insert(0, str(ROOT))
 from cart import Cart, ToolError  # noqa: E402
 from schemas import (OutcomeType, RawCall, Trace, TraceEvent, TraceHeader,  # noqa: E402
                      dump_trace, load_menu, load_task)
-from adapters.inkling_batch import PROMPT, audio_duration_ms  # noqa: E402
+from adapters.inkling_batch import native_prompt, PROMPT, audio_duration_ms  # noqa: E402
 from adapters.keys import resolve_key  # noqa: E402
 
-MODEL = "gemini-4-hydrogen"  # frontier native audio; 3.8-flash cheap alt, 4-live streaming
+MODEL = "gemini-3.8-flash"  # hydrogen free tier = 20 req/day, exhausted; flash is the viable sweep entry  # frontier native audio; 3.8-flash cheap alt, 4-live streaming
 
 
 def gemini_tools():
@@ -55,10 +55,9 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
     from google.genai import types
 
     initial_json = json.dumps([l.model_dump() for l in task.initial_state])
-    prompt = (PROMPT.replace("{menu_json}", menu.model_dump_json())
-                  .replace("{initial_json}", initial_json)
-                  .replace("reply with ONLY the JSON array of tool calls",
-                           "respond with function calls only"))
+    prompt = native_prompt(
+        PROMPT.replace("{menu_json}", menu.model_dump_json())
+              .replace("{initial_json}", initial_json))
     dur_ms = audio_duration_ms(audio_path)
 
     t0 = time.monotonic()
@@ -146,7 +145,7 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
         t_start_ms=0, t_audio_end_ms=int(dur_ms),
         speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
         usage={"temperature": 0, "model": MODEL, "mode": "batch",
-               "cost_components": {"gemini-2.5-flash": {
+               "cost_components": {MODEL: {
                    "text_input_tokens": text_in, "audio_input_tokens": audio_in,
                    "output_tokens": out_tok}},
                "telemetry_note": "single-emission batch; audio tokens split via modality details or 32tok/s estimate"},

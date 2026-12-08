@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 from cart import Cart, ToolError  # noqa: E402
 from schemas import (OutcomeType, RawCall, Trace, TraceEvent, TraceHeader,  # noqa: E402
                      dump_trace, load_menu, load_task)
-from adapters.inkling_batch import PROMPT, tool_schemas, audio_duration_ms  # noqa: E402
+from adapters.inkling_batch import native_prompt, PROMPT, tool_schemas, audio_duration_ms  # noqa: E402
 from adapters.keys import resolve_key  # noqa: E402
 
 MODEL = "gpt-audio-1.5"  # gpt-realtime-2.1/-mini reserved for streaming wire-up
@@ -31,8 +31,9 @@ MODEL = "gpt-audio-1.5"  # gpt-realtime-2.1/-mini reserved for streaming wire-up
 
 def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
     initial_json = json.dumps([l.model_dump() for l in task.initial_state])
-    prompt = (PROMPT.replace("{menu_json}", menu.model_dump_json())
-                  .replace("{initial_json}", initial_json))
+    prompt = native_prompt(
+        PROMPT.replace("{menu_json}", menu.model_dump_json())
+              .replace("{initial_json}", initial_json))
     wav = base64.b64encode(audio_path.read_bytes()).decode()
     dur_ms = audio_duration_ms(audio_path)
 
@@ -88,6 +89,9 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
             state_after=list(cart.lines), parse_error=None))
 
     u = r.usage
+    det = getattr(u, "prompt_tokens_details", None) if u else None
+    audio_in = getattr(det, "audio_tokens", 0) or 0 if det else 0
+    text_in = (u.prompt_tokens - audio_in) if u else 0
     return Trace(header=TraceHeader(
         task_id=task.task_id, system_id=f"openai-{MODEL}", trial_idx=trial,
         t_start_ms=0, t_audio_end_ms=int(dur_ms),

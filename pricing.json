@@ -1,5 +1,5 @@
 {
- "version": "2026-07-15",
+ "version": "2026-12",
  "note": "Public list prices, verify before publishing. Components are keyed by the exact names adapters log in trace usage.cost_components. Unknown/null rate => cost n/a, never zero.",
  "components": {
   "deepgram_nova3_stt": {
@@ -38,6 +38,42 @@
    "input_per_1m": 0.4,
    "output_per_1m": 1.6,
    "source": "openai.com gpt-4.1-mini list"
+  },
+  "openai_gpt-6.1-sol": {
+   "type": "tokens",
+   "input_per_1m": 2.0,
+   "cached_input_per_1m": 0.1,
+   "output_per_1m": 10.0,
+   "source": "openai.com gpt-6.1-sol standard"
+  },
+  "openai_gpt-6-luna": {
+   "type": "tokens",
+   "input_per_1m": 0.1,
+   "cached_input_per_1m": 0.01,
+   "output_per_1m": 0.5,
+   "source": "openai.com gpt-6-luna standard"
+  },
+  "openai_gpt-audio-1.5": {
+   "type": "tokens_split_audio",
+   "text_input_per_1m": 2.5,
+   "audio_input_per_1m": 32.0,
+   "output_per_1m": 10.0,
+   "note": "audio_output 64/1m unused in text-out batch mode",
+   "source": "openai.com gpt-audio-1.5 standard"
+  },
+  "gemini-4-hydrogen": {
+   "type": "tokens",
+   "input_per_1m": 1.5,
+   "cached_input_per_1m": 0.075,
+   "output_per_1m": 7.5,
+   "source": "ai.google.dev hydrogen standard, output incl thinking"
+  },
+  "gemini-3.8-flash": {
+   "type": "tokens",
+   "input_per_1m": 0.75,
+   "cached_input_per_1m": 0.075,
+   "output_per_1m": 3.75,
+   "source": "ai.google.dev flash standard"
   }
  }
 }

@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from cart import Cart, ToolError  # noqa: E402
 from schemas import (OutcomeType, RawCall, Trace, TraceEvent, TraceHeader,  # noqa: E402
                      dump_trace, load_menu, load_task)
-from adapters.inkling_batch import PROMPT, tool_schemas, audio_duration_ms  # noqa: E402
+from adapters.inkling_batch import native_prompt, PROMPT, tool_schemas, audio_duration_ms  # noqa: E402
 from adapters.keys import resolve_key  # noqa: E402
 
 
@@ -59,6 +59,25 @@ STT = {
 }
 
 
+def build_prompt(menu, task) -> str:
+    p = (PROMPT.replace("{menu_json}", menu.model_dump_json())
+               .replace("{initial_json}", json.dumps([l.model_dump() for l in task.initial_state])))
+    return native_prompt(p)
+
+
+def parse_text_json_calls(text: str) -> list[dict]:
+    """Fallback: model emitted the JSON array as content instead of tool calls."""
+    import re as _re
+    m = _re.search(r"\[.*\]", text or "", _re.DOTALL)
+    if not m:
+        return []
+    try:
+        arr = json.loads(m.group(0))
+        return [c for c in arr if isinstance(c, dict) and "name" in c]
+    except json.JSONDecodeError:
+        return []
+
+
 def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, trial: int, keyterms=None) -> Trace:
     price_key, env_name, fn = STT[stt_name]
     key = resolve_key(env_name)
@@ -66,21 +85,48 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
         raise SystemExit(f"missing {env_name}")
 
     initial_json = json.dumps([l.model_dump() for l in task.initial_state])
-    prompt = (PROMPT.replace("{menu_json}", menu.model_dump_json())
-                  .replace("{initial_json}", initial_json))
+    prompt = build_prompt(menu, task)
     dur_ms = audio_duration_ms(audio_path)
 
+    agentic_calls: list[dict] = []
     transcript, stt_secs = fn(audio_path, key, keyterms) if stt_name == "deepgram" else fn(audio_path, key)
     t0 = time.monotonic()
     user_msg = f"Customer audio transcript (verbatim, may contain recognition errors):\n{transcript}"
     use_responses = llm.startswith("gpt-6")
     if use_responses:
-        # gpt-6 family: function tools only via /v1/responses
+        # gpt-6 family: function tools only via /v1/responses — and the API is
+        # AGENTIC: sol emits one function_call per turn, expecting tool results
+        # before continuing (verified: multi-item orders dropped everything after
+        # the first item in single-shot mode). Root fix = run the loop the API is
+        # designed for: execute each call against the cart, feed back the result,
+        # until the model stops calling. Calls are collected in emission order.
         rtools = [{"type": "function", "name": t["function"]["name"],
                    "description": t["function"].get("description", ""),
                    "parameters": t["function"]["parameters"]} for t in tool_schemas()]
-        r = client.responses.create(model=llm, reasoning={"effort": "low"}, tools=rtools,
-            input=[{"role": "system", "content": prompt}, {"role": "user", "content": user_msg}])
+        convo = [{"role": "system", "content": prompt}, {"role": "user", "content": user_msg}]
+        r = None
+        loop_usage = {"input_tokens": 0, "output_tokens": 0}
+        for _round in range(6):
+            r = client.responses.create(model=llm, reasoning={"effort": "low"}, tools=rtools, input=convo)
+            u = getattr(r, "usage", None)
+            if u:
+                loop_usage["input_tokens"] += getattr(u, "input_tokens", 0) or 0
+                loop_usage["output_tokens"] += getattr(u, "output_tokens", 0) or 0
+            fcalls = [i for i in (r.output or []) if getattr(i, "type", None) == "function_call"]
+            if not fcalls:
+                break
+            convo += list(r.output)
+            for fc in fcalls:
+                agentic_calls.append({"name": fc.name, "args": json.loads(fc.arguments or "{}"),
+                                      "call_id": fc.call_id})
+                try:
+                    cart.apply(menu, fc.name, json.loads(fc.arguments or "{}"))
+                    result = "ok"
+                except Exception as e:
+                    result = f"error: {e}"
+                convo.append({"type": "function_call_output", "call_id": fc.call_id,
+                              "output": result})
+        cart = Cart(task.initial_state)  # reset — events replay below for the trace
     else:
         kwargs = dict(model=llm, temperature=0, tools=tool_schemas(), max_tokens=4000)
         r = client.chat.completions.create(**kwargs,
@@ -91,14 +137,11 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
 
     calls, note = [], None
     if use_responses:
-        for item in r.output or []:
-            if getattr(item, "type", None) == "function_call":
-                try:
-                    calls.append({"name": item.name, "args": json.loads(item.arguments or "{}")})
-                except json.JSONDecodeError as e:
-                    note = f"bad tool args json: {e}"
-        if not calls and note is None:
-            note = f"no tool calls; output={str(getattr(r, 'output_text', ''))[:200]}"
+        calls = [{"name": c["name"], "args": c["args"]} for c in agentic_calls]
+        if not calls:
+            fallback = parse_text_json_calls(getattr(r, "output_text", "") or "")
+            if fallback:
+                calls, note = fallback, "content-json fallback used"
         msg = None
     else:
         msg = r.choices[0].message
@@ -115,7 +158,8 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
 
     cart = Cart(task.initial_state)
     events: list[TraceEvent] = []
-    if note and not calls:
+    if note and not calls and "bad tool args" in (note or ""):
+        # silence (zero calls) is valid noop behavior — only malformed args are parse errors
         events.append(TraceEvent(
             t_emit_ms=emit_ms, audio_cursor_ms=int(dur_ms),
             outcome_type=OutcomeType.parse_error, raw_call=None,
@@ -149,8 +193,8 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
                "resolved_models": {"stt": "deepgram_nova-3 (keyterms:%d)" % len(keyterms or []) if stt_name == "deepgram" else stt_name, "llm": resolved_llm},
                "cost_components": {
                    price_key: {"audio_seconds": dur_ms / 1000},
-                   llm_key: {"input_tokens": (u.input_tokens if use_responses else u.prompt_tokens) if u else 0,
-                             "output_tokens": (u.output_tokens if use_responses else u.completion_tokens) if u else 0}},
+                   llm_key: {"input_tokens": (loop_usage["input_tokens"] if use_responses else (u.prompt_tokens if u else 0)),
+                             "output_tokens": (loop_usage["output_tokens"] if use_responses else (u.completion_tokens if u else 0))}},
                "telemetry_note": "single-emission batch cascade; transcript logged for audit"},
     ), events=events)
 

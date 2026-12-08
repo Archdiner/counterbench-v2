@@ -70,6 +70,20 @@ Listen to the audio, then reply with ONLY the JSON array of tool calls."""
 
 
 
+def native_prompt(prompt: str) -> str:
+    """Adapt the shared text-JSON prompt for native function-calling adapters.
+    The base prompt was written for text-only models ('emit as a JSON array',
+    'reply with ONLY the JSON array', 'emit an empty array []') — structured-
+    output models follow it literally and skip tool calls (gpt-6.1-sol did).
+    """
+    return (prompt.replace("TOOLS (emit as a JSON array, in order):",
+                           "TOOLS (call the provided functions, in order; never write JSON as text):")
+                  .replace("Listen to the audio, then reply with ONLY the JSON array of tool calls.",
+                           "Listen to the audio, then act using the function tools.")
+                  .replace("If there is nothing to ring, emit an empty array [].",
+                           "If there is nothing to ring, make no tool calls at all."))
+
+
 def tool_schemas() -> list[dict]:
     """The v2 contract in OpenAI function-calling form."""
     def fn(name, desc, props, required):
