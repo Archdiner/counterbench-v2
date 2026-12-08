@@ -52,7 +52,7 @@ cmd_up() {
   # build SDL body — service-shape silently drops command/args (probed live); SDL preserves them
   echo "==> creating deployment for $model"
   local body resp dseq
-  body=$(python3 deploy/build_sdl.py "$model" "$vllm_key" "${HFT:-none}")
+  body=$(python3 deploy/build_sdl.py "$model" "$vllm_key" "${HFT:-none}" "${TOOL_PARSER:-auto}" "${GPU_MODELS:-}")
   resp=$(api POST /deployments "$body") || {
     echo "deployment create failed — response:"; echo "$resp" | head -c 500; exit 1; }
   dseq=$(echo "$resp" | python3 -c "import json,sys; print(json.load(sys.stdin)['data']['dseq'])")
