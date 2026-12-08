@@ -104,6 +104,7 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
                    "description": t["function"].get("description", ""),
                    "parameters": t["function"]["parameters"]} for t in tool_schemas()]
         convo = [{"role": "system", "content": prompt}, {"role": "user", "content": user_msg}]
+        cart = Cart(task.initial_state)  # feedback cart — reset below before trace replay
         r = None
         loop_usage = {"input_tokens": 0, "output_tokens": 0}
         for _round in range(6):
@@ -121,11 +122,13 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
                                       "call_id": fc.call_id})
                 try:
                     cart.apply(menu, fc.name, json.loads(fc.arguments or "{}"))
-                    result = "ok"
+                    result = {"result": "ok",
+                              "cart": [{"sku": l.sku_id, "qty": l.qty, "mods": l.mods} for l in cart.lines]}
                 except Exception as e:
-                    result = f"error: {e}"
+                    result = {"result": f"error: {e}",
+                              "cart": [{"sku": l.sku_id, "qty": l.qty, "mods": l.mods} for l in cart.lines]}
                 convo.append({"type": "function_call_output", "call_id": fc.call_id,
-                              "output": result})
+                              "output": json.dumps(result)})
         cart = Cart(task.initial_state)  # reset — events replay below for the trace
     else:
         kwargs = dict(model=llm, temperature=0, tools=tool_schemas(), max_tokens=4000)
