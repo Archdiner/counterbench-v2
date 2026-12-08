@@ -1,0 +1,92 @@
+{
+  "task_id": "h065-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 2,
+      "mods": [
+        "just_cheese"
+      ]
+    },
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "no_onions"
+      ]
+    },
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "loaded_fries",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "triple_smash",
+      "qty": 1,
+      "mods": [
+        "everything"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 9.48,
+    "speaker_count": 1,
+    "speech_end_ms": 27660,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "six-item-dense",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "h065-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 9.48,
+      "achieved_premix_snr_db": 9.48,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "b01f95ec678c7d80c2023e551a68a3f17ff423a49d0470258a43c43a160d522c"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "cgSgspJ2msm6clMCkdW9",
+    "voice_name": "Jessica",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Jessica",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.615,
+      "similarity_boost": 0.75,
+      "speed": 1.119,
+      "atempo": 0.711
+    },
+    "capabilities": [
+      "long_horizon"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

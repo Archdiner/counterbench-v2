@@ -1,0 +1,100 @@
+{
+  "task_id": "h070-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "large",
+        "oat"
+      ]
+    },
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "hot",
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "iced",
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "less_sugar",
+        "small"
+      ]
+    },
+    {
+      "sku_id": "mango_matcha",
+      "qty": 1,
+      "mods": [
+        "large"
+      ]
+    },
+    {
+      "sku_id": "iced_shaken_espresso",
+      "qty": 2,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 11.41,
+    "speaker_count": 1,
+    "speech_end_ms": 27920,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "team-order-temp-edit",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "h070-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 11.41,
+      "achieved_premix_snr_db": 11.41,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "384d019f243780746845fd1314e5d6181de442d45a809ec404ccda69ac3ccd44"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "XrExE9yKIg1WjnnlVkGX",
+    "voice_name": "Matilda",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Matilda",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.568,
+      "similarity_boost": 0.75,
+      "speed": 0.938,
+      "atempo": 0.783
+    },
+    "capabilities": [
+      "long_horizon"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

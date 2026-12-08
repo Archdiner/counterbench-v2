@@ -1,0 +1,72 @@
+{
+  "task_id": "h063-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "just_cheese"
+      ]
+    },
+    {
+      "sku_id": "triple_smash",
+      "qty": 1,
+      "mods": [
+        "no_onions",
+        "no_pickles"
+      ]
+    },
+    {
+      "sku_id": "fries",
+      "qty": 3,
+      "mods": []
+    },
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 27740,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "scratch-swap-edit",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "dYonefphxHWdJCPapWN0",
+    "voice_name": "Suri",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "madurai",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Suri",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.648,
+      "similarity_boost": 0.75,
+      "speed": 0.994,
+      "atempo": 0.649
+    },
+    "capabilities": [
+      "long_horizon"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "task_id": "h072-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "large",
+        "oat"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "large",
+        "less_sugar"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "adeni_chai",
+      "qty": 2,
+      "mods": [
+        "hot",
+        "small"
+      ]
+    },
+    {
+      "sku_id": "iced_shaken_espresso",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "large",
+        "less_ice"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 8.34,
+    "speaker_count": 1,
+    "speech_end_ms": 27640,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "three-way-split",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "h072-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_30_01lc020w.wav",
+      "target_snr_db": 8.34,
+      "achieved_snr_db": 8.34,
+      "wav_sha256": "8db101c046222f7fd6beb580885a7eda6749a73a9d784c9fe00b2be1a2901e03"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "voice_name": "George",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "George",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "speed": 0.981,
+      "atempo": 0.783
+    },
+    "capabilities": [
+      "long_horizon"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "task_id": "h051-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "large",
+        "oat"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "large",
+        "oat"
+      ]
+    }
+  ],
+  "expected_flags": [
+    "clarification:ambiguous_target"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 11.23,
+    "speaker_count": 1,
+    "speech_end_ms": 2340,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "edit-two-match",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "h051-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_14_01aa0109.wav",
+      "target_snr_db": 11.23,
+      "achieved_snr_db": 11.23,
+      "wav_sha256": "2317bdf22b2ffc1d0d91e34e3065f7e3cf7d161541dfc1c49e33eb94206a95e7"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
+    "voice_name": "Roger",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Roger",
+    "voice_fallback": false,
+    "verify_attempts": 2,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.575,
+      "similarity_boost": 0.75,
+      "speed": 1.009
+    },
+    "capabilities": [
+      "ambiguous_target"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

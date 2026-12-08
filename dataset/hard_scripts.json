@@ -509,7 +509,7 @@
    "regime": "r3",
    "event_tag": "stateful-edit",
    "subtype": "absolute",
-   "utterance": "hmm, make that two matchas total",
+   "utterance": "hmm, make that two matcha lattes total",
    "initial_state": [
     {
      "sku_id": "matcha_latte",
@@ -1948,7 +1948,7 @@
    "regime": "r2",
    "event_tag": "clean-base",
    "subtype": "scratch-swap-edit",
-   "utterance": "hey okay \u2014 can I get a double smash plain \u2014 sorry, ordering for like five people here \u2014, just cheese \u2014 a triple smash with no onions and no pickles, two fries, a loaded fries \u2014 wait, actually, hold the loaded fries, just make it three regular fries \u2014 and one more double, normal this time, that's all",
+   "utterance": "hey okay \u2014 can I get a double smash plain, sorry, ordering for like five people here, just cheese \u2014 a triple smash with no onions and no pickles, two fries, a loaded fries \u2014 wait, actually, hold the loaded fries, just make it three regular fries \u2014 and one more double, normal this time, that's all",
    "initial_state": [],
    "expected_state": [
     {
@@ -2099,7 +2099,7 @@
    "regime": "r0",
    "event_tag": "clean-base",
    "subtype": "six-item-dense",
-   "utterance": "okay, big coffee run \u2014 two large matcha lattes with oat \u2014 let me make sure I got this right \u2014, one half sweet \u2014 a medium adeni chai \u2014 hmm, make the chai hot, and add a small one iced as well \u2014 an iced shaken espresso \u2014 actually two of those \u2014 and a large strawberry matcha with light ice, and that's everything",
+   "utterance": "okay, big coffee run \u2014 two large matcha lattes with oat, let me make sure I got this right, one half sweet \u2014 a medium adeni chai \u2014 hmm, make the chai hot, and add a small one iced as well \u2014 an iced shaken espresso \u2014 actually two of those \u2014 and a large strawberry matcha with light ice, and that's everything",
    "initial_state": [],
    "expected_state": [
     {
@@ -2162,7 +2162,7 @@
    "regime": "r1",
    "event_tag": "clean-base",
    "subtype": "scratch-plus-revise",
-   "utterance": "hey \u2014 double smash, no onions \u2014 sorry, they're texting me changes as I go \u2014 \u2014 another double, plain \u2014 a triple with everything \u2014 two fries \u2014 hmm, wait, scratch the triple entirely \u2014 and a loaded fries, and actually can you make one of those fries a large \u2014 sorry, we don't do sizes on fries, do we \u2014 okay just three fries total then, plus the two burgers",
+   "utterance": "hey \u2014 double smash, no onions, sorry, they're texting me changes as I go \u2014 another double, plain \u2014 a triple with everything \u2014 two fries \u2014 hmm, wait, scratch the triple entirely \u2014 and a loaded fries, and actually can you make one of those fries a large \u2014 sorry, we don't do sizes on fries, do we \u2014 okay just three fries total then, plus the two burgers",
    "initial_state": [],
    "expected_state": [
     {
@@ -2203,7 +2203,7 @@
    "regime": "r2",
    "event_tag": "clean-base",
    "subtype": "reading-texts",
-   "utterance": "hi \u2014 one sec, reading their texts \u2014 okay: medium matcha latte, oat milk, light ice \u2014 hold on, scrolling up \u2014 \u2014 large adeni chai, hot \u2014 two small strawberry matchas \u2014 hmm, one of those with half sweet \u2014 an iced shaken espresso \u2014 wait, two espressos actually \u2014 and a large mango matcha, and that's it, thanks",
+   "utterance": "hi \u2014 one sec, reading their texts \u2014 okay: medium matcha latte, oat milk, light ice, hold on, scrolling up \u2014 large adeni chai, hot \u2014 two small strawberry matchas \u2014 hmm, one of those with half sweet \u2014 an iced shaken espresso \u2014 wait, two espressos actually \u2014 and a large mango matcha, and that's it, thanks",
    "initial_state": [],
    "expected_state": [
     {
@@ -2264,7 +2264,7 @@
    "regime": "r3",
    "event_tag": "clean-base",
    "subtype": "family-order-revise",
-   "utterance": "okay family order \u2014 two doubles with no onions for the kids \u2014 they've been arguing about this all morning \u2014 \u2014 one triple with the works for me \u2014 a plain double, just cheese, for my wife \u2014 three fries \u2014 hmm, make that four fries \u2014 and two loaded fries, and actually scratch one of the kids' doubles, they can share, and that's it",
+   "utterance": "okay family order \u2014 two doubles with no onions for the kids, they've been arguing about this all morning \u2014 one triple with the works for me \u2014 a plain double, just cheese, for my wife \u2014 three fries \u2014 hmm, make that four fries \u2014 and two loaded fries, and actually scratch one of the kids' doubles, they can share, and that's it",
    "initial_state": [],
    "expected_state": [
     {
@@ -2373,7 +2373,7 @@
    "regime": "r0",
    "event_tag": "clean-base",
    "subtype": "downgrade-edit",
-   "utterance": "alright \u2014 a double smash with everything \u2014 hmm, let me think \u2014 \u2014 two plain doubles \u2014 a triple no pickles \u2014 two loaded fries \u2014 hmm, actually, one loaded fries is enough \u2014 and three fries \u2014 wait, make the triple a double instead, same mods \u2014 and that's everything, thanks",
+   "utterance": "alright \u2014 a double smash with everything, hmm, let me think \u2014 two plain doubles \u2014 a triple no pickles \u2014 two loaded fries \u2014 hmm, actually, one loaded fries is enough \u2014 and three fries \u2014 wait, make the triple a double instead, same mods \u2014 and that's everything, thanks",
    "initial_state": [],
    "expected_state": [
     {
@@ -2421,7 +2421,7 @@
    "regime": "r1",
    "event_tag": "clean-base",
    "subtype": "three-way-split",
-   "utterance": "okay last-minute run \u2014 three large matcha lattes \u2014 yeah, three, it's that kind of morning \u2014 \u2014 one with oat, one half sweet, one normal \u2014 two adeni chais, small, hot \u2014 hmm, make one of the matchas a medium instead \u2014 an iced shaken espresso \u2014 and a large strawberry matcha with light ice, thanks",
+   "utterance": "okay last-minute run \u2014 three large matcha lattes \u2014 yeah, three, it's that kind of morning \u2014 one with oat, one half sweet, one normal \u2014 two adeni chais, small, hot \u2014 hmm, make one of the matchas a medium instead \u2014 an iced shaken espresso \u2014 and a large strawberry matcha with light ice, thanks",
    "initial_state": [],
    "expected_state": [
     {

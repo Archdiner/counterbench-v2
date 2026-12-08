@@ -1,0 +1,69 @@
+{
+  "task_id": "h056-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 2,
+      "mods": [
+        "no_onions"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "no_onions"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 10.42,
+    "speaker_count": 1,
+    "speech_end_ms": 1460,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "control-identical-rows",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "h056-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_31_01ma0104.wav",
+      "target_snr_db": 10.42,
+      "achieved_snr_db": 10.42,
+      "wav_sha256": "ef0634cd5f8c6ff6158106e83fca6dff0ee124560df0490d0136abb3487858a6"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Tj0qZXxb7mncl9FbsePr",
+    "voice_name": "Jin",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "seoul",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Jin",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.636,
+      "similarity_boost": 0.75,
+      "speed": 1.113
+    },
+    "capabilities": [
+      "ambiguous_target"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

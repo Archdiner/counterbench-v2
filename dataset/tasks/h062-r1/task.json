@@ -1,0 +1,92 @@
+{
+  "task_id": "h062-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 2,
+      "mods": [
+        "medium",
+        "oat"
+      ]
+    },
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "large",
+        "less_sugar"
+      ]
+    },
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "hot",
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "mango_matcha",
+      "qty": 1,
+      "mods": [
+        "large",
+        "less_ice"
+      ]
+    },
+    {
+      "sku_id": "iced_shaken_espresso",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 8.81,
+    "speaker_count": 1,
+    "speech_end_ms": 27800,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "five-item-edit",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "h062-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_33_01na010p.wav",
+      "target_snr_db": 8.81,
+      "achieved_snr_db": 8.81,
+      "wav_sha256": "480c79c0721f8278c148be72c03fb7446e23a846e3ed321d6993b8e883197e5d"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "dYonefphxHWdJCPapWN0",
+    "voice_name": "Suri",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "madurai",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Suri",
+    "voice_fallback": false,
+    "verify_attempts": 2,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.72,
+      "similarity_boost": 0.75,
+      "speed": 1.031,
+      "atempo": 0.811
+    },
+    "capabilities": [
+      "long_horizon"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}

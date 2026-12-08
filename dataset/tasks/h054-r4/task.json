@@ -1,0 +1,84 @@
+{
+  "task_id": "h054-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    },
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "large"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 11.1,
+    "speaker_count": 1,
+    "speech_end_ms": 1860,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "control-unique-edit",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "h054-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 11.1,
+      "achieved_premix_snr_db": 11.1,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "a72ac7761b54446fd6c0141409c5013dc30922884eb2057927199495fa260aed"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+    "voice_name": "Alice",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Alice",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.454,
+      "similarity_boost": 0.75,
+      "speed": 0.95
+    },
+    "capabilities": [
+      "ambiguous_target"
+    ],
+    "compound": false,
+    "split": "isolated-hard-v1"
+  }
+}
