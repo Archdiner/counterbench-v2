@@ -1,0 +1,223 @@
+"""CounterBench v2 — reusable OpenAI-compatible audio adapter.
+
+For any server that speaks the OpenAI chat-completions audio contract —
+self-hosted vLLM on Akash, together/fireworks hosted endpoints, or future
+open weight runs. Same native_prompt() + 5-tool schema as gpt-audio-1.5.
+
+  python3 adapters/open_audio.py --base-url http://host:8000/v1 \
+      --model liquid/LFM3-Audio-2B --name lfm3-audio-2b --tasks all
+
+  # models without native tools support in vLLM:
+  python3 adapters/open_audio.py ... --text-tool-fallback
+
+  # self-hosted cost accounting (lease rate at deploy time):
+  python3 adapters/open_audio.py ... --gpu-hourly-usd 0.74
+
+Cost: hosted pricing keys rarely exist for open models — when
+--gpu-hourly-usd is passed, the adapter measures wall-clock inference
+time per clip and writes cost_override_usd into usage so regrade.py
+computes $/1k verified orders honestly. Otherwise cost is n/a.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from cart import Cart, ToolError  # noqa: E402
+from schemas import (OutcomeType, RawCall, Trace, TraceEvent, TraceHeader,  # noqa: E402
+                     dump_trace, load_menu, load_task)
+from adapters.inkling_batch import native_prompt, PROMPT, tool_schemas, audio_duration_ms  # noqa: E402
+from adapters.keys import resolve_key  # noqa: E402
+
+
+def parse_text_tool_calls(raw: str) -> tuple[list, str | None]:
+    """--text-tool-fallback path: model emits the tool calls as a JSON array
+    in content (the base PROMPT contract). Tolerates markdown fences and
+    leading/trailing prose around the array."""
+    raw = raw.strip()
+    if raw.startswith("```"):
+        raw = raw.split("```")[1]
+        if raw.startswith("json"):
+            raw = raw[4:]
+    try:
+        if "[" in raw and "]" in raw:
+            calls = json.loads(raw[raw.index("["): raw.rindex("]") + 1])
+            if isinstance(calls, list):
+                return calls, None
+    except (ValueError, IndexError):
+        pass
+    return [], f"response not a JSON array; raw={raw[:200]}"
+
+
+def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
+             sysid: str, text_fallback: bool, gpu_hourly: float | None) -> Trace:
+    initial_json = json.dumps([l.model_dump() for l in task.initial_state])
+    base = PROMPT.replace("{menu_json}", menu.model_dump_json()) \
+                 .replace("{initial_json}", initial_json)
+    # native-tools models get the rewritten prompt + real tool schemas;
+    # fallback models get the original text-JSON contract verbatim
+    prompt = base if text_fallback else native_prompt(base)
+    wav = base64.b64encode(audio_path.read_bytes()).decode()
+    dur_ms = audio_duration_ms(audio_path)
+
+    t0 = time.monotonic()
+    kwargs = dict(model=model, max_tokens=8000, temperature=0,
+                  messages=[{"role": "user", "content": [
+                      {"type": "text", "text": prompt},
+                      {"type": "input_audio", "input_audio": {"data": wav, "format": "wav"}},
+                  ]}])
+    if not text_fallback:
+        kwargs["tools"] = tool_schemas()
+    try:
+        r = client.chat.completions.create(**kwargs)
+    except Exception as e:
+        # surface the provider error INSIDE the trace rather than crashing
+        # the sweep — a 400 on one clip must not kill 200 others
+        err = str(e)[:300]
+        emit_ms = int(dur_ms + (time.monotonic() - t0) * 1000)
+        return Trace(header=TraceHeader(
+            task_id=task.task_id, system_id=sysid, trial_idx=trial,
+            t_start_ms=0, t_audio_end_ms=int(dur_ms),
+            speech_end_ms=task.metadata.speech_end_ms, stop_reason="error",
+            usage={"temperature": 0, "mode": "batch", "api_error": err},
+        ), events=[TraceEvent(
+            t_emit_ms=emit_ms, audio_cursor_ms=int(dur_ms),
+            outcome_type=OutcomeType.parse_error, raw_call=None,
+            state_after=list(task.initial_state), parse_error=f"api error: {err}")])
+
+    inference_secs = time.monotonic() - t0
+    emit_ms = int(dur_ms + inference_secs * 1000)
+
+    msg = r.choices[0].message
+    calls, note = [], None
+    if not text_fallback and msg.tool_calls:
+        for tc in msg.tool_calls:
+            try:
+                calls.append({"name": tc.function.name,
+                              "args": json.loads(tc.function.arguments or "{}")})
+            except json.JSONDecodeError as e:
+                note = f"bad tool args json: {e}"
+    else:
+        # fallback mode always parses text; native mode falls back to it
+        # when a model ignores the tools kwarg entirely
+        calls, note = parse_text_tool_calls(msg.content or "")
+        if not text_fallback and calls:
+            note = (note or "") + " [native model emitted text-json anyway]"
+
+    cart = Cart(task.initial_state)
+    events: list[TraceEvent] = []
+    if note and not calls and "api error" not in (note or ""):
+        events.append(TraceEvent(
+            t_emit_ms=emit_ms, audio_cursor_ms=int(dur_ms),
+            outcome_type=OutcomeType.parse_error, raw_call=None,
+            state_after=list(cart.lines), parse_error=note))
+    for c in calls:
+        name, args = (c or {}).get("name", ""), (c or {}).get("args", {}) or {}
+        rc = RawCall(name=name, args=args)
+        err = None
+        try:
+            ot = cart.apply(menu, name, args)
+        except (ToolError, TypeError) as e:
+            ot, err = OutcomeType.parse_error, str(e)
+        events.append(TraceEvent(
+            t_emit_ms=emit_ms, audio_cursor_ms=int(dur_ms), outcome_type=ot,
+            raw_call=rc, state_after=cart.snapshot(), parse_error=err))
+    if not events:
+        events.append(TraceEvent(
+            t_emit_ms=emit_ms, audio_cursor_ms=int(dur_ms),
+            outcome_type=OutcomeType.empty_noop, raw_call=None,
+            state_after=list(cart.lines), parse_error=None))
+
+    u = r.usage
+    usage = {"temperature": 0, "mode": "batch", "model": model,
+             "resolved_model": getattr(r, "model", model),
+             "inference_seconds": round(inference_secs, 2),
+             "cost_components": {sysid: {
+                 "input_tokens": getattr(u, "prompt_tokens", 0) if u else 0,
+                 "output_tokens": getattr(u, "completion_tokens", 0) if u else 0}},
+             "telemetry_note": "open-compatible batch; tokens logged but typically "
+                               "unpriced — use --gpu-hourly-usd for self-hosted cost"}
+    if gpu_hourly is not None:
+        # honest self-hosted cost: wall-clock inference seconds at lease rate.
+        # NOTE this lower-bounds true cost — no idle-time between clips counted
+        usage["cost_override_usd"] = round(inference_secs / 3600 * gpu_hourly, 8)
+        usage["cost_basis"] = f"inference wall-clock at ${gpu_hourly}/gpu-hr"
+    return Trace(header=TraceHeader(
+        task_id=task.task_id, system_id=sysid, trial_idx=trial,
+        t_start_ms=0, t_audio_end_ms=int(dur_ms),
+        speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
+        usage=usage,
+    ), events=events)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base-url", required=True)
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--name", required=True, help="trace dir suffix, e.g. lfm3-audio-2b")
+    ap.add_argument("--api-key-env", default="",
+                    help="env var holding the key; empty = no auth header (self-hosted)")
+    ap.add_argument("--text-tool-fallback", action="store_true",
+                    help="model lacks native tools support — use text-JSON contract")
+    ap.add_argument("--gpu-hourly-usd", type=float, default=None,
+                    help="self-hosted lease rate for honest cost accounting")
+    ap.add_argument("--dataset", type=Path, default=Path("dataset"))
+    ap.add_argument("--tasks", default="all")
+    ap.add_argument("--trials", type=int, default=1)
+    ap.add_argument("--out", type=Path, default=Path("traces"))
+    ap.add_argument("--workers", type=int, default=4)
+    args = ap.parse_args()
+
+    import openai
+    key = resolve_key(args.api_key_env) if args.api_key_env else None
+    if args.api_key_env and not key:
+        print(f"missing {args.api_key_env}")
+        return 1
+    client = openai.OpenAI(base_url=args.base_url, api_key=key or "none",
+                           timeout=600, max_retries=2)
+
+    menus = {p.stem: load_menu(p) for p in (args.dataset / "menus").glob("*.json")}
+    task_dirs = sorted((args.dataset / "tasks").glob("*/"))
+    if args.tasks != "all":
+        wanted = set(args.tasks.split(","))
+        task_dirs = [d for d in task_dirs if d.name in wanted]
+
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = []
+    for d in task_dirs:
+        task = load_task(d / "task.json")
+        for trial in range(args.trials):
+            jobs.append((task, menus[task.menu_id], d / task.audio_path, trial))
+
+    sysid = f"openaudio-{args.name}"
+    outdir = args.out / sysid
+    outdir.mkdir(parents=True, exist_ok=True)
+    done = errs = 0
+
+    def one(job):
+        nonlocal done, errs
+        task, menu, audio, trial = job
+        try:
+            tr = run_task(client, args.model, task, menu, audio, trial,
+                          sysid, args.text_tool_fallback, args.gpu_hourly_usd)
+            dump_trace(tr, outdir / f"{task.task_id}-t{trial}.jsonl")
+            done += 1
+        except Exception as e:
+            errs += 1
+            print(f"ERROR {task.task_id}: {e}", file=sys.stderr)
+
+    with ThreadPoolExecutor(args.workers) as ex:
+        list(ex.map(one, jobs))
+    print(f"done: {done} ok, {errs} errors -> {outdir}")
+    return 0 if errs == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

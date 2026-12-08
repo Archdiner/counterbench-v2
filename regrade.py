@@ -141,6 +141,11 @@ def load_pricing() -> dict:
 def trace_cost(usage: dict, pricing: dict) -> float | None:
     """Cost of one trace from usage.cost_components against pricing.json.
     None when any component is unknown/unpriced — n/a, never zero."""
+    # self-hosted/lease accounting: adapter pre-computed the honest cost
+    # (e.g. inference wall-clock at a negotiated gpu-hourly rate that has
+    # no static pricing.json entry)
+    if (usage or {}).get('cost_override_usd') is not None:
+        return usage['cost_override_usd']
     comps = (usage or {}).get('cost_components')
     if not comps:
         return None
