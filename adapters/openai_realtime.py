@@ -92,7 +92,7 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
         task_id=task.task_id, system_id="openai-audio-batch", trial_idx=trial,
         t_start_ms=0, t_audio_end_ms=int(dur_ms),
         speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
-        usage={"temperature": 0, "mode": "batch", "model": MODEL,
+        usage={"temperature": 0, "mode": "batch", "model": MODEL, "resolved_model": getattr(r, "model", MODEL),
                "cost_components": {"openai_gpt-4o": {
                    "input_tokens": u.prompt_tokens if u else 0,
                    "output_tokens": u.completion_tokens if u else 0}},

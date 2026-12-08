@@ -76,6 +76,7 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
         messages=[{"role": "system", "content": prompt},
                   {"role": "user", "content":
                    f"Customer audio transcript (verbatim, may contain recognition errors):\n{transcript}"}])
+    resolved_llm = getattr(r, "model", llm)
     llm_secs = time.monotonic() - t0
     emit_ms = int(dur_ms + (stt_secs + llm_secs) * 1000)
 
@@ -124,6 +125,7 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
         usage={"temperature": 0, "mode": "batch",
                "stt_transcript": transcript,
                "stt_seconds": round(stt_secs, 2), "llm_seconds": round(llm_secs, 2),
+               "resolved_models": {"stt": "deepgram_nova-3 (no keyterms)", "llm": resolved_llm},
                "cost_components": {
                    price_key: {"audio_seconds": dur_ms / 1000},
                    llm_key: {"input_tokens": u.prompt_tokens if u else 0,

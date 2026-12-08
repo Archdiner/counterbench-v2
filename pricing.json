@@ -1,12 +1,43 @@
 {
-  "version": "2026-07-15",
-  "note": "Public list prices, verify before publishing. Components are keyed by the exact names adapters log in trace usage.cost_components. Unknown/null rate => cost n/a, never zero.",
-  "components": {
-    "deepgram_nova3_stt": {"type": "per_audio_minute", "rate": 0.0066, "source": "deepgram.com nova-3 batch list"},
-    "elevenlabs_scribe_v2": {"type": "per_audio_minute", "rate": 0.00333, "source": "elevenlabs.io $0.20/hr"},
-    "openai_gpt-4o-mini": {"type": "tokens", "input_per_1m": 0.15, "output_per_1m": 0.60},
-    "openai_gpt-4o": {"type": "tokens", "input_per_1m": 2.50, "output_per_1m": 10.00},
-    "gemini-2.5-flash": {"type": "tokens_split_audio", "text_input_per_1m": 0.30, "audio_input_per_1m": 1.00, "output_per_1m": 2.50, "source": "ai.google.dev pricing"},
-    "tinker_inkling": {"type": "unknown", "note": "no public Tinker inference pricing — cost reports n/a"}
+ "version": "2026-07-15",
+ "note": "Public list prices, verify before publishing. Components are keyed by the exact names adapters log in trace usage.cost_components. Unknown/null rate => cost n/a, never zero.",
+ "components": {
+  "deepgram_nova3_stt": {
+   "type": "per_audio_minute",
+   "rate": 0.0066,
+   "source": "deepgram.com nova-3 batch list"
+  },
+  "elevenlabs_scribe_v2": {
+   "type": "per_audio_minute",
+   "rate": 0.00333,
+   "source": "elevenlabs.io $0.20/hr"
+  },
+  "openai_gpt-4o-mini": {
+   "type": "tokens",
+   "input_per_1m": 0.15,
+   "output_per_1m": 0.6
+  },
+  "openai_gpt-4o": {
+   "type": "tokens",
+   "input_per_1m": 2.5,
+   "output_per_1m": 10.0
+  },
+  "gemini-2.5-flash": {
+   "type": "tokens_split_audio",
+   "text_input_per_1m": 0.3,
+   "audio_input_per_1m": 1.0,
+   "output_per_1m": 2.5,
+   "source": "ai.google.dev pricing"
+  },
+  "tinker_inkling": {
+   "type": "unknown",
+   "note": "no public Tinker inference pricing \u2014 cost reports n/a"
+  },
+  "openai_gpt-4.1-mini": {
+   "type": "tokens",
+   "input_per_1m": 0.4,
+   "output_per_1m": 1.6,
+   "source": "openai.com gpt-4.1-mini list"
   }
+ }
 }

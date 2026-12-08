@@ -15,11 +15,12 @@
     }
   ],
   "expected_flags": [],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r2-heavy-floor",
     "snr_db": 3.86,
     "speaker_count": 1,
-    "speech_end_ms": 4059,
+    "speech_end_ms": 4180,
     "event_tags": [
       "mod-binding"
     ],
@@ -29,10 +30,10 @@
       "regime": "r2",
       "master": "s03-r0",
       "seed": 0,
-      "bed": "demand_dkitchen",
+      "bed": "demand_pcafeter",
       "target_snr_db": 3.86,
       "achieved_snr_db": 3.86,
-      "wav_sha256": "c2ec9f6c5899d0f5fd109836d4ab8e7b26d1dd0ec04e8977e437d3d46001197c"
+      "wav_sha256": "fe0b2e2498206269e7e5714454d070ef7a4859b0318e9b684479d9d96a4690ec"
     }
   }
 }

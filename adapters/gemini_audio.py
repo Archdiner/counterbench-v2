@@ -145,7 +145,7 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
         task_id=task.task_id, system_id="gemini-audio", trial_idx=trial,
         t_start_ms=0, t_audio_end_ms=int(dur_ms),
         speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
-        usage={"temperature": 0, "mode": "batch",
+        usage={"temperature": 0, "model": MODEL, "mode": "batch",
                "cost_components": {"gemini-2.5-flash": {
                    "text_input_tokens": text_in, "audio_input_tokens": audio_in,
                    "output_tokens": out_tok}},

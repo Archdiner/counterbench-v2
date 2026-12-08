@@ -22,10 +22,10 @@
       "regime": "r2",
       "master": "s09-r0",
       "seed": 0,
-      "bed": "demand_dkitchen",
+      "bed": "demand_pcafeter",
       "target_snr_db": 3.71,
       "achieved_snr_db": 3.71,
-      "wav_sha256": "a9f55168e03055cf27e15d4aba78052f2ea93c12148b08e466d4e055eb50065f"
+      "wav_sha256": "d2fa0e0d29bf6223a3010c2a4844f0922ab32cb04992e154fc17aec3723543d8"
     }
   }
 }

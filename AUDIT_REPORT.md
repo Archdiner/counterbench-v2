@@ -209,90 +209,107 @@ lower bound. SNR estimates are loudness-range proxies, not calibrated dB.
 5. **Fill volume**: approve the n=40/bucket composition in SCENARIOS.md §3
    (≈200 clips) before recording effort starts.
 
-## §9 Frontier metagrader + cost-to-outcome sweep (2026-01)
+## §9 Frontier metagrader + cost-to-outcome sweep (2026-12)
 
 Four systems, same 50 spine cells, same 5-tool contract, same grader.
 Fixture-origin numbers — calibration data, not publishable benchmark headlines.
+R2 bed = DEMAND PCAFETER (dense continuous walla, 5.0dB frame spread;
+replaced spiky DKITCHEN after frame-SNR analysis showed intermittent masking).
+
+### Exact-match matrix (% per regime, trial-0)
 
 ```
-system                        r0  r1  r2  r3  r4   all   p50ms   $/1kord  copout  guess
-────────────────────────────────────────────────────────────────────────────────────────
-openai-audio-batch            80  80  80  70  80   78    2108    $4.18    1/50    1
-inkling-batch (LFM2-Audio)    90  60 100  50  80   76    3572    n/a      7/50    0
-cascade (deepgram+gpt-4o)     70  80  60  50  40   60    2516    $6.11    9/50    1
-gemini-audio                  60  50  60  50  50   54    1906    $1.09    1/50    6
+system (snapshots)                                    r0  r1  r2  r3  r4   all
+──────────────────────────────────────────────────────────────────────────────────
+openai-audio-batch   gpt-audio-2025-08-28             80  80  80  70  80   78
+inkling-batch        LFM2-Audio-1.5B (Tinker, t=0)    90  60  60  50  80   68
+cascade              deepgram nova-3 (no keyterms)    70  80  60  50  40   60
+                     + gpt-4o-2024-08-06
+gemini-audio         gemini-2.5-flash                 60  50  40  50  50   50
 ```
 
-Cost = total API spend / verified exact orders x 1000, spine trial-0,
-`pricing.json` rates (batch-scale). Inkling/Tinker unpriced -> n/a, never $0.
-
-### Paired McNemar (cell-level exact, trial-0)
+### Economics + behavior (copout over 30 orderable cells, guess over 15 unorderable)
 
 ```
-pair                              disc    p        reading
-──────────────────────────────────────────────────────────────
-openai vs gemini                  14v2    0.004 ** decisive
-openai vs cascade                 11v2    0.022 ** decisive
-inkling vs gemini                 18v7    0.043 ** significant
-inkling vs cascade                13v5    0.096    trend
-inkling vs openai                  7v8    1.000    indistinguishable
-cascade vs gemini                  9v6    0.607    indistinguishable
+system              p50ms   $/1kord   copout    guess
+────────────────────────────────────────────────────────
+openai-audio-batch  2108    $4.18     0/30      1/15
+inkling-batch       3582    n/a       8/30      0/15
+cascade             2516    $6.09     9/30      1/15
+gemini-audio        1928    $1.18     1/30      7/15
 ```
 
-### Cost-to-outcome reading
+Inkling/Tinker unpriced -> n/a, never $0.
+
+### Cost-to-outcome frontier (x ascending in $/1k)
 
 ```
-reliability
-   78 ┤                                    ● openai $4.18
-   76 ┤                              ● inkling (unpriced)
-   60 ┤          ● cascade $6.11 ◄ dominated: worse AND costlier than openai
-   54 ┤   ● gemini $1.09
-      └──────────────────────────────────────────────
-          cheap ◄──────────── $/1k verified orders ─────► costly
+exact
+ 78 ┤                    ● openai $4.18 ◄ dominates
+ 68 ┤             (inkling unpriced)
+ 60 ┤                             ● cascade $6.09 ◄ dominated
+ 50 ┤  ● gemini $1.18
+    └──────────────────────────────────────────────► $/1k verified orders
+      $1.18        $4.18        $6.09
 ```
 
-- gemini is cheapest per verified order but guesses most (6 vs <=1):
-  noise-corrupted orders are worse than refused orders for a kitchen.
-- openai-audio dominates the frontier: best reliability, mid cost,
-  near-zero cop-outs.
-- the cascade is dominated — worse than openai on 4 of 5 regimes at
-  higher cost. Model-swappability argument in one row.
-- gemini free-tier quota forced retry-with-backoff; rerun cost figures
-  use paid-tier rates for comparability.
-
-### Metagrader autopsy — what the frontier systems caught in US
-
-Before scaling fill, every frontier/gold disagreement was audited as a
-benchmark bug first. Two were fixture bugs, now fixed + regression-locked:
+### Paired McNemar (trial-0, cell-level)
 
 ```
-s09-r0   "a matcha" in Kathy voice -> TWO independent STT systems hear
-         "wrapped up"/"a matchup". Unintelligible master, not a model
-         failure. Re-voiced (Samantha); scenarios/verify_masters.py now
-         STT-verifies every master before stamping. SCENARIOS.md step 2.
-s07-r0   gold said unavailable:milkshake but customer says "chocolate
-         milkshake" — gold violated its own item-phrase-as-spoken rule.
-         Fixed at spine source.
-s09-r0   spine.py gold regressed to clarification:item during re-voice;
-         minimal unblock for ALL matchas is item+size (size required).
-         Fixed at source — lesson: gold lives in spine.py, task.json is
-         derived. Never patch task.json alone.
+openai vs gemini    14v2  p=0.004 **   openai vs cascade  11v2  p=0.022 **
+inkling vs gemini   18v7  p=0.043 **   inkling vs openai   7v8  p=1.000
+inkling vs cascade  13v5  p=0.096      cascade vs gemini   9v6  p=0.607
 ```
 
-Genuine model findings (kept as scored failures, not fixtures):
+### R2 noise density fix (item 1)
 
 ```
-rollback double-add   gemini+cascade s04: emit BOTH original and
-                      correction items — the canonical rollback failure
-phantom ordering      gemini s10: orders a double smash on a negative-
-                      control menu question (guessing_rate catches it)
-flag arg typo         gemini s07: raw_phase vs raw_phrase — sloppy tool
-                      use, correctly graded as failure
+before   dkitchen spiky: frame-RMS p10-p90 spread 10.6dB, density 0.87
+         inkling scored 100 on r2 > 90 on r0 — inverted ladder
+after    pcafeter dense: spread 5.0dB, density 0.99
+         rendered clips: 0ms unmasked stretch in speech window
+         inkling r2 100 -> 60, gemini 60 -> 40 — ladder restored
+openai flat 80 across r0-r2: genuine robustness finding, not noise flaw
+         (copout 0/30 — it simply doesn't bail)
 ```
+
+### Cascade r0 autopsy (item 3) — all 3 failures classified
+
+```
+s04  STT partial: "make that a double" -> "Maybe it'll double" (garbled
+     rollback cue) THEN gpt-4o added both items = mixed STT+LLM failure
+s08  transcript PERFECT; gpt-4o both requested size clarification AND
+     added the item = pure LLM tool-calling error
+s09  transcript PERFECT; asked size only, not item+size = pure LLM
+     incomplete-clarification error
+```
+
+Deepgram nova-3 without keyterms is NOT the bottleneck on clean audio:
+2/3 failures are gpt-4o's. Swapping the cascade LLM to gpt-4.1-mini
+($0.40/1M vs $2.50/1M input): r0 6/10 vs 4o's 7/10 — fixed s04+s08 but
+NEW failures (s07 dropped flag_unavailable, s10 echoed a menu question
+back as clarification). Cheaper, not stronger; gpt-4o stays the cascade
+baseline. Adapter now parameterizable: `--llm` flag, priced in
+pricing.json.
+
+### Metagrader autopsy — fixture bugs the frontier systems caught
+
+```
+s09-r0  "a matcha" in Kathy voice -> TWO independent STTs heard
+        "wrapped up". Re-voiced Samantha; verify_masters.py gates all
+        masters now. SCENARIOS.md step 2.
+s07-r0  gold violated item-phrase-as-spoken ("milkshake" vs spoken
+        "chocolate milkshake") — fixed at spine source
+s09-r0  gold regressed during re-voice; minimal unblock item+size —
+        fixed in spine.py. Lesson: task.json is derived, never patch alone
+```
+
+Genuine model failures kept as scored behavior: rollback double-add
+(gemini+cascade both emit original AND correction), gemini phantom
+orders on negative controls (7/15 guessed), raw_phase arg typo.
 
 ### Decision for fill rendering
 
-Frontier agreement is now high enough that remaining ambiguity risk is
-acceptable: render the 150 fill scripts with multi-provider TTS, then
-re-run this 4-system sweep as the metagrader gate before publication.
-
+Frontier agreement high enough; remaining risk acceptable. HOLD for
+human spine masters or multi-provider TTS config before rendering the
+150 fill clips (item 4), then re-run this sweep as the metagrader gate.

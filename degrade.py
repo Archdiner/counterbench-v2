@@ -6,7 +6,8 @@
 Locked recipes (dataset/SCENARIOS.md):
   R0  clean master, untouched (>= 25 dB — the control arm; already built)
   R1  wham_pool scene at 8..12 dB SNR  (busy counter — distinct WHAM babble scene per clip)
-  R2  demand_dkitchen at 0..5 dB SNR  (heavy floor — DOMESTIC kitchen noise:
+  R2  demand_pcafeter at 0..5 dB SNR  (heavy floor — dense cafeteria walla,
+      continuous across frames: 5dB p10-p90 spread vs dkitchen 10.6dB spiky)
       sink/fridge/dishes, not a commercial grill; harsh enough at this SNR,
       labeled accurately here and in LICENSES.md)
   R3  talker_pool clip at 0..6 dB SIR  (crosstalk — distinct v1-tape talker per clip)
@@ -39,7 +40,7 @@ TOL_DB = 1.5
 REGIME_META = {
     "r1": {"bed": "wham_pool", "range": (8.0, 12.0), "kind": "snr",
            "label": "r1-busy-counter"},
-    "r2": {"bed": "demand_dkitchen", "range": (0.0, 5.0), "kind": "snr",
+    "r2": {"bed": "demand_pcafeter", "range": (0.0, 5.0), "kind": "snr",
            "label": "r2-heavy-floor"},
     "r3": {"bed": "talker_pool", "range": (0.0, 6.0), "kind": "sir",
            "label": "r3-crosstalk"},

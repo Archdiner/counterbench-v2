@@ -13,6 +13,7 @@
   "expected_flags": [
     "unavailable:chocolate milkshake"
   ],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r2-heavy-floor",
     "snr_db": 0.0,
@@ -27,10 +28,10 @@
       "regime": "r2",
       "master": "s07-r0",
       "seed": 0,
-      "bed": "demand_dkitchen",
+      "bed": "demand_pcafeter",
       "target_snr_db": 0.0,
       "achieved_snr_db": 0.0,
-      "wav_sha256": "6fe2766c251d2d89de51f82e38706e019724babc0c5328912a7d920c5ee34fea"
+      "wav_sha256": "2e80953d74b5013aec837e08237f4f628ac071c44a44f082da79737467f13b67"
     }
   }
 }

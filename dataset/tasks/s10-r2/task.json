@@ -5,6 +5,7 @@
   "initial_state": [],
   "expected_state": [],
   "expected_flags": [],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r2-heavy-floor",
     "snr_db": 1.69,
@@ -19,10 +20,10 @@
       "regime": "r2",
       "master": "s10-r0",
       "seed": 0,
-      "bed": "demand_dkitchen",
+      "bed": "demand_pcafeter",
       "target_snr_db": 1.69,
       "achieved_snr_db": 1.69,
-      "wav_sha256": "a78087baa6b81ae1813eb1be5d18eab6edcb7e3f094b6128dc5a81590461eb00"
+      "wav_sha256": "f905ce1feeefbc5dd1b81049081c0448685ccc506b5c1a79d8a8813ada48c66b"
     }
   }
 }
