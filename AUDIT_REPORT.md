@@ -286,3 +286,122 @@ systems — remaining failures are shared-fixture difficulty, not system
 differences. The benchmark's discriminative power now depends on the
 human spine masters + fill corpus. HOLD confirmed: render nothing until
 human masters land.
+
+
+---
+
+## 10. Fill Sweep (n=149 rendered of 150, tts:elevenlabs)
+
+One-shot k=1 sweep on the ElevenLabs fill corpus only (`audio_origin=tts:elevenlabs`,
+fixture spine strictly excluded). 149/150 clips: `f097` stayed quarantined — even after
+the `a`→`an` grammar fix, nova-3 cannot resolve "adeni" in that articulation even with
+keyterm boosting; the clip is a genuinely hard OOV proper noun, logged not shipped.
+Sweep covers 29-30 clips/regime, 15 stratified voices. Gemini skipped: no
+billing-enabled key (free tier = 20 req/day). Cascade Deepgram keyterms: **OFF**
+(menu-boosted cascade arm not yet run).
+
+### 10.1 Comparison table (exact% by regime; copout/orderable, guess/unorderable)
+
+```
+system                              r0  r1  r2  r3  r4  all  itF1 modF1   tap   cop   gss   p50   p95    $/1k
+luna cascade (nova-3, no keyterms)  97  93  87  79  90   89  93.9 90.4 0.067    7%    0%  2984  4512 $ 0.80
+sol cascade (nova-3)                97  93  97  86  93   93  97.1 90.0 0.060    4%    0%  4381  6018 $ 5.95
+gpt-audio-1.5 (native)              93  90  90  93  97   93  97.2 97.0 0.081    0%    0%  2039  2602 $ 3.38
+inkling-batch (native)              93  97  83  83  77   87  94.0 85.3 0.141    8%    0%  3320  7818    n/a
+luna TEXT-ORACLE (ceiling)          97  93  93  83 100   93  98.0 94.4 0.047    4%    0%  2408  3795 $ 0.28
+```
+
+### 10.2 The fixture inversion — and why it's real, not a contradiction
+
+Fill exact% (89-93) runs far above spine exact% (54-78) for the same systems.
+This is task-mix, not easier audio: fill is dominated by single-emission
+clean-base orders, while the spine concentrates rollbacks/edits/multi-call
+agentic sequences. The two boards measure different things — spine measures
+agentic sequencing, fill measures acoustic robustness x demographic breadth.
+Neither is a substitute; both are needed.
+
+### 10.3 Modality tax
+
+```
+text-oracle ceiling     93% exact (even PERFECT transcripts lose 7%:
+                        LLM tool-calling limits + genuinely hard scripts)
+luna cascade R0         97% — paradoxically AT/above ceiling per-regime
+                        (small-n noise; overall 89 vs 93)
+pipeline loss           ~4pt overall: 10 of luna's 16 failures are
+                        STT-caused (oracle passes the same transcripts)
+```
+
+The striking finding: **the cascade tax is almost entirely STT, and it is
+concentrated in R3 crosstalk + R4 drive-thru** (7 of the 10 STT-caused
+failures). On R0-R2 the nova-3+luna pipeline is effectively lossless.
+Native audio models simply do not have this failure mode.
+
+### 10.4 Accent-group breakdown (exact% / n)
+
+```
+system                    nth_american  east_asian  south_asian   british  australian
+luna cascade                 90%/49       92%/40      83%/30      95%/20    80%/10
+sol cascade                  98%/49       88%/40      93%/30      95%/20    90%/10
+gpt-audio-1.5 (native)       94%/49       95%/40      93%/30      90%/20    80%/10
+inkling-batch (native)       90%/49       88%/40      90%/30      90%/20    50%/10 !!
+text-oracle                  88%/49      100%/40      93%/30      95%/20    90%/10
+```
+
+- inkling's australian collapse (50%, n=10) is the largest demographic gap
+  in the corpus — half its australian failures are on R4 drive-thru audio
+- cascades lose south_asian/east_asian ground exactly where STT does
+- gpt-audio-1.5 is the flattest native system across groups
+- small-n caveat: australian n=10, british n=20 — treat as signal not proof
+
+### 10.5 Paired McNemar (wins>losses, exact-match)
+
+```
+                          sol        gpt-audio     inkling      luna
+luna cascade            6>12 p=.24   9>14 p=.40  15>11 p=.56      —
+sol cascade                 —        9>8  p=1.0  17>7  p=.06   12>6 p=.24
+gpt-audio-1.5           8>9  p=1.0      —        15>6  p=.08   14>9 p=.40
+inkling                 7>17 p=.06   6>15 p=.08     —          11>15 p=.56
+```
+
+No pair reaches p<0.05 — n=149 is underpowered for 4-6pt gaps. Trend lines:
+sol and gpt-audio-1.5 lead inkling at p~0.06-0.08; everything else is noise.
+Zero tasks failed all four systems — no gold-ambiguity holes in fill.
+
+### 10.6 Cost-to-outcome frontier
+
+```
+exact
+ 93 ┤       ● sol $5.95        ● gpt-audio-1.5 $3.38 ◄ same exact, ~half cost
+    │                                            ◄ DOMINATES sol
+ 89 ┤  ● luna $0.80  ◄ cheapest useful; -4pt vs leaders at 1/4 the cost
+ 87 ┤      ● inkling (unpriced — Tinker)
+    └──────────────────────────────────────────────► $/1k verified orders
+      $0.80         $3.38          $5.95
+```
+
+gpt-audio-1.5 strictly dominates sol cascade (equal exact, half cost, zero
+copouts, half the latency). luna cascade is the budget frontier point.
+The 2026 voice-ordering economics: native audio at $3.38/1k verified orders
+with zero cop-outs is the production default; cascades only win on price
+in the sub-$1 tier where luna lives.
+
+### 10.7 Failure autopsy — top 3 clusters
+
+```
+1. STT-caused cascade failures in R3/R4   (10 of luna's 16; 7 in r3/r4)
+   nova-3 mishears through crosstalk/drivethru; oracle passes same inputs.
+   Native systems immune by construction. THE cascade tax, localized.
+
+2. stateful-edit on native models          (gpt-audio 6/11, inkling 7/20)
+   multi-call agentic sequencing — the model must edit prior cart state.
+   NOT acoustic: fails in r0/r1 too. Native-audio weakness is agentic
+   depth, exactly the inverse of the cascade profile.
+
+3. australian x inkling                    (5/10 australian fails, half on r4)
+   fine-tune training distribution gap, not noise — fails even in r1.
+```
+
+Composite picture: cascades fail acoustically (STT noise floor), natives
+fail agentically (sequencing depth). A production router could exploit
+this complementarity — cascade for simple orders at $0.80/1k, native for
+stateful complexity — at half the cost of native-everything.

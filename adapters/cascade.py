@@ -56,6 +56,7 @@ def stt_deepgram(audio_path: Path, key: str, keyterms: list[str] | None = None) 
 STT = {
     "scribe": ("elevenlabs_scribe_v2", "ELEVENLABS_API_KEY", stt_scribe),
     "deepgram": ("deepgram_nova3_stt", "DEEPGRAM_API_KEY", stt_deepgram),
+    "text": (None, None, None),
 }
 
 
@@ -80,7 +81,7 @@ def parse_text_json_calls(text: str) -> list[dict]:
 
 def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, trial: int, keyterms=None) -> Trace:
     price_key, env_name, fn = STT[stt_name]
-    key = resolve_key(env_name)
+    key = resolve_key(env_name) if env_name else None
     if stt_name != "text" and not key:
         raise SystemExit(f"missing {env_name}")
 
@@ -199,7 +200,7 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
                "stt_seconds": round(stt_secs, 2), "llm_seconds": round(llm_secs, 2),
                "resolved_models": {"stt": "deepgram_nova-3 (keyterms:%d)" % len(keyterms or []) if stt_name == "deepgram" else stt_name, "llm": resolved_llm},
                "cost_components": {
-                   price_key: {"audio_seconds": dur_ms / 1000},
+                   **({price_key: {"audio_seconds": dur_ms / 1000}} if price_key else {}),
                    llm_key: {"input_tokens": (loop_usage["input_tokens"] if use_responses else (u.prompt_tokens if u else 0)),
                              "output_tokens": (loop_usage["output_tokens"] if use_responses else (u.completion_tokens if u else 0))}},
                "telemetry_note": "single-emission batch cascade; transcript logged for audit"},

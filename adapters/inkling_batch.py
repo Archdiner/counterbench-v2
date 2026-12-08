@@ -199,6 +199,7 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--out", type=Path, default=Path("traces"))
     ap.add_argument("--model", default="thinkingmachines/Inkling")
+    ap.add_argument("--workers", type=int, default=1)
     args = ap.parse_args()
 
     # keys: env first, then the v1 .env as a local dev fallback
@@ -223,16 +224,26 @@ def main() -> int:
     outdir = args.out / "inkling-batch"
     outdir.mkdir(parents=True, exist_ok=True)
 
-    for tid in pick:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def do_one(tid):
+        dest = outdir / f"{tid}-t0.jsonl"
+        if dest.exists():
+            return None
         task = tasks[tid]
         menu = load_menu(args.dataset / "menus" / f"{task.menu_id}.json")
         audio = args.dataset / "tasks" / tid / task.audio_path
-        for trial in range(args.trials):
-            trace = run_task(client, args.model, task, menu, audio, trial)
-            dest = outdir / f"{tid}-t{trial}.jsonl"
+        try:
+            trace = run_task(client, args.model, task, menu, audio, 0)
             dump_trace(trace, dest)
-            n_mut = sum(1 for e in trace.events if e.outcome_type == OutcomeType.state_mutation)
-            print(f"{tid} t{trial}: {len(trace.events)} events, {n_mut} mutations -> {dest}")
+            return tid
+        except Exception as e:
+            print(f"ERROR {tid}: {e}", file=sys.stderr)
+            return None
+
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        done = [r for r in ex.map(do_one, pick) if r]
+    print(f"done: {len(done)} new -> {outdir}")
 
 
 if __name__ == "__main__":
