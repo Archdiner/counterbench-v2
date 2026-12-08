@@ -1,0 +1,56 @@
+{
+  "task_id": "f098-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "adeni_chai",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 0.28,
+    "speaker_count": 1,
+    "speech_end_ms": 2700,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "single",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r3",
+      "master": "f098-r0",
+      "seed": 0,
+      "bed": "talker_pool/talker_rec24_01.wav",
+      "target_sir_db": 0.28,
+      "achieved_sir_db": 0.28,
+      "wav_sha256": "401f024a9e9a5cd5176c224f8fdd5ac46c6b70d6aa1c4627fd17d10eaabfa743"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+    "voice_name": "Alice",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Alice",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.477,
+      "similarity_boost": 0.75,
+      "speed": 1.057
+    }
+  }
+}

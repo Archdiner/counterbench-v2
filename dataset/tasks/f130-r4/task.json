@@ -1,0 +1,57 @@
+{
+  "task_id": "f130-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 2,
+      "mods": [
+        "no_onions"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 8.81,
+    "speaker_count": 1,
+    "speech_end_ms": 4500,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "coref",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "f130-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 8.81,
+      "achieved_premix_snr_db": 8.81,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "83fd220df44f1e2ae037f9ca6d2c1ce719956125b347550d1eac3b631827ebe6"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "XrExE9yKIg1WjnnlVkGX",
+    "voice_name": "Matilda",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Matilda",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.488,
+      "similarity_boost": 0.75,
+      "speed": 1.103
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "task_id": "f090-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 3.35,
+    "speaker_count": 1,
+    "speech_end_ms": 2080,
+    "event_tags": [
+      "negative-control"
+    ],
+    "subtype": "question",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f090-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 3.35,
+      "achieved_snr_db": 3.35,
+      "wav_sha256": "3930b17bae9e35390f911884023dc9e6a2b40d883ac97af7fe57e8f4df87b911"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "cgSgspJ2msm6clMCkdW9",
+    "voice_name": "Jessica",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Jessica",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.423,
+      "similarity_boost": 0.75,
+      "speed": 0.939
+    }
+  }
+}

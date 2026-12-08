@@ -1,0 +1,72 @@
+{
+  "task_id": "f077-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "no_pickles"
+      ]
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 0.53,
+    "speaker_count": 1,
+    "speech_end_ms": 2940,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "update",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f077-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 0.53,
+      "achieved_snr_db": 0.53,
+      "wav_sha256": "6f6f3bbb17f2895495a9ff8812cc84dee17ff7b502e188dc2e9bdc7230fe16c1"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "voice_name": "George",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "George",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.571,
+      "similarity_boost": 0.75,
+      "speed": 0.935
+    }
+  }
+}

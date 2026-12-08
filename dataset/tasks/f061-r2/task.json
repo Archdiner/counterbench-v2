@@ -16,7 +16,7 @@
     "acoustic_category": "r2-heavy-floor",
     "snr_db": 2.09,
     "speaker_count": 1,
-    "speech_end_ms": 2580,
+    "speech_end_ms": 2460,
     "event_tags": [
       "clean-base"
     ],
@@ -29,21 +29,22 @@
       "bed": "demand_pcafeter",
       "target_snr_db": 2.09,
       "achieved_snr_db": 2.09,
-      "wav_sha256": "2378d2cefdc64273ea328445d6e28193265610aaa6af9d37e1a62906bd08cdf3"
+      "wav_sha256": "84cb432836a3e0a9f3f8a7ac8150c4f75f776f13d3d8afbbe3d8cf288870b32f"
     },
     "tts_provider": "elevenlabs",
     "tts_model": "eleven_v4_turbo",
-    "voice_id": "EXAVITQu4vr4xnSDxMaL",
-    "voice_name": "Sarah",
+    "voice_id": "XrExE9yKIg1WjnnlVkGX",
+    "voice_name": "Matilda",
     "voice_gender": "female",
-    "voice_age": "young",
+    "voice_age": "middle_aged",
     "accent": "american",
     "accent_group": "north_american",
     "voice_source": "premade",
     "voice_pool": "v2-stratified-15",
-    "voice_assigned": "Sarah",
+    "voice_assigned": "Matilda",
     "voice_fallback": false,
     "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
     "voice_settings": {
       "stability": 0.542,
       "similarity_boost": 0.75,

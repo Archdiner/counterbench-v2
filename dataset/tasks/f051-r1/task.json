@@ -1,0 +1,71 @@
+{
+  "task_id": "f051-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "large"
+      ]
+    },
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "large"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 9.64,
+    "speaker_count": 1,
+    "speech_end_ms": 1500,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "remove",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "f051-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_10_017c0213.wav",
+      "target_snr_db": 9.64,
+      "achieved_snr_db": 9.64,
+      "wav_sha256": "6cd5ce1e0c0017529c857b3cb466a6b316da37c32574e78d4b73ee82ad22a95c"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "cgSgspJ2msm6clMCkdW9",
+    "voice_name": "Jessica",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Jessica",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.649,
+      "similarity_boost": 0.75,
+      "speed": 1.028
+    }
+  }
+}

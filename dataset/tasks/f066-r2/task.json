@@ -1,0 +1,56 @@
+{
+  "task_id": "f066-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "adeni_chai",
+      "qty": 2,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 3.56,
+    "speaker_count": 1,
+    "speech_end_ms": 2600,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "multi-qty",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f066-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 3.56,
+      "achieved_snr_db": 3.56,
+      "wav_sha256": "14be08de470a60ceef905f53ef78fbce4b3fa4deff63858fc15eeea2e8059b36"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
+    "voice_name": "Roger",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Roger",
+    "voice_fallback": false,
+    "verify_attempts": 2,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.726,
+      "similarity_boost": 0.75,
+      "speed": 0.954
+    }
+  }
+}

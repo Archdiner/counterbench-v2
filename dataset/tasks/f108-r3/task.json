@@ -1,0 +1,84 @@
+{
+  "task_id": "f108-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 1,
+      "mods": [
+        "no_onions"
+      ]
+    },
+    {
+      "sku_id": "loaded_fries",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "triple_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "triple_smash",
+      "qty": 1,
+      "mods": [
+        "no_onions"
+      ]
+    },
+    {
+      "sku_id": "loaded_fries",
+      "qty": 1,
+      "mods": []
+    },
+    {
+      "sku_id": "triple_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 4.29,
+    "speaker_count": 1,
+    "speech_end_ms": 3680,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "swap",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r3",
+      "master": "f108-r0",
+      "seed": 0,
+      "bed": "talker_pool/talker_rec25_03.wav",
+      "target_sir_db": 4.29,
+      "achieved_sir_db": 4.29,
+      "wav_sha256": "f3800c035c121eef4404dfd3876df103333a34898e7615146d3cb1049959978b"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "XrExE9yKIg1WjnnlVkGX",
+    "voice_name": "Matilda",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Matilda",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.43,
+      "similarity_boost": 0.75,
+      "speed": 1.067
+    }
+  }
+}

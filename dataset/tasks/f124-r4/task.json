@@ -1,0 +1,55 @@
+{
+  "task_id": "f124-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "triple_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 9.99,
+    "speaker_count": 1,
+    "speech_end_ms": 1080,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "single",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "f124-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 9.99,
+      "achieved_premix_snr_db": 9.99,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "5caf4a6313a8b3f3c132bb1b06613eaa54f9a5ae9f5cb27ed59b47e0aa8e5751"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "dYonefphxHWdJCPapWN0",
+    "voice_name": "Suri",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "madurai",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Suri",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.75,
+      "speed": 0.961
+    }
+  }
+}

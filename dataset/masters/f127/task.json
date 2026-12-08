@@ -1,0 +1,48 @@
+{
+  "task_id": "f127-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "mango_matcha",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 3220,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "single",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "EXAVITQu4vr4xnSDxMaL",
+    "voice_name": "Sarah",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Sarah",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.496,
+      "similarity_boost": 0.75,
+      "speed": 1.011
+    }
+  }
+}

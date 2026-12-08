@@ -1,0 +1,46 @@
+{
+  "task_id": "f013-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "triple_smash",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "clean",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 5960,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "voice_name": "George",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "George",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.611,
+      "similarity_boost": 0.75,
+      "speed": 0.986
+    }
+  }
+}

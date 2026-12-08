@@ -1,0 +1,50 @@
+{
+  "task_id": "f057-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [
+    "clarification:item"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 8.96,
+    "speaker_count": 1,
+    "speech_end_ms": 1600,
+    "event_tags": [
+      "clarify-required"
+    ],
+    "subtype": "missing-slot",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "f057-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_18_01co030l.wav",
+      "target_snr_db": 8.96,
+      "achieved_snr_db": 8.96,
+      "wav_sha256": "17acfe43188297112cdf2f06218f7e21f0767e49210b4326600da189dabc71f1"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Tj0qZXxb7mncl9FbsePr",
+    "voice_name": "Jin",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "seoul",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Jin",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.581,
+      "similarity_boost": 0.75,
+      "speed": 0.999
+    }
+  }
+}

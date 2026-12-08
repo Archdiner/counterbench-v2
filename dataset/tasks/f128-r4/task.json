@@ -1,0 +1,55 @@
+{
+  "task_id": "f128-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "iced_shaken_espresso",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 8.18,
+    "speaker_count": 1,
+    "speech_end_ms": 3760,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "single",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "f128-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 8.18,
+      "achieved_premix_snr_db": 8.18,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "7241f5cf7ecd2282d5e8965950187f149dfad8ea6a4ea7596aaeb0646efca268"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "EXAVITQu4vr4xnSDxMaL",
+    "voice_name": "Sarah",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Sarah",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.634,
+      "similarity_boost": 0.75,
+      "speed": 1.015
+    }
+  }
+}

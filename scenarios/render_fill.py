@@ -126,6 +126,21 @@ def to_wav(mp3_bytes: bytes, out: Path) -> None:
     tmp.unlink()
 
 
+# STT normalizes casual contractions even on perfect pronunciation —
+# "lemme" arrives as "let me". Treating that as failure would burn credits
+# re-rendering correct audio. Aliases are one-way: script word -> accepted forms.
+STT_ALIASES = {
+    "lemme": ["lemme", "let me"],
+    "gonna": ["gonna", "going to"],
+    "wanna": ["wanna", "want to"],
+    "gimme": ["gimme", "give me"],
+}
+
+
+def keyword_present(word: str, transcript: str) -> bool:
+    return any(form in transcript for form in STT_ALIASES.get(word, [word]))
+
+
 def keywords_of(utterance: str) -> list[str]:
     words = [w.strip(".,?!").lower() for w in utterance.split()]
     return sorted({w for w in words if len(w) > 4 and w.isalpha() and w not in FILLERS})
@@ -149,12 +164,12 @@ def verify_clip(wav: Path, utterance: str, dg_key: str) -> tuple[bool, list[str]
         return r.json()["results"]["channels"][0]["alternatives"][0]["transcript"].lower()
 
     tr = listen("")
-    missing = [w for w in keywords_of(utterance) if w not in tr]
+    missing = [w for w in keywords_of(utterance) if not keyword_present(w, tr)]
     if not missing:
         return True, [], tr, False
     boost = "".join("&keyterm=" + requests.utils.quote(w) for w in missing)
     tr2 = listen(boost)
-    still = [w for w in missing if w not in tr2]
+    still = [w for w in missing if not keyword_present(w, tr2)]
     if not still:
         return True, [], tr2, True
     return False, still, tr, False
@@ -210,20 +225,24 @@ def main() -> int:
 
     stats = {"rendered": 0, "skipped": 0, "failed": 0, "retries": 0, "chars": 0}
     assign = balanced_assignment(scripts, args.seed)
-    manifest_rows = []
-    for s in scripts:
+    manifest_rows: list[dict] = []
+    import threading
+    lock = threading.Lock()
+
+    def render_one(s) -> None:
         fid, regime = s["id"], s["regime"]
         final_dir = tasks_root / f"{fid}-{regime}"
         if (final_dir / "task.json").exists() and (final_dir / "clip.wav").exists():
-            stats["skipped"] += 1
-            continue
+            with lock:
+                stats["skipped"] += 1
+            return
 
         mdir = masters / fid
         mdir.mkdir(exist_ok=True)
         wav = mdir / "clip.wav"
 
         ok = False
-        attemptlog = []
+        attemptlog: list[dict] = []
         final_settings = None
         final_rescued = False
         assigned = assign[fid]
@@ -238,15 +257,17 @@ def main() -> int:
                 # stratum-preserving fallback: next voice in the SAME accent group,
                 # so retries never silently skew the accent distribution
                 group = VOICE_POOL[assigned][5]
-                mates = [i for i, v in enumerate(VOICE_POOL) if v[5] == group and i != assigned]
+                mates = [i2 for i2, v in enumerate(VOICE_POOL) if v[5] == group and i2 != assigned]
                 vidx = mates[0] if mates else (assigned + 1) % len(VOICE_POOL)
             vid, vname, gender, age, accent, agroup, vsource = VOICE_POOL[vidx]
             if attempt:
-                stats["retries"] += 1
+                with lock:
+                    stats["retries"] += 1
             try:
                 if attempt or not wav.exists():
                     mp3 = PROVIDERS[args.provider](s["utterance"], vid, settings, args.model, key)
-                    stats["chars"] += len(s["utterance"])
+                    with lock:
+                        stats["chars"] += len(s["utterance"])
                     to_wav(mp3, wav)
                 good, missing, transcript, rescued = verify_clip(wav, s["utterance"], dg_key)
                 attemptlog.append({"attempt": attempt, "voice": vname, "missing": missing,
@@ -260,18 +281,19 @@ def main() -> int:
                 attemptlog.append({"attempt": attempt, "voice": vname, "error": str(e)[:160]})
             time.sleep(0.5)
         if not ok:
-            stats["failed"] += 1
-            with failures_log.open("a") as f:
-                f.write(json.dumps({"id": fid, "utterance": s["utterance"], "attempts": attemptlog}) + "\n")
+            with lock:
+                stats["failed"] += 1
+                with failures_log.open("a") as f:
+                    f.write(json.dumps({"id": fid, "utterance": s["utterance"], "attempts": attemptlog}) + "\n")
             print(f"{fid}: VERIFY FAILED x3 — logged, skipped")
-            continue
+            return
 
         # master task.json (id fXXX-r0 so degrade strips correctly)
         # voice identity/strata are the FINAL rendering voice (post-retry),
         # tagged in full so downstream analysis can stratify by every quality
         settings = final_settings
         meta = {
-            "event_tags": [s["event_tag"]], "subtype": s["subtype"],
+            "event_tags": [s["event_tag"]], "subtype": s["subtype"] or "",
             "speaker_count": 1, "audio_origin": f"tts:{args.provider}",
             "tts_provider": args.provider, "tts_model": args.model,
             "voice_id": vid, "voice_name": vname, "voice_gender": gender,
@@ -283,13 +305,6 @@ def main() -> int:
             "verify_keyterm_rescued": final_rescued,
             "voice_settings": settings, "speech_end_ms": 0,
         }
-        manifest_rows.append({
-            "id": fid, "regime": regime, "menu": s["menu"], "event_tag": s["event_tag"],
-            "voice": vname, "gender": gender, "age": age, "accent": accent,
-            "accent_group": agroup, "source": vsource, "fallback": vname != VOICE_POOL[assigned][1],
-            "verify_attempts": len(attemptlog),
-            "verify_keyterm_rescued": final_rescued,
-            "stability": settings["stability"], "speed": settings["speed"]})
         task = {
             "task_id": f"{fid}-r0", "audio_path": "clip.wav", "menu_id": s["menu"],
             "initial_state": s["initial_state"], "expected_state": s["expected_state"],
@@ -298,7 +313,6 @@ def main() -> int:
         }
         (mdir / "task.json").write_text(json.dumps(task, indent=2) + "\n")
         (mdir / "script.txt").write_text(s["utterance"] + "\n")
-        # copy the verified wav into the master dir layout if retries rewrote it
         stamp_and_pad(mdir)
 
         if regime == "r0":
@@ -311,8 +325,19 @@ def main() -> int:
             (final_dir / "task.json").write_text(json.dumps(final_task, indent=2) + "\n")
         else:
             deg.render(mdir, regime, tasks_root)
-        stats["rendered"] += 1
+        with lock:
+            stats["rendered"] += 1
+            manifest_rows.append({
+                "id": fid, "regime": regime, "menu": s["menu"], "event_tag": s["event_tag"],
+                "voice": vname, "gender": gender, "age": age, "accent": accent,
+                "accent_group": agroup, "source": vsource, "fallback": vname != VOICE_POOL[assigned][1],
+                "verify_attempts": len(attemptlog), "keyterm_rescued": final_rescued,
+                "stability": settings["stability"], "speed": settings["speed"]})
         print(f"{fid}-{regime}: ok ({vname}, {accent})")
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        list(ex.map(render_one, scripts))
 
     if manifest_rows:
         pool_hash = hashlib.sha256(json.dumps(VOICE_POOL).encode()).hexdigest()[:10]

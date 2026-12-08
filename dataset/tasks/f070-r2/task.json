@@ -1,0 +1,56 @@
+{
+  "task_id": "f070-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 2,
+      "mods": [
+        "no_sauce"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 4.49,
+    "speaker_count": 1,
+    "speech_end_ms": 3960,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "coref",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f070-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 4.49,
+      "achieved_snr_db": 4.49,
+      "wav_sha256": "13e84ff762afa94b277a0738f9dbdc2c0df6d6276f9b21730929bba04761605f"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+    "voice_name": "George",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "George",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.486,
+      "similarity_boost": 0.75,
+      "speed": 0.944
+    }
+  }
+}

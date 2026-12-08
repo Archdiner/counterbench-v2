@@ -1,0 +1,58 @@
+{
+  "task_id": "f132-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 2,
+      "mods": [
+        "less_sugar",
+        "medium"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 9.7,
+    "speaker_count": 1,
+    "speech_end_ms": 3920,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "coref",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "f132-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 9.7,
+      "achieved_premix_snr_db": 9.7,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "765f53723e31db0c7b43a689d047bcae062b560fddbb6da712b19531778bc62c"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+    "voice_name": "Alice",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Alice",
+    "voice_fallback": false,
+    "verify_attempts": 2,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.567,
+      "similarity_boost": 0.75,
+      "speed": 1.034
+    }
+  }
+}

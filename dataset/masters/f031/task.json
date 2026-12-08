@@ -16,7 +16,7 @@
     "acoustic_category": "",
     "snr_db": null,
     "speaker_count": 1,
-    "speech_end_ms": 2380,
+    "speech_end_ms": 2400,
     "event_tags": [
       "clean-base"
     ],
@@ -36,6 +36,7 @@
     "voice_assigned": "Sarah",
     "voice_fallback": false,
     "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
     "voice_settings": {
       "stability": 0.45,
       "similarity_boost": 0.75,

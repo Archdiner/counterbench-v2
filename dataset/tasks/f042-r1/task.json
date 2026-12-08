@@ -1,0 +1,57 @@
+{
+  "task_id": "f042-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 2,
+      "mods": [
+        "large",
+        "less_ice"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 10.98,
+    "speaker_count": 1,
+    "speech_end_ms": 4020,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "coref",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "f042-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_13_019c020h.wav",
+      "target_snr_db": 10.98,
+      "achieved_snr_db": 10.98,
+      "wav_sha256": "f5239a9ca288a41d3177c9b4a4f52a2542cc43d8c69d7ac741d48507d609303b"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "CwhRBWXzGAHq8TQ4Fs17",
+    "voice_name": "Roger",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Roger",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.462,
+      "similarity_boost": 0.75,
+      "speed": 0.932
+    }
+  }
+}

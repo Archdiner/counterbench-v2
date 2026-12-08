@@ -1,0 +1,48 @@
+{
+  "task_id": "f142-r0",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [
+    "unavailable:chicken sandwich"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 2700,
+    "event_tags": [
+      "offmenu"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {},
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "u6a6bRv82Zfi9NzoIqvt",
+    "voice_name": "Lia",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "japanese",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Lia",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.384,
+      "similarity_boost": 0.75,
+      "speed": 1.071
+    }
+  }
+}

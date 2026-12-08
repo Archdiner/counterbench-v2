@@ -1,0 +1,57 @@
+{
+  "task_id": "f071-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "medium",
+        "oat"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 1.67,
+    "speaker_count": 1,
+    "speech_end_ms": 3300,
+    "event_tags": [
+      "mod-binding"
+    ],
+    "subtype": "synonym",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f071-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 1.67,
+      "achieved_snr_db": 1.67,
+      "wav_sha256": "79b1220ed0a92eb1d16676d44ce17d7cc45a9ec14c402826fb36c96c76251743"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_name": "Bill",
+    "voice_gender": "male",
+    "voice_age": "old",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Bill",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.451,
+      "similarity_boost": 0.75,
+      "speed": 1.094
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "task_id": "f034-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 11.05,
+    "speaker_count": 1,
+    "speech_end_ms": 1920,
+    "event_tags": [
+      "clean-base"
+    ],
+    "subtype": "single",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "f034-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_05_014c020b.wav",
+      "target_snr_db": 11.05,
+      "achieved_snr_db": 11.05,
+      "wav_sha256": "fe2501a965f37fa68dd12a6fcadeb456a2539eb9c01a7c4422ed39b48050c556"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+    "voice_name": "Alice",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Alice",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.608,
+      "similarity_boost": 0.75,
+      "speed": 1.1
+    }
+  }
+}

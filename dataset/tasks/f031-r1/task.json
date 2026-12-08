@@ -16,7 +16,7 @@
     "acoustic_category": "r1-busy-counter",
     "snr_db": 11.59,
     "speaker_count": 1,
-    "speech_end_ms": 2380,
+    "speech_end_ms": 2400,
     "event_tags": [
       "clean-base"
     ],
@@ -29,7 +29,7 @@
       "bed": "wham_pool/wham_19_01dc020s.wav",
       "target_snr_db": 11.59,
       "achieved_snr_db": 11.59,
-      "wav_sha256": "fae6c2a260254d8c19073fee6fb2ff98db6f9b46f11e85756d1037ca361bef48"
+      "wav_sha256": "5a0cb95591d684b2c70e36c61223764150bcf420161a115f8ed7648be2c38077"
     },
     "tts_provider": "elevenlabs",
     "tts_model": "eleven_v4_turbo",
@@ -44,6 +44,7 @@
     "voice_assigned": "Sarah",
     "voice_fallback": false,
     "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
     "voice_settings": {
       "stability": 0.45,
       "similarity_boost": 0.75,

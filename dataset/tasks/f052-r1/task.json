@@ -1,0 +1,56 @@
+{
+  "task_id": "f052-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [
+    "unavailable:coke"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 8.01,
+    "speaker_count": 1,
+    "speech_end_ms": 2860,
+    "event_tags": [
+      "offmenu"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "f052-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_39_01ra010r.wav",
+      "target_snr_db": 8.01,
+      "achieved_snr_db": 8.01,
+      "wav_sha256": "aa66acc7d2304b95d9b01c0c0aec59b724cfe6cdd9e742d12d7c9b828809a214"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "zqEzHqKqiKG27dHcL6ja",
+    "voice_name": "Lumi",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "seoul",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Lumi",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.585,
+      "similarity_boost": 0.75,
+      "speed": 0.938
+    }
+  }
+}

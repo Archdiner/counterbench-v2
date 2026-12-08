@@ -1,0 +1,48 @@
+{
+  "task_id": "f089-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 3.21,
+    "speaker_count": 1,
+    "speech_end_ms": 1480,
+    "event_tags": [
+      "negative-control"
+    ],
+    "subtype": "chitchat",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f089-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 3.21,
+      "achieved_snr_db": 3.21,
+      "wav_sha256": "1c90a9fc94f5f3b9ca18e61bf866a286377a708821b30ae890e0115ee332130d"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+    "voice_name": "Alice",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Alice",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.555,
+      "similarity_boost": 0.75,
+      "speed": 1.105
+    }
+  }
+}

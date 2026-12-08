@@ -1,0 +1,57 @@
+{
+  "task_id": "f136-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 9.55,
+    "speaker_count": 1,
+    "speech_end_ms": 5920,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "f136-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 9.55,
+      "achieved_premix_snr_db": 9.55,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "bf60e11c7036d6dae9dfbee4749284c447b0867c1e9b3a4cbf75cf9b2550f872"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "cAH4YVTUer5jdQZqS1Pr",
+    "voice_name": "Priya",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "indian",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Priya",
+    "voice_fallback": false,
+    "verify_attempts": 2,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.75,
+      "similarity_boost": 0.75,
+      "speed": 1.05
+    }
+  }
+}

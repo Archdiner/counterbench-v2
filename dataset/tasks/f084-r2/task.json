@@ -1,0 +1,58 @@
+{
+  "task_id": "f084-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [
+    "unavailable:boba"
+  ],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 1.79,
+    "speaker_count": 1,
+    "speech_end_ms": 2840,
+    "event_tags": [
+      "offmenu"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f084-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 1.79,
+      "achieved_snr_db": 1.79,
+      "wav_sha256": "25e3d4944f6ae45d439ff89012e89d9d9dc70b50b6ec62650e962d4c2cb4a52c"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "IKne3meq5aSn9XLyUdCD",
+    "voice_name": "Charlie",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "australian",
+    "accent_group": "australian",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Charlie",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.396,
+      "similarity_boost": 0.75,
+      "speed": 0.959
+    }
+  }
+}

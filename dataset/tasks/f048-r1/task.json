@@ -1,0 +1,72 @@
+{
+  "task_id": "f048-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 2,
+      "mods": []
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_state": [
+    {
+      "sku_id": "double_smash",
+      "qty": 2,
+      "mods": [
+        "everything"
+      ]
+    },
+    {
+      "sku_id": "fries",
+      "qty": 1,
+      "mods": []
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 9.37,
+    "speaker_count": 1,
+    "speech_end_ms": 3700,
+    "event_tags": [
+      "stateful-edit"
+    ],
+    "subtype": "update",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "f048-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_39_01ra010r.wav",
+      "target_snr_db": 9.37,
+      "achieved_snr_db": 9.37,
+      "wav_sha256": "d8a5be6c4d7896771dbb7eda185a6ad9e29c8769312f225e119a970cb26cbb91"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "1htfrMbB2wb5mE8rbDPD",
+    "voice_name": "Samar",
+    "voice_gender": "male",
+    "voice_age": "young",
+    "accent": "indian",
+    "accent_group": "south_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Samar",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.583,
+      "similarity_boost": 0.75,
+      "speed": 1.116
+    }
+  }
+}

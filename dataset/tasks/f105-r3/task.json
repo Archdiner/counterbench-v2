@@ -1,0 +1,56 @@
+{
+  "task_id": "f105-r3",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "large"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r3-crosstalk",
+    "snr_db": 0.97,
+    "speaker_count": 1,
+    "speech_end_ms": 5820,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r3",
+      "master": "f105-r0",
+      "seed": 0,
+      "bed": "talker_pool/talker_rec25_08.wav",
+      "target_sir_db": 0.97,
+      "achieved_sir_db": 0.97,
+      "wav_sha256": "3230b6f1101c7547741f183ce188a856f066da4374d64a0659dcf42a23516855"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "pqHfZKP75CvOlQylNhV4",
+    "voice_name": "Bill",
+    "voice_gender": "male",
+    "voice_age": "old",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Bill",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.367,
+      "similarity_boost": 0.75,
+      "speed": 1.063
+    }
+  }
+}

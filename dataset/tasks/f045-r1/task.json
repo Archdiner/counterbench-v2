@@ -1,0 +1,56 @@
+{
+  "task_id": "f045-r1",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "mango_matcha",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r1-busy-counter",
+    "snr_db": 9.33,
+    "speaker_count": 1,
+    "speech_end_ms": 5720,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r1",
+      "master": "f045-r0",
+      "seed": 0,
+      "bed": "wham_pool/wham_27_01jc0216.wav",
+      "target_snr_db": 9.33,
+      "achieved_snr_db": 9.33,
+      "wav_sha256": "cb066f62187db4173c8d38078bf3319cb9670e2c6291b9a13c68a82e1867972a"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+    "voice_name": "Alice",
+    "voice_gender": "female",
+    "voice_age": "middle_aged",
+    "accent": "british",
+    "accent_group": "british",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Alice",
+    "voice_fallback": false,
+    "verify_attempts": 2,
+    "verify_keyterm_rescued": true,
+    "voice_settings": {
+      "stability": 0.7070000000000001,
+      "similarity_boost": 0.75,
+      "speed": 0.967
+    }
+  }
+}

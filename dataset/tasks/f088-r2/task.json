@@ -1,0 +1,48 @@
+{
+  "task_id": "f088-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "smpl",
+  "initial_state": [],
+  "expected_state": [],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 4.93,
+    "speaker_count": 1,
+    "speech_end_ms": 1880,
+    "event_tags": [
+      "negative-control"
+    ],
+    "subtype": "chitchat",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f088-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 4.93,
+      "achieved_snr_db": 4.93,
+      "wav_sha256": "4f1e619d049b42adbf689ee52a97a729513fc1658307dabdf14d1d240b39f4b0"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "zqEzHqKqiKG27dHcL6ja",
+    "voice_name": "Lumi",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "seoul",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Lumi",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.356,
+      "similarity_boost": 0.75,
+      "speed": 1.005
+    }
+  }
+}

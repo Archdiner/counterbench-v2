@@ -1,0 +1,56 @@
+{
+  "task_id": "f076-r2",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "matcha_latte",
+      "qty": 1,
+      "mods": [
+        "small"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r2-heavy-floor",
+    "snr_db": 2.64,
+    "speaker_count": 1,
+    "speech_end_ms": 6520,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r2",
+      "master": "f076-r0",
+      "seed": 0,
+      "bed": "demand_pcafeter",
+      "target_snr_db": 2.64,
+      "achieved_snr_db": 2.64,
+      "wav_sha256": "115815a994ff0f8748b26f9f07fde15b0fbe8ff2148e1bc6376aa70fd8d850d2"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "cgSgspJ2msm6clMCkdW9",
+    "voice_name": "Jessica",
+    "voice_gender": "female",
+    "voice_age": "young",
+    "accent": "american",
+    "accent_group": "north_american",
+    "voice_source": "premade",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Jessica",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.426,
+      "similarity_boost": 0.75,
+      "speed": 0.95
+    }
+  }
+}

@@ -13,12 +13,16 @@
   "expected_flags": [],
   "acceptable_phrases": {},
   "metadata": {
+    "acoustic_category": "",
+    "snr_db": null,
+    "speaker_count": 1,
+    "speech_end_ms": 5960,
     "event_tags": [
       "rollback"
     ],
-    "subtype": null,
-    "speaker_count": 1,
+    "subtype": "",
     "audio_origin": "tts:elevenlabs",
+    "recipe": {},
     "tts_provider": "elevenlabs",
     "tts_model": "eleven_v4_turbo",
     "voice_id": "JBFqnCBsd6RMkjVDRZzb",
@@ -37,7 +41,6 @@
       "stability": 0.611,
       "similarity_boost": 0.75,
       "speed": 0.986
-    },
-    "speech_end_ms": 0
+    }
   }
 }

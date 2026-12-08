@@ -1,0 +1,57 @@
+{
+  "task_id": "f135-r4",
+  "audio_path": "clip.wav",
+  "menu_id": "qahwah",
+  "initial_state": [],
+  "expected_state": [
+    {
+      "sku_id": "strawberry_matcha",
+      "qty": 1,
+      "mods": [
+        "medium"
+      ]
+    }
+  ],
+  "expected_flags": [],
+  "acceptable_phrases": {},
+  "metadata": {
+    "acoustic_category": "r4-degraded-channel",
+    "snr_db": 10.09,
+    "speaker_count": 1,
+    "speech_end_ms": 4900,
+    "event_tags": [
+      "rollback"
+    ],
+    "subtype": "",
+    "audio_origin": "tts:elevenlabs",
+    "recipe": {
+      "regime": "r4",
+      "master": "f135-r0",
+      "seed": 0,
+      "bed": "demand_presto",
+      "premix_snr_db": 10.09,
+      "achieved_premix_snr_db": 10.09,
+      "channel": "bandpass300-3400+reverb+codec8k+clip",
+      "wav_sha256": "a6336e39f1edd21dad7c3037891cf32923a069e656efa9ef36e92fb24bfcc59a"
+    },
+    "tts_provider": "elevenlabs",
+    "tts_model": "eleven_v4_turbo",
+    "voice_id": "N3lb9fBo3sOSOXWYeC8i",
+    "voice_name": "Sota",
+    "voice_gender": "male",
+    "voice_age": "middle_aged",
+    "accent": "kanto",
+    "accent_group": "east_asian",
+    "voice_source": "library",
+    "voice_pool": "v2-stratified-15",
+    "voice_assigned": "Sota",
+    "voice_fallback": false,
+    "verify_attempts": 1,
+    "verify_keyterm_rescued": false,
+    "voice_settings": {
+      "stability": 0.589,
+      "similarity_boost": 0.75,
+      "speed": 1.103
+    }
+  }
+}
