@@ -45,20 +45,12 @@ cmd_up() {
   echo "$vllm_key" > deploy/.vllm_api_key
   chmod 600 deploy/.vllm_api_key
 
-  # template the SDL
-  local sdl
-  sdl=$(sed -e "s|__MODEL_ID__|$model|" \
-            -e "s|__VLLM_API_KEY__|$vllm_key|" \
-            -e "s|__HF_TOKEN__|${HFT:-none}|" deploy/akash-vllm-audio.yaml)
-
+  # build SDL body — service-shape silently drops command/args (probed live); SDL preserves them
   echo "==> creating deployment for $model"
   local body resp dseq
-  body=$(python3 -c "
-import json,sys
-sdl = sys.stdin.read()
-# runtimeLimitHours: auto-close safety valve — the lease dies even if we forget
-print(json.dumps({'data': {'sdl': sdl, 'runtimeLimitHours': 6}}))" <<< "$sdl")
-  resp=$(api POST /v1/deployments "$body")
+  body=$(python3 deploy/build_sdl.py "$model" "$vllm_key" "${HFT:-none}")
+  resp=$(api POST /deployments "$body") || {
+    echo "deployment create failed — response:"; echo "$resp" | head -c 500; exit 1; }
   dseq=$(echo "$resp" | python3 -c "import json,sys; print(json.load(sys.stdin)['data']['dseq'])")
   echo "$dseq" > "$STATE.dseq"
   echo "    dseq=$dseq"
@@ -67,7 +59,7 @@ print(json.dumps({'data': {'sdl': sdl, 'runtimeLimitHours': 6}}))" <<< "$sdl")
   local bid="" i
   for i in $(seq 1 36); do
     sleep 5
-    bid=$(api GET "/v1/bids?dseq=$dseq" | python3 -c "
+    bid=$(api GET "/bids?dseq=$dseq" | python3 -c "
 import json,sys
 d = json.load(sys.stdin).get('data') or []
 if not d: sys.exit(0)
@@ -86,10 +78,11 @@ print(json.dumps({'dseq': str(bid_id['dseq']), 'gseq': bid_id['gseq'],
   price=$(echo "$bid" | python3 -c "import json,sys; print(json.load(sys.stdin)['price'])")
   echo "    accepting cheapest bid (price $price uakt/block)"
 
-  api POST /v1/leases "{\"leases\": [$(echo "$bid" | python3 -c "
-import json,sys
+  echo "$bid" | python3 -c "
+import json, sys
 b = json.load(sys.stdin)
-print(json.dumps({'dseq': b['dseq'], 'gseq': b['gseq'], 'oseq': b['oseq'], 'provider': b['provider']}))")]}" > /dev/null
+print(json.dumps({'leases': [{'dseq': b['dseq'], 'gseq': b['gseq'], 'oseq': b['oseq'], 'provider': b['provider']}]}))" > /tmp/akash_lease_body.json
+  api POST /leases "$(cat /tmp/akash_lease_body.json)" > /dev/null
   echo "$bid" > "$STATE.lease"
 
   echo "==> waiting for service URI + /v1/models (model load can take 5-15min)"
@@ -97,7 +90,7 @@ print(json.dumps({'dseq': b['dseq'], 'gseq': b['gseq'], 'oseq': b['oseq'], 'prov
   while [ $tries -lt 120 ]; do
     sleep 10; tries=$((tries+1))
     local status
-    status=$(api GET "/v1/deployments/$dseq" 2>/dev/null | python3 -c "
+    status=$(api GET "/deployments/$dseq" 2>/dev/null | python3 -c "
 import json,sys
 try:
     d = json.load(sys.stdin)['data']
@@ -142,14 +135,14 @@ except Exception: pass
 cmd_status() {
   local dseq
   dseq=$(cat "$STATE.dseq" 2>/dev/null) || { echo "no deployment state"; exit 1; }
-  api GET "/v1/deployments/$dseq" | python3 -m json.tool | head -60
+  api GET "/deployments/$dseq" | python3 -m json.tool | head -60
 }
 
 cmd_down() {
   local dseq
   dseq=$(cat "$STATE.dseq" 2>/dev/null) || { echo "no deployment state — nothing to close"; exit 0; }
   echo "==> closing deployment $dseq (stops billing immediately)"
-  api DELETE "/v1/deployments/$dseq" > /dev/null 2>&1 || echo "    (delete returned non-2xx — verify in console)"
+  api DELETE "/deployments/$dseq" > /dev/null 2>&1 || echo "    (delete returned non-2xx — verify in console)"
   rm -f "$STATE.dseq" "$STATE.lease" "$STATE.baseurl"
   echo "    closed. verify zero active: curl -s $API/deployments -H 'x-api-key: \$AKASH_API_KEY'"
 }
