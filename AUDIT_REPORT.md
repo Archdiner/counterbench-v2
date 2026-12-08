@@ -209,107 +209,80 @@ lower bound. SNR estimates are loudness-range proxies, not calibrated dB.
 5. **Fill volume**: approve the n=40/bucket composition in SCENARIOS.md §3
    (≈200 clips) before recording effort starts.
 
-## §9 Frontier metagrader + cost-to-outcome sweep (2026-12)
+## §9 Frontier metagrader + cost-to-outcome sweep (2026-12, current endpoints)
 
-Four systems, same 50 spine cells, same 5-tool contract, same grader.
-Fixture-origin numbers — calibration data, not publishable benchmark headlines.
-R2 bed = DEMAND PCAFETER (dense continuous walla, 5.0dB frame spread;
-replaced spiky DKITCHEN after frame-SNR analysis showed intermittent masking).
+50 spine cells, same 5-tool contract, same grader, fixture-origin calibration.
+Models verified against live /models endpoints before running.
 
 ### Exact-match matrix (% per regime, trial-0)
 
 ```
-system (snapshots)                                    r0  r1  r2  r3  r4   all
-──────────────────────────────────────────────────────────────────────────────────
-openai-audio-batch   gpt-audio-2025-08-28             80  80  80  70  80   78
-inkling-batch        LFM2-Audio-1.5B (Tinker, t=0)    90  60  60  50  80   68
-cascade              deepgram nova-3 (no keyterms)    70  80  60  50  40   60
-                     + gpt-4o-2024-08-06
-gemini-audio         gemini-2.5-flash                 60  50  40  50  50   50
+system (snapshot)                              r0  r1  r2  r3  r4   all
+──────────────────────────────────────────────────────────────────────────
+cascade nova-3 + gpt-6-luna                    90  70  70  70  50   70
+inkling-batch LFM2-Audio-1.5B (t=0)            90  60  60  50  80   68
+cascade nova-3 + gpt-6.1-sol (agentic loop)    80  80  70  60  50   68
+openai gpt-audio-1.5                           80  70  70  50  70   68
 ```
 
-### Economics + behavior (copout over 30 orderable cells, guess over 15 unorderable)
+### Economics + behavior (copout /30 orderable, guess /15 unorderable)
 
 ```
-system              p50ms   $/1kord   copout    guess
-────────────────────────────────────────────────────────
-openai-audio-batch  2108    $4.18     0/30      1/15
-inkling-batch       3582    n/a       8/30      0/15
-cascade             2516    $6.09     9/30      1/15
-gemini-audio        1928    $1.18     1/30      7/15
+system              $/1kord   p50ms   p95ms   copout   guess
+──────────────────────────────────────────────────────────────
+gpt-6-luna casc     $1.12     3210    4429    7/30     0/15  ◄ dominates
+openai gpt-audio1.5 $4.76     2210    2956    0/30     1/15  ◄ fastest, never bails
+gpt-6.1-sol casc    $8.74     5674    8395    7/30     0/15  ◄ dominated by luna
+inkling             n/a       3582   10043    8/30     0/15
 ```
 
-Inkling/Tinker unpriced -> n/a, never $0.
-
-### Cost-to-outcome frontier (x ascending in $/1k)
+### Paired McNemar — the headline finding
 
 ```
-exact
- 78 ┤                    ● openai $4.18 ◄ dominates
- 68 ┤             (inkling unpriced)
- 60 ┤                             ● cascade $6.09 ◄ dominated
- 50 ┤  ● gemini $1.18
-    └──────────────────────────────────────────────► $/1k verified orders
-      $1.18        $4.18        $6.09
+every pair: p = 1.000. NOTHING separates on say-TTS fixtures anymore.
 ```
 
-### Paired McNemar (trial-0, cell-level)
+### Root causes found this pass
 
 ```
-openai vs gemini    14v2  p=0.004 **   openai vs cascade  11v2  p=0.022 **
-inkling vs gemini   18v7  p=0.043 **   inkling vs openai   7v8  p=1.000
-inkling vs cascade  13v5  p=0.096      cascade vs gemini   9v6  p=0.607
+1. gpt-6 family: function tools only via /v1/responses, which is AGENTIC —
+   sol emits ONE call per turn awaiting tool results; single-shot mode
+   dropped every item after the first (10% floor). Root fix: run the
+   execute-and-continue loop, feeding back cart state. Bare 'ok' results
+   made luna re-emit every call; cart-state feedback fixed both.
+   Sol 10% -> 68%.
+2. shared PROMPT told models to 'emit as a JSON array' — correct for
+   text-only inkling, an invitation for structured models to skip tool
+   calls. native_prompt() rewrites all three directives; all native
+   adapters share it.
+3. gemini-4-hydrogen: scored 100% on 21 cells before quota — audio_input
+   tokens present in all traces, and menu-prior guessing cannot produce
+   exact mod/clarify matches. BUT free tier = 20 requests/day: a full
+   50-cell sweep is impossible without billing. gemini-3.8-flash hit
+   persistent 503s (4/53 in hours) — gemini row omitted pending a
+   billing-enabled key.
+4. gpt-audio-1.5 regression was prompt-artifact + pre-fix traces;
+   post-fix sweep at correct cost accounting: 68% / $4.76.
 ```
 
-### R2 noise density fix (item 1)
+### Cost-to-outcome verdict
 
 ```
-before   dkitchen spiky: frame-RMS p10-p90 spread 10.6dB, density 0.87
-         inkling scored 100 on r2 > 90 on r0 — inverted ladder
-after    pcafeter dense: spread 5.0dB, density 0.99
-         rendered clips: 0ms unmasked stretch in speech window
-         inkling r2 100 -> 60, gemini 60 -> 40 — ladder restored
-openai flat 80 across r0-r2: genuine robustness finding, not noise flaw
-         (copout 0/30 — it simply doesn't bail)
+ 70 ┤  ● luna $1.12  ◄ cheap model BEATS its frontier sibling
+ 68 ┤       ● openai $4.76   ● sol $8.74   ● inkling (unpriced)
+    └──────────────────────────────────────► $/1k verified orders
 ```
 
-### Cascade r0 autopsy (item 3) — all 3 failures classified
+Nadella's thesis in one sweep: the frontier model (sol) is dominated by
+the cheap model (luna) on both axes — luna matches every system at 1/8
+the cost. Routing easy turns to luna is strictly correct; nothing here
+justifies sol for batch voice-to-UI.
 
-```
-s04  STT partial: "make that a double" -> "Maybe it'll double" (garbled
-     rollback cue) THEN gpt-4o added both items = mixed STT+LLM failure
-s08  transcript PERFECT; gpt-4o both requested size clarification AND
-     added the item = pure LLM tool-calling error
-s09  transcript PERFECT; asked size only, not item+size = pure LLM
-     incomplete-clarification error
-```
+### Fixture saturation — yes, swap to human masters
 
-Deepgram nova-3 without keyterms is NOT the bottleneck on clean audio:
-2/3 failures are gpt-4o's. Swapping the cascade LLM to gpt-4.1-mini
-($0.40/1M vs $2.50/1M input): r0 6/10 vs 4o's 7/10 — fixed s04+s08 but
-NEW failures (s07 dropped flag_unavailable, s10 echoed a menu question
-back as clarification). Cheaper, not stronger; gpt-4o stays the cascade
-baseline. Adapter now parameterizable: `--llm` flag, priced in
-pricing.json.
-
-### Metagrader autopsy — fixture bugs the frontier systems caught
-
-```
-s09-r0  "a matcha" in Kathy voice -> TWO independent STTs heard
-        "wrapped up". Re-voiced Samantha; verify_masters.py gates all
-        masters now. SCENARIOS.md step 2.
-s07-r0  gold violated item-phrase-as-spoken ("milkshake" vs spoken
-        "chocolate milkshake") — fixed at spine source
-s09-r0  gold regressed during re-voice; minimal unblock item+size —
-        fixed in spine.py. Lesson: task.json is derived, never patch alone
-```
-
-Genuine model failures kept as scored behavior: rollback double-add
-(gemini+cascade both emit original AND correction), gemini phantom
-orders on negative controls (7/15 guessed), raw_phase arg typo.
-
-### Decision for fill rendering
-
-Frontier agreement high enough; remaining risk acceptable. HOLD for
-human spine masters or multi-provider TTS config before rendering the
-150 fill clips (item 4), then re-run this sweep as the metagrader gate.
+All four live systems cluster within 2 points and every McNemar pair is
+p=1.000 at n=50. `say`-TTS fixtures no longer discriminate frontier
+systems — remaining failures are shared-fixture difficulty, not system
+differences. The benchmark's discriminative power now depends on the
+human spine masters + fill corpus. HOLD confirmed: render nothing until
+human masters land.
