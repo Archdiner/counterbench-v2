@@ -16,15 +16,17 @@
     }
   ],
   "expected_flags": [],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r0-clean",
     "snr_db": null,
     "speaker_count": 1,
-    "speech_end_ms": 3407,
+    "speech_end_ms": 3420,
     "event_tags": [
       "clean-base"
     ],
     "subtype": "single",
-    "audio_origin": "fixture"
+    "audio_origin": "fixture",
+    "recipe": {}
   }
 }

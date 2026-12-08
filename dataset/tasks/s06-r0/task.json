@@ -22,15 +22,17 @@
     }
   ],
   "expected_flags": [],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r0-clean",
     "snr_db": null,
     "speaker_count": 1,
-    "speech_end_ms": 1942,
+    "speech_end_ms": 1960,
     "event_tags": [
       "stateful-edit"
     ],
     "subtype": "remove",
-    "audio_origin": "fixture"
+    "audio_origin": "fixture",
+    "recipe": {}
   }
 }

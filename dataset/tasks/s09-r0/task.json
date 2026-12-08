@@ -7,15 +7,17 @@
   "expected_flags": [
     "clarification:item+size"
   ],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r0-clean",
     "snr_db": null,
     "speaker_count": 1,
-    "speech_end_ms": 2734,
+    "speech_end_ms": 2118,
     "event_tags": [
       "clarify-required"
     ],
     "subtype": "alias-ambig",
-    "audio_origin": "fixture"
+    "audio_origin": "fixture",
+    "recipe": {}
   }
 }

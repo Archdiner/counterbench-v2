@@ -7,11 +7,12 @@
   "expected_flags": [
     "clarification:item+size"
   ],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r4-degraded-channel",
     "snr_db": 9.82,
     "speaker_count": 1,
-    "speech_end_ms": 2734,
+    "speech_end_ms": 2118,
     "event_tags": [
       "clarify-required"
     ],
@@ -25,7 +26,7 @@
       "premix_snr_db": 9.82,
       "achieved_premix_snr_db": 9.82,
       "channel": "bandpass300-3400+reverb+codec8k+clip",
-      "wav_sha256": "410092a132e73a36795fffdb25daec5bae47ddde395d580d15141699df16790d"
+      "wav_sha256": "76531c69b9e6509f102fb03b817d177505d9e3e81b4bd76fd385c1a3d4704cf2"
     }
   }
 }

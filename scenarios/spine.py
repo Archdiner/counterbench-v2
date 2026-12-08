@@ -60,15 +60,16 @@ SPINE = [
 
     dict(n=7, voice=1, menu="smpl", tags=["offmenu"], subtype="",
          text="Can I get a double smash and a chocolate milkshake.",
-         initial=[], gold=[L("double_smash", 1)], flags=["unavailable:milkshake"]),
+         initial=[], gold=[L("double_smash", 1)], flags=["unavailable:chocolate milkshake"]),  # item-phrase-as-spoken
 
     dict(n=8, voice=2, menu="qahwah", tags=["clarify-required"], subtype="missing-slot",
          text="Can I get a matcha latte with oat milk.",
          initial=[], gold=[], flags=["clarification:size"]),
 
-    dict(n=9, voice=3, menu="qahwah", tags=["clarify-required"], subtype="alias-ambig",
+    # voice=Samantha: Kathy/Daniel/Fred render "matcha" unintelligibly (STT-verified)
+    dict(n=9, voice=0, menu="qahwah", tags=["clarify-required"], subtype="alias-ambig",
          text="Hi, can I get a matcha please.",
-         initial=[], gold=[], flags=["clarification:item"]),
+         initial=[], gold=[], flags=["clarification:item+size"]),  # size required for ALL matchas: minimal unblock is item+size
 
     dict(n=10, voice=4, menu="smpl", tags=["negative-control"], subtype="question",
          text="Hey, what comes on the double smash burger?",

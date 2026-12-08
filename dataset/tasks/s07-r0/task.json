@@ -13,6 +13,7 @@
   "expected_flags": [
     "unavailable:chocolate milkshake"
   ],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r0-clean",
     "snr_db": null,
@@ -22,6 +23,7 @@
       "offmenu"
     ],
     "subtype": "",
-    "audio_origin": "fixture"
+    "audio_origin": "fixture",
+    "recipe": {}
   }
 }

@@ -29,6 +29,7 @@
     }
   ],
   "expected_flags": [],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r0-clean",
     "snr_db": null,
@@ -38,6 +39,7 @@
       "stateful-edit"
     ],
     "subtype": "update",
-    "audio_origin": "fixture"
+    "audio_origin": "fixture",
+    "recipe": {}
   }
 }

@@ -208,3 +208,91 @@ lower bound. SNR estimates are loudness-range proxies, not calibrated dB.
    before the multi-system sweep.
 5. **Fill volume**: approve the n=40/bucket composition in SCENARIOS.md §3
    (≈200 clips) before recording effort starts.
+
+## §9 Frontier metagrader + cost-to-outcome sweep (2026-01)
+
+Four systems, same 50 spine cells, same 5-tool contract, same grader.
+Fixture-origin numbers — calibration data, not publishable benchmark headlines.
+
+```
+system                        r0  r1  r2  r3  r4   all   p50ms   $/1kord  copout  guess
+────────────────────────────────────────────────────────────────────────────────────────
+openai-audio-batch            80  80  80  70  80   78    2108    $4.18    1/50    1
+inkling-batch (LFM2-Audio)    90  60 100  50  80   76    3572    n/a      7/50    0
+cascade (deepgram+gpt-4o)     70  80  60  50  40   60    2516    $6.11    9/50    1
+gemini-audio                  60  50  60  50  50   54    1906    $1.09    1/50    6
+```
+
+Cost = total API spend / verified exact orders x 1000, spine trial-0,
+`pricing.json` rates (batch-scale). Inkling/Tinker unpriced -> n/a, never $0.
+
+### Paired McNemar (cell-level exact, trial-0)
+
+```
+pair                              disc    p        reading
+──────────────────────────────────────────────────────────────
+openai vs gemini                  14v2    0.004 ** decisive
+openai vs cascade                 11v2    0.022 ** decisive
+inkling vs gemini                 18v7    0.043 ** significant
+inkling vs cascade                13v5    0.096    trend
+inkling vs openai                  7v8    1.000    indistinguishable
+cascade vs gemini                  9v6    0.607    indistinguishable
+```
+
+### Cost-to-outcome reading
+
+```
+reliability
+   78 ┤                                    ● openai $4.18
+   76 ┤                              ● inkling (unpriced)
+   60 ┤          ● cascade $6.11 ◄ dominated: worse AND costlier than openai
+   54 ┤   ● gemini $1.09
+      └──────────────────────────────────────────────
+          cheap ◄──────────── $/1k verified orders ─────► costly
+```
+
+- gemini is cheapest per verified order but guesses most (6 vs <=1):
+  noise-corrupted orders are worse than refused orders for a kitchen.
+- openai-audio dominates the frontier: best reliability, mid cost,
+  near-zero cop-outs.
+- the cascade is dominated — worse than openai on 4 of 5 regimes at
+  higher cost. Model-swappability argument in one row.
+- gemini free-tier quota forced retry-with-backoff; rerun cost figures
+  use paid-tier rates for comparability.
+
+### Metagrader autopsy — what the frontier systems caught in US
+
+Before scaling fill, every frontier/gold disagreement was audited as a
+benchmark bug first. Two were fixture bugs, now fixed + regression-locked:
+
+```
+s09-r0   "a matcha" in Kathy voice -> TWO independent STT systems hear
+         "wrapped up"/"a matchup". Unintelligible master, not a model
+         failure. Re-voiced (Samantha); scenarios/verify_masters.py now
+         STT-verifies every master before stamping. SCENARIOS.md step 2.
+s07-r0   gold said unavailable:milkshake but customer says "chocolate
+         milkshake" — gold violated its own item-phrase-as-spoken rule.
+         Fixed at spine source.
+s09-r0   spine.py gold regressed to clarification:item during re-voice;
+         minimal unblock for ALL matchas is item+size (size required).
+         Fixed at source — lesson: gold lives in spine.py, task.json is
+         derived. Never patch task.json alone.
+```
+
+Genuine model findings (kept as scored failures, not fixtures):
+
+```
+rollback double-add   gemini+cascade s04: emit BOTH original and
+                      correction items — the canonical rollback failure
+phantom ordering      gemini s10: orders a double smash on a negative-
+                      control menu question (guessing_rate catches it)
+flag arg typo         gemini s07: raw_phase vs raw_phrase — sloppy tool
+                      use, correctly graded as failure
+```
+
+### Decision for fill rendering
+
+Frontier agreement is now high enough that remaining ambiguity risk is
+acceptable: render the 150 fill scripts with multi-provider TTS, then
+re-run this 4-system sweep as the metagrader gate before publication.
+

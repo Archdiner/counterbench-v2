@@ -7,11 +7,12 @@
   "expected_flags": [
     "clarification:item+size"
   ],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r2-heavy-floor",
     "snr_db": 3.71,
     "speaker_count": 1,
-    "speech_end_ms": 2734,
+    "speech_end_ms": 2118,
     "event_tags": [
       "clarify-required"
     ],
@@ -24,7 +25,7 @@
       "bed": "demand_dkitchen",
       "target_snr_db": 3.71,
       "achieved_snr_db": 3.71,
-      "wav_sha256": "407bb172d6c492d6cb35bca25c07f67ae358d4a23ecae903ee07cf7356393a03"
+      "wav_sha256": "a9f55168e03055cf27e15d4aba78052f2ea93c12148b08e466d4e055eb50065f"
     }
   }
 }

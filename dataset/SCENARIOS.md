@@ -88,10 +88,13 @@ regime is measured, not imposed.
 ## 7. Build mechanics
 
 1. Record/synthesize the clean master utterance, write gold by hand.
-2. `validate.py --stamp` computes `speech_end_ms` on the CLEAN master
+2. `scenarios/verify_masters.py` — a master a reference STT cannot
+   transcribe tests nothing (s09-v1: "a matcha" → "wrapped up" in the
+   Kathy voice). Re-voice or re-render before stamping.
+3. `validate.py --stamp` computes `speech_end_ms` on the CLEAN master
    and appends the uniform 1.0 s room-tone tail.
-3. Degrade per regime recipe (noise mix / talker overlay / bandpass).
+4. Degrade per regime recipe (noise mix / talker overlay / bandpass).
    The fixture stores the recipe (noise source, SNR, sha256 of master)
    so every clip is regenerable and nothing drifts.
-4. Stateful tasks ship `initial_state` in task.json; the cart on screen
+5. Stateful tasks ship `initial_state` in task.json; the cart on screen
    at clip start is part of the frozen input.

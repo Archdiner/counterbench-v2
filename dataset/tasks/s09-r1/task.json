@@ -7,11 +7,12 @@
   "expected_flags": [
     "clarification:item+size"
   ],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r1-busy-counter",
     "snr_db": 8.72,
     "speaker_count": 1,
-    "speech_end_ms": 2734,
+    "speech_end_ms": 2118,
     "event_tags": [
       "clarify-required"
     ],
@@ -24,7 +25,7 @@
       "bed": "wham_pool/wham_22_01fc020q.wav",
       "target_snr_db": 8.72,
       "achieved_snr_db": 8.72,
-      "wav_sha256": "045178e460f6e9feb7a657d733ffb9ada1395bc983389b0869d34c0dc571e156"
+      "wav_sha256": "6cb231441219c8ca1f4bf6f24d4db4658fe4c52c9ce03324b56ce0ced1c22141"
     }
   }
 }

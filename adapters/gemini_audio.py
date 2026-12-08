@@ -62,16 +62,27 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
     dur_ms = audio_duration_ms(audio_path)
 
     t0 = time.monotonic()
-    r = client.models.generate_content(
-        model=MODEL,
+    r = None
+    for attempt in range(6):
+        try:
+            r = client.models.generate_content(
+                model=MODEL,
         contents=[types.Content(parts=[
             types.Part.from_text(text=prompt),
             types.Part.from_bytes(data=audio_path.read_bytes(), mime_type="audio/wav"),
         ])],
         config=types.GenerateContentConfig(
             temperature=0, tools=[types.Tool(function_declarations=gemini_tools())],
-            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True)),
-    )
+                automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True)),
+        )
+            break
+        except Exception as e:
+            if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                time.sleep(12 * (attempt + 1))
+                continue
+            raise
+    if r is None:
+        raise RuntimeError("rate-limited beyond retries")
     infer_secs = time.monotonic() - t0
     emit_ms = int(dur_ms + infer_secs * 1000)
 
@@ -177,8 +188,11 @@ def main() -> int:
 
     def one(job):
         task, menu, audio, trial = job
+        dest = outdir / f"{task.task_id}-t{trial}.jsonl"
+        if dest.exists():
+            return  # resumable — 429s make full re-runs wasteful
         tr = run_task(client, task, menu, audio, trial)
-        dump_trace(tr, outdir / f"{task.task_id}-t{trial}.jsonl")
+        dump_trace(tr, dest)
 
     with ThreadPoolExecutor(args.workers) as ex:
         futs = [ex.submit(one, job) for job in jobs]

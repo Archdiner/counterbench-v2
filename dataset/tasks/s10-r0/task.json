@@ -5,6 +5,7 @@
   "initial_state": [],
   "expected_state": [],
   "expected_flags": [],
+  "acceptable_phrases": {},
   "metadata": {
     "acoustic_category": "r0-clean",
     "snr_db": null,
@@ -14,6 +15,7 @@
       "negative-control"
     ],
     "subtype": "question",
-    "audio_origin": "fixture"
+    "audio_origin": "fixture",
+    "recipe": {}
   }
 }
