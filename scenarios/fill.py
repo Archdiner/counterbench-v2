@@ -67,6 +67,11 @@ SMPL_SAY = {"double_smash": ["double smash burger", "double smash", "double"],
 Q1 = ["a", "one", ""]
 PLURAL = {"double_smash": "double smashes", "triple_smash": "triple smashes",
           "fries": "fries", "loaded_fries": "loaded fries"}
+def sp1(sku):
+    """sp() guaranteed to carry exactly one indefinite article."""
+    p = sp(sku)
+    return p if p.split()[0] in ("a", "one", "an") else f"a {p}"
+
 def sp(sku, qty=1):
     if qty == 1:
         noun = rng.choice(SMPL_SAY[sku])
@@ -162,7 +167,7 @@ def mod_binding(regime):
 def rollback(regime):
     # smpl item swap
     emit("smpl", regime, "rollback", None,
-         f"{o()} {sp('double_smash')} — {rng.choice(['actually', 'wait', 'no sorry'])}, make that {rng.choice(['a triple', 'the triple smash', 'a triple instead'])}",
+         f"{o()} {sp1('double_smash')} — {rng.choice(['actually', 'wait', 'no sorry'])}, make that {rng.choice(['a triple', 'the triple smash', 'a triple instead'])}",
          [L("triple_smash", 1, [])], [])
     # smpl qty rollback
     qty_item, qty_noun = rng.choice([("fries", "orders of fries"), ("double_smash", "double smashes")])

@@ -269,7 +269,7 @@
       "regime": "r0",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "sorry, could I grab double smash burger \u2014 no sorry, make that the triple smash",
+      "utterance": "sorry, could I grab a double smash burger \u2014 no sorry, make that the triple smash",
       "initial_state": [],
       "expected_state": [
         {
@@ -953,7 +953,7 @@
       "regime": "r1",
       "event_tag": "rollback",
       "subtype": null,
-      "utterance": "lemme get double smash \u2014 actually, make that a triple",
+      "utterance": "lemme get a double smash \u2014 actually, make that a triple",
       "initial_state": [],
       "expected_state": [
         {
