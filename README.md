@@ -1,91 +1,117 @@
 # CounterBench v2
 
-A **model-agnostic voice-to-UI harness**. Any voice system plugs into one
-fixed contract; everything around the model is deterministic code.
+**A model-agnostic benchmark for voice-driven UI control.** Systems hear an
+uninterrupted customer order — noise, accents, bystanders, mid-order edits —
+and must drive a deterministic cart through exactly five tool calls. No
+transcripts, no hints: native audio, STT+LLM cascades, and hybrids all plug
+into the same fixed contract.
 
 ```
 (initial_state, uninterrupted_audio, menu.json)  →  tool_calls  →  final_state
 ```
 
-Broad input diversity (noise, accents, bystanders, messy phrasing),
-ultra-narrow task contract. The harness never polices what a system does
-internally — native audio, STT+LLM cascade, hybrid all valid. Human
-transcripts are quarantined (text is a `--modality text` diagnostic only).
+## Headline results
 
-## Layout
+221 frozen tasks (72 isolated-capability hard split · 149 acoustic-robustness
+fill split), exact cart-state match, k=1, temperature 0:
+
+| system | class | hard exact% | fill exact% | notes |
+|---|---|---|---|---|
+| text-oracle (ceiling) | oracle | **75** | 93 | perfect transcripts — a quarter of hard is non-acoustic |
+| gpt-audio-1.5 | frontier native | **74** | 93 | best overall, worst row_split (8%) |
+| sol cascade (nova-3) | cascade | **67** | 96 | best fill; STT errors cap long_horizon |
+| luna cascade (nova-3) | cascade | **60** | 89 | |
+| inkling-batch | frontier native | **56** | 88 | |
+| gemma-4-E4B-it | open native | **39** | 62 | best open weight by far |
+| LFM3-Audio-2B | open native | **21** | 38 | |
+| gemma-4-E2B-it | open native | **19** | 50 | |
+| Qwen2.5-Omni-7B † | open (fallback) | **11** | 47 | † floor, not native — its chat template cannot render tools |
+
+**Two structural findings** (full analysis in [AUDIT_REPORT.md](AUDIT_REPORT.md)):
+
+- **row_split is a universal native-audio blind spot.** Oracle 75%, cascades
+  50–75%, but gpt-audio-1.5 only 8% and *every open-weight native-audio model
+  0%*. Decomposing "two burgers, one without onions" into separate cart rows is
+  a text-reasoning operation native-audio models never learned — structural,
+  not acoustic.
+- **long_horizon is frontier-exclusive.** gpt-audio-1.5 scores 100% on 25–40s
+  multi-item orders with edits; cascades 50–58% (STT error accumulation);
+  every open weight 0–8% (working memory over raw audio).
+
+## Quickstart
+
+```bash
+pip install -r requirements.txt
+python3 validate.py            # dataset invariants — should print all-green
+python3 tests/test_cart.py     # each test file is a self-contained script
+```
+
+Run an open-weight model against the frozen corpus. Any OpenAI-compatible
+audio endpoint works (vLLM shown; see [deploy/](deploy/README.md) for
+self-hosting on Akash at ~$0.12/model):
+
+```bash
+# serve google/gemma-4-E4B-it with vLLM 0.35.0 (+ --tool-call-parser gemma4)
+python3 adapters/open_audio.py \
+  --base-url http://localhost:8000/v1 --model google/gemma-4-E4B-it \
+  --name openaudio-gemma4-e4b --out traces/openaudio-gemma4-e4b
+```
+
+Models whose chat templates can't render tools (e.g. Qwen2.5-Omni) can be
+measured as a floor with `--text-tool-fallback` — label them accordingly.
+
+## Reproducing the leaderboard
+
+Every published number regenerates from committed traces:
+
+```bash
+python3 regrade.py traces/openaudio-gemma4-e4b          # one system
+python3 scenarios/hard_report.py    # per-capability matrix (reads /tmp/board.json)
+python3 scenarios/fill_report.py    # regime/accent breakdowns
+```
+
+`regrade.py` is the **only** place metrics are computed — traces are
+append-only facts, grading is pure deterministic code over them. The merged
+board JSON + per-system exports live in [results/](results/);
+[AUDIT_REPORT.md](AUDIT_REPORT.md) quotes the exact command next to every table.
+
+## Benchmarking your own system
+
+1. Write an adapter in `adapters/` — the only code that knows your model
+   exists. Contract: stream task audio, emit calls to the five tools below,
+   write `trace.jsonl` per `schemas.py`. `open_audio.py` (OpenAI-compatible
+   audio) and `cascade.py` (STT+LLM) are the references.
+2. Run all 221 tasks, k=1, temperature 0.
+3. `python3 regrade.py traces/<your-system>` — comparable numbers in seconds.
 
 ```
-schemas.py        pydantic models: menu.json, task.json, trace.jsonl
-cart.py           deterministic cart state machine + 5 tool stubs
-grader.py         exact match, item F1, mod F1, tap distance — pure code
-validate.py       dataset invariants + --stamp (VAD speech_end + tail)
-regrade.py        THE ONLY place metrics are computed (traces → board)
-dataset/          frozen fixtures: menus/*.json + tasks/<id>/{task.json,audio}
-                  (SCENARIOS.md is the locked corpus design spec)
-scenarios/        spine.py — builds the 10 anchor scripts x clean masters
-adapters/         one file per system under test; the ONLY code that knows
-                  a model exists. inkling_batch.py is the reference.
-traces/           append-only run output, regraded post-hoc
-tests/            locked adversarial suites — run before any leaderboard
-fixtures lives in dataset/ + tests/fixtures/ (mock traces as examples)
-```
-
-## The five tools (all systems get exactly these)
-
-```
-add_item(sku_id, qty, mods)
+add_item(sku_id, qty, mods)            remove_item(line_index)
 update_item(line_index, qty, add_mods, remove_mods)
-remove_item(line_index)
 request_clarification(missing_slot, target_phrase)
 flag_unavailable(raw_phrase)
 ```
 
-Each call executes immediately against the canonical cart and returns
-`ok` or a deterministic schema error. Duplicate `(sku, mods)` lines merge.
-
-## Metrics (all post-hoc, from trace.jsonl only)
-
-| metric | what it means |
-|---|---|
-| pass@1 / pass^k | exact final state + flags; pass^k = right on every trial |
-| item_f1 / mod_f1 | heard the item vs heard how they wanted it |
-| tap_distance | min UI edits to fix the final cart (severity, not binary) |
-| latency p50/p95 | last emit − `speech_end_ms` (VAD-anchored) |
-| churn | mutations emitted ÷ min edits to reach that state |
-| phantom_rate | an intermediate cart briefly held an item that was never ordered |
-| cop_out_rate | bailed (clarify/flag/noop) on a complete, valid order |
-| guessing_rate | mutated state on a task gold calls un-orderable |
-| parse_error_rate | malformed/off-schema tool attempts (incl. off-menu adds) |
-
-## Verify
-
-```bash
-pip install pydantic
-python3 tests/test_cart.py        # 11 cases
-python3 tests/test_grader.py      # 12 cases
-python3 tests/test_regrade.py     # 7 checks on committed mock traces
-python3 tests/test_validate.py    # 7 cases on synthetic fixtures
-python3 validate.py dataset/      # dataset invariants
-python3 regrade.py tests/fixtures/traces --dataset dataset --compare sys-good sys-messy
-```
-
-## Hard constraints (see GRADING.md)
-
-No LLM judging · no per-split prompts or tool schemas · no metric math
-inside inference · no human transcripts near the audio path · grader
-changes require matching tests + GRADING.md updates in the same commit.
-
-## Run the reference adapter
+## Layout
 
 ```
-pip install openai==1.82.0          # tinker OAI-compatible endpoint
-export TINKER_API_KEY=...
-python3 scenarios/spine.py                     # build 10 spine masters (once)
-python3 adapters/inkling_batch.py --tasks all --trials 1
-python3 regrade.py traces/ --dataset dataset/
+schemas.py      pydantic contracts: menu.json, task.json, trace.jsonl
+cart.py         deterministic cart state machine + tool validation
+grader.py       exact match, item/mod F1, TAP distance — pure code
+validate.py     dataset invariants + audio stamping
+regrade.py      traces → metrics, the single grading entrypoint
+dataset/        frozen corpus: menus, 221 tasks, audio (SCENARIOS.md = spec)
+scenarios/      corpus construction + report builders
+adapters/       one file per system under test
+traces/         committed run output for every leaderboard system
+results/        merged board + full telemetry exports (html/md)
+tests/          adversarial suites — run each as a plain script
+deploy/         self-hosting recipes: vLLM on Akash, Kaggle notebooks
 ```
 
-First live spine run (tts:macos-say masters, r0-clean): inkling-batch
-pass@1 90% — the one miss was dropping an explicit `iced` modifier,
-exactly the modifier-precision skill the benchmark exists to measure.
-`audio_origin=fixture` harness-test tasks never pool into boards.
+## Docs
+
+- [AUDIT_REPORT.md](AUDIT_REPORT.md) — full analysis, autopsies, cost/latency
+- [GRADING.md](GRADING.md) — metric definitions and edge-case semantics
+- [dataset/SCENARIOS.md](dataset/SCENARIOS.md) — corpus design spec
+- [results/counterbench-telemetry.md](results/counterbench-telemetry.md) —
+  every measured data point, all 1,989 runs, agent-readable
