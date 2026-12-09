@@ -667,6 +667,41 @@ None of these flip a leaderboard claim — but h031-style size omissions
 depress hard exact for EVERY system symmetrically, and the 3 misfiled
 allergen tasks dilute the allergen_implicit column.
 
+### 11.8 Paired oracles — separating acoustic loss from reasoning ceiling
+
+Reviewer recommendation: run the sol LLM as a text oracle to pair against
+the luna oracle. Swept 2026-12-09 (`adapters/cascade.py --modality text
+--llm gpt-6.1-sol`, same frozen tasks, gold transcripts as input):
+
+```
+                          hard   fill   row_split  long_horizon  abs_rel  allergen  impossible  ambiguous
+luna-oracle (ceiling)      75     93       75          67           92        75         75         67
+sol-oracle (new)           70     97       83          50           67        67         58        100
+gpt-audio-1.5 (native)     74     93        8         100           92        83         75         83
+```
+
+Three consequences, in ascending order of how much they move the story:
+
+1. **row_split decomposition is confirmed as a text-reasoning primitive:**
+   sol-oracle 83% — the highest row_split score ever measured here. Given
+   perfect transcripts a frontier text LLM decomposes rows reliably. The
+   native-audio failure (8%/0%) is therefore not about the task being
+   intrinsically hard — it is specific to native-audio models.
+
+2. **long_horizon is NOT primarily STT error propagation.** The original
+   cascade-failure story blamed transcript corruption. But sol-oracle with
+   PERFECT transcripts still only hits 50% — and luna-oracle 67%. Meanwhile
+   native gpt-audio-1.5 scores 100% on the same tasks. The cascade deficit
+   on long multi-item orders is substantially an LLM reasoning-over-length
+   deficit, and the native-audio advantage is even larger than the acoustic
+   story implied. (n=12 cells; the luna>sol inversion is within noise but
+   both oracles sit far below 100.)
+
+3. **oracle hard-split ceiling is not one number.** luna-oracle 75 vs
+   sol-oracle 70 — oracle exact depends on the LLM's agentic competence,
+   not just transcript perfection. 'Oracle 75%' should be read as
+   'oracle-class systems land at 70-75%', not a hard ceiling.
+
 ### 11.5 Harness/menu fixes this sweep forced (metagrader loop working)
 
 ```

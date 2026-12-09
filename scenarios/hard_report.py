@@ -14,6 +14,7 @@ SYSTEMS = [
     ('openaudio-lfm3-audio-2b', 'lfm3-audio-2b (native)'),
     ('openaudio-qwen25-omni-7b', 'qwen2.5-omni-7b (fallback)'),
     ('openaudio-gemma4-e2b', 'gemma4-e2b (native)'),
+    ('cascade-text+gpt-6.1-sol', 'sol TEXT-ORACLE'),
 ]
 
 def main():
