@@ -217,6 +217,7 @@ def main() -> int:
     ap.add_argument("--dataset", type=Path, default=Path("dataset"))
     ap.add_argument("--tasks", default="all")
     ap.add_argument("--trials", type=int, default=1)
+    ap.add_argument("--trial-offset", type=int, default=0)
     ap.add_argument("--out", type=Path, default=Path("traces"))
     ap.add_argument("--stt", choices=list(STT), default="deepgram")
     ap.add_argument("--llm", default="gpt-6.1-sol")  # frontier; gpt-6-luna cheap alt
@@ -244,7 +245,7 @@ def main() -> int:
     for d in task_dirs:
         task = load_task(d / "task.json")
         menu = menus[task.menu_id]
-        for trial in range(args.trials):
+        for trial in range(args.trial_offset, args.trial_offset + args.trials):
             jobs.append((task, menu, d / task.audio_path, trial))
 
     keyterm_list = None
