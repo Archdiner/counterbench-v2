@@ -1,5 +1,7 @@
 # CounterBench v2
 
+[![test](https://github.com/Archdiner/counterbench-v2/actions/workflows/test.yml/badge.svg)](https://github.com/Archdiner/counterbench-v2/actions/workflows/test.yml)
+
 A deterministic benchmark for voice-driven cart editing. Systems hear a spoken
 restaurant order modification (synthetic TTS mixed into real noise beds across
 five SNR regimes) and must drive a cart state machine to the correct final state
