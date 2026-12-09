@@ -139,7 +139,7 @@ scripts/        release tooling (aggregate, hf export, web export)
   author = {CounterBench authors},
   year   = {2025},
   note   = {v2.0},
-  url    = {https://github.com/counterbench/counterbench-v2}
+  url    = {https://github.com/Archdiner/counterbench-v2}
 }
 ```
 
