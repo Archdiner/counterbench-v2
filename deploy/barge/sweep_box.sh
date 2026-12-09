@@ -9,7 +9,7 @@ mkdir -p /w/hf
 export HF_HOME=/w/hf
 if [ ! -d /w/cb/dataset/tasks ]; then
   echo "--- unpacking bundle ---"
-  rm -rf /w/cb && mkdir -p /w/cb && tar xzf /w/cb-bundle.tgz -C /w/cb
+  rm -rf /w/cb && tar xzf /w/cb-bundle.tgz -C /w
 fi
 cd /w/cb
 pkill -f "vllm.entrypoints" 2>/dev/null; sleep 2
@@ -56,21 +56,26 @@ PYEOF
 )
 set -- $STATS; PE=$1; TOT=$2; FILES=$3
 echo "smoke: files=$FILES events=$TOT parse_errors=$PE"
+SLUG=$(echo "$MODEL_ID" | tr '/ ' '-')
 mkdir -p /w/out
-rm -rf /w/out/smoke_traces /w/out/full_traces
-cp -r /w/smoke_traces /w/out/ 2>/dev/null
-cp /w/vllm.log /w/out/vllm-boot.log 2>/dev/null
+cp -r /w/smoke_traces "/w/out/smoke-$SLUG" 2>/dev/null
+cp /w/vllm.log "/w/out/vllm-boot-$SLUG.log" 2>/dev/null
 
 if [ "$FILES" -lt 8 ] || [ "$TOT" -eq 0 ] || [ "$PE" -gt $(( (TOT*3+9)/10 )) ]; then
   echo "SMOKE GATE FAIL (parse_errors >30% or missing traces) — skipping full sweep"
   echo "gate evidence copied to /w/out"
+  kill $VLLM_PID 2>/dev/null
   exit 2
 fi
 
 echo "--- SMOKE PASS: full sweep (all tasks) ---"
 python3 adapters/open_audio.py --base-url http://localhost:8080/v1 \
-  --model "$MODEL_ID" --name full \
+  --model "$MODEL_ID" --name "${SHORT_NAME:-$SLUG}" \
   --tasks all --workers 4 --out /w/full_traces 2>&1 | tail -4
-cp -r /w/full_traces /w/out/
-cp /w/vllm.log /w/out/vllm-full.log 2>/dev/null
+cp -r /w/full_traces "/w/out/full-$SLUG"
+cp /w/vllm.log "/w/out/vllm-full-$SLUG.log" 2>/dev/null
+# weights eviction: 3 models x 10-16GB does not fit the 30Gi /w volume. after
+# traces are safely copied, drop this model's HF cache so the next fits.
+kill $VLLM_PID 2>/dev/null
+rm -rf "/w/hf/hub/models--$(echo "$MODEL_ID" | tr '/' '--')" 2>/dev/null
 echo "SWEEP DONE $(date -u)"
