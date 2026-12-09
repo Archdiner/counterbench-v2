@@ -48,7 +48,7 @@ def run(name, fn):
     except Exception as e:
         results.append((name, False, f"{type(e).__name__}: {e}"))
 
-def t_native_tool_calls():
+def test_native_tool_calls():
     """native mode: tools kwarg sent, tool_calls parsed, cart executed."""
     class C:
         class chat:
@@ -67,7 +67,7 @@ def t_native_tool_calls():
     fin = tr.events[-1].state_after
     assert fin[0].sku_id == "double_smash" and fin[0].qty == 2 and fin[0].mods == ["no_onions"]
 
-def t_text_fallback_parsing():
+def test_text_fallback_parsing():
     """fallback mode: no tools kwarg, JSON array parsed from content."""
     class C:
         class chat:
@@ -83,15 +83,15 @@ def t_text_fallback_parsing():
     fin = tr.events[-1].state_after
     assert fin and fin[0].sku_id == "fries"
 
-def t_fallback_fences_and_prose():
+def test_fallback_fences_and_prose():
     calls, note = parse_text_tool_calls('Sure! ```json\n[{"name": "remove_item", "args": {"line_index": 0}}]\n``` done')
     assert len(calls) == 1 and calls[0]["name"] == "remove_item", (calls, note)
 
-def t_fallback_garbage():
+def test_fallback_garbage():
     calls, note = parse_text_tool_calls("I cannot help with that")
     assert calls == [] and note
 
-def t_native_textjson_fallback():
+def test_native_textjson_fallback():
     """native mode where model ignores tools and emits text-json anyway:
     adapter still parses it (degraded but scored, not lost)."""
     class C:
@@ -107,7 +107,7 @@ def t_native_textjson_fallback():
     fin = tr.events[-1].state_after
     assert fin and fin[0].qty == 3
 
-def t_gpu_cost_accounting():
+def test_gpu_cost_accounting():
     """--gpu-hourly-usd writes cost_override_usd proportional to inference time."""
     class C:
         class chat:
@@ -125,7 +125,7 @@ def t_gpu_cost_accounting():
     from regrade import trace_cost
     assert trace_cost(tr.header.usage, {"components": {}}) == tr.header.usage["cost_override_usd"]
 
-def t_no_cost_without_flag():
+def test_no_cost_without_flag():
     class C:
         class chat:
             class completions:
@@ -140,7 +140,7 @@ def t_no_cost_without_flag():
     # unpriced open-model component -> None (n/a, never zero)
     assert trace_cost(tr.header.usage, {"components": {}}) is None
 
-def t_api_error_becomes_trace_not_crash():
+def test_api_error_becomes_trace_not_crash():
     class C:
         class chat:
             class completions:
@@ -153,7 +153,7 @@ def t_api_error_becomes_trace_not_crash():
     assert tr.header.stop_reason == "error"
     assert any("audio format" in (e.parse_error or "") for e in tr.events)
 
-def t_audio_block_format():
+def test_audio_block_format():
     """the wire format is OpenAI input_audio with base64 wav."""
     captured = {}
     class C:
@@ -172,11 +172,12 @@ def t_audio_block_format():
     aud = [c for c in content if c["type"] == "input_audio"][0]
     assert aud["input_audio"]["format"] == "wav" and len(aud["input_audio"]["data"]) > 1000
 
-for nm, fn in sorted(((k, v) for k, v in list(globals().items()) if k.startswith("t_")), key=lambda kv: kv[0]):
-    run(nm, fn)
+if __name__ == "__main__":
+    for nm, fn in sorted(((k, v) for k, v in list(globals().items()) if k.startswith("test_")), key=lambda kv: kv[0]):
+        run(nm, fn)
 
-fails = [r for r in results if not r[1]]
-for nm, ok, err in results:
-    print(("PASS " if ok else "FAIL ") + nm + (f": {err}" if err else ""))
-print(f"{len(results) - len(fails)}/{len(results)} adapter checks pass")
-sys.exit(1 if fails else 0)
+    fails = [r for r in results if not r[1]]
+    for nm, ok, err in results:
+        print(("PASS " if ok else "FAIL ") + nm + (f": {err}" if err else ""))
+    print(f"{len(results) - len(fails)}/{len(results)} adapter checks pass")
+    sys.exit(1 if fails else 0)

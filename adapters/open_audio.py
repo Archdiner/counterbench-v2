@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from cart import Cart, ToolError  # noqa: E402
+from cart import Cart, ToolError, bounded_calls  # noqa: E402
 from schemas import (OutcomeType, RawCall, Trace, TraceEvent, TraceHeader,  # noqa: E402
                      dump_trace, load_menu, load_task)
 from adapters.inkling_batch import native_prompt, PROMPT, tool_schemas, audio_duration_ms  # noqa: E402
@@ -191,6 +191,7 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
             t_emit_ms=emit_ms, audio_cursor_ms=int(dur_ms),
             outcome_type=OutcomeType.parse_error, raw_call=None,
             state_after=list(cart.lines), parse_error=note))
+    calls, loop_guard_tripped = bounded_calls(calls)
     for c in calls:
         if not isinstance(c, dict):
             continue
@@ -214,6 +215,7 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
 
     u = r.usage
     usage = {"temperature": 0, "mode": "batch", "model": model,
+             "loop_guard_tripped": loop_guard_tripped,
              "resolved_model": getattr(r, "model", model),
              "inference_seconds": round(inference_secs, 2),
              "cost_components": {sysid: {

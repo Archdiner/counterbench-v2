@@ -51,61 +51,62 @@ with tempfile.TemporaryDirectory() as td:
     menus = {"smpl": load_menu(ROOT / "dataset/menus/smpl.json")}
     menus = {"smpl": type("M", (), {"items": [type("I", (), {"id": "fries"})()]})()}
 
-    def t_clean_passes():
+    def test_clean_passes():
         d = fixture(f"{td}/ok1")
         assert check_task(d, menus) == []
 
-    def t_stereo_rejected():
+    def test_stereo_rejected():
         d = fixture(f"{td}/stereo", ch=2)
         assert any("channels" in e for e in check_task(d, menus)), check_task(d, menus)
 
-    def t_wrong_rate_rejected():
+    def test_wrong_rate_rejected():
         d = fixture(f"{td}/rate", rate=8000)
         assert any("Hz" in e for e in check_task(d, menus))
 
-    def t_bad_tail_rejected():
+    def test_bad_tail_rejected():
         d = fixture(f"{td}/tail", tail=300)
         assert any("tail" in e for e in check_task(d, menus)), check_task(d, menus)
 
-    def t_unknown_sku_rejected():
+    def test_unknown_sku_rejected():
         d = fixture(f"{td}/sku", sku="unicorn_burger")
         assert any("sku" in e.lower() for e in check_task(d, menus))
 
-    def t_speech_end_detected():
+    def test_speech_end_detected():
         d = fixture(f"{td}/vad")
         end = speech_end_ms(d / "clip.wav")
         assert 1400 <= end <= 1800, end
 
-    def t_stamp_fixes():
+    def test_stamp_fixes():
         d = fixture(f"{td}/stamp", end_ms=0)
         end = stamp_and_pad(d)
         assert end > 0
         assert check_task(d, menus) == [], check_task(d, menus)
 
-    run("clean fixture passes", t_clean_passes)
-    run("stereo rejected", t_stereo_rejected)
-    run("wrong sample rate rejected", t_wrong_rate_rejected)
-    run("bad tail rejected", t_bad_tail_rejected)
-    run("unknown sku rejected", t_unknown_sku_rejected)
-    run("VAD finds speech end", t_speech_end_detected)
-    run("--stamp fixes fixture", t_stamp_fixes)
-    def t_bad_tags_rejected():
+    def test_bad_tags_rejected():
         d = fixture(f"{td}/badtag", tags=["rollback", "offmenu"])
         assert any("primary event tag" in e for e in check_task(d, menus))
         d2 = fixture(f"{td}/oldtag", tags=["clear"])
         assert any("primary event tag" in e for e in check_task(d2, menus))
 
-    def t_bad_origin_rejected():
+    def test_bad_origin_rejected():
         d = fixture(f"{td}/noorigin", origin="")
         assert any("audio_origin" in e for e in check_task(d, menus))
         d2 = fixture(f"{td}/ttsok", origin="tts:openai")
         assert check_task(d2, menus) == []
 
-    def t_stateful_needs_initial_state():
+    def test_stateful_needs_initial_state():
         d = fixture(f"{td}/stateful-empty", tags=["stateful-edit"])
         assert any("initial_state" in e for e in check_task(d, menus))
 
-    run("tag taxonomy enforced", t_bad_tags_rejected)
-    run("audio_origin enforced", t_bad_origin_rejected)
-    run("stateful-edit needs initial_state", t_stateful_needs_initial_state)
+if __name__ == "__main__":
+    run("clean fixture passes", test_clean_passes)
+    run("stereo rejected", test_stereo_rejected)
+    run("wrong sample rate rejected", test_wrong_rate_rejected)
+    run("bad tail rejected", test_bad_tail_rejected)
+    run("unknown sku rejected", test_unknown_sku_rejected)
+    run("VAD finds speech end", test_speech_end_detected)
+    run("--stamp fixes fixture", test_stamp_fixes)
+    run("tag taxonomy enforced", test_bad_tags_rejected)
+    run("audio_origin enforced", test_bad_origin_rejected)
+    run("stateful-edit needs initial_state", test_stateful_needs_initial_state)
     print("10/10 validator cases pass")

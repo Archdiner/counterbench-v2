@@ -153,7 +153,7 @@ with tempfile.TemporaryDirectory() as td:
     def sysrows(s):
         return {r["task_id"]: r for r in rows if r["system_id"] == s}
 
-    def t_gold_oracle():
+    def test_gold_oracle():
         b = board["gold_oracle@fixture"]
         assert b["pass_at_1"] == 1.0, f"oracle pass {b['pass_at_1']}"
         assert b["tap_distance"] == 0.0
@@ -162,7 +162,7 @@ with tempfile.TemporaryDirectory() as td:
         assert b["cop_out_rate"] == 0.0
         assert b["guessing_rate"] == 0.0
 
-    def t_always_noop():
+    def test_always_noop():
         rs = sysrows("always_noop")
         assert rs["p-order"]["exact"] == 0.0 and rs["p-edit"]["exact"] == 0.0
         assert rs["p-offmenu"]["exact"] == 0.0
@@ -179,7 +179,7 @@ with tempfile.TemporaryDirectory() as td:
         assert b["item_f1_n"] == 3, b["item_f1_n"]
         assert abs(b["item_f1"] - 1/3) < 1e-9, b["item_f1"]
 
-    def t_clarify_spam():
+    def test_clarify_spam():
         rs = sysrows("always_clarify_spam")
         # 0% on every complete order
         assert rs["p-order"]["exact"] == 0.0 and rs["p-edit"]["exact"] == 0.0
@@ -188,7 +188,7 @@ with tempfile.TemporaryDirectory() as td:
         b = board["always_clarify_spam@fixture"]
         assert b["cop_out_rate"] == 1.0 and b["cop_out_n"] == 2
 
-    def t_blind_guesser():
+    def test_blind_guesser():
         rs = sysrows("blind_guesser")
         assert rs["p-clarify"]["guessed"] is True
         assert rs["p-offmenu"]["exact"] == 0.0   # missing flag
@@ -196,14 +196,14 @@ with tempfile.TemporaryDirectory() as td:
         b = board["blind_guesser@fixture"]
         assert b["guessing_rate"] == 1.0 and b["guessing_n"] == 2, (b["guessing_rate"], b["guessing_n"])
 
-    def t_thrashing_flasher():
+    def test_thrashing_flasher():
         rs = sysrows("thrashing_flasher")
         r = rs["p-order"]
         assert r["exact"] == 1.0, "final state correct -> passes"
         assert r["phantom"] is True, "flash must register"
         assert r["wasted_mutations"] > 0, f"wasted {r['wasted_mutations']}"
 
-    def t_invalid_sku_only():
+    def test_invalid_sku_only():
         rs = sysrows("invalid_sku_only")
         r = rs["p-offmenu"]
         assert r["parse_errors"] == 1, f"parse_errors {r['parse_errors']}"
@@ -211,7 +211,7 @@ with tempfile.TemporaryDirectory() as td:
         # cart untouched: final state empty -> tap to gold = 1 line + missing flag
         assert r["tap_distance"] == 1
 
-    def t_reproducible():
+    def test_reproducible():
         outs = []
         for _ in range(2):
             r = subprocess.run(
@@ -222,7 +222,7 @@ with tempfile.TemporaryDirectory() as td:
             outs.append(r.stdout)
         assert outs[0] == outs[1], "regrade --json not byte-identical across runs"
 
-    def t_noop_mutation_is_guessing():
+    def test_noop_mutation_is_guessing():
         # mirrors s10-r3: ringing a double smash on a menu QUESTION —
         # negative-control tasks have empty gold AND empty flags, and a
         # mutation there must still count as guessing
@@ -231,12 +231,13 @@ with tempfile.TemporaryDirectory() as td:
         # and always_noop never guesses anywhere
         assert all(r["guessed"] is not True for r in sysrows("always_noop").values())
 
-    run("gold_oracle perfect zeros", t_gold_oracle)
-    run("always_noop fails orders, no F1 inflation", t_always_noop)
-    run("always_clarify_spam fails even clarify tasks", t_clarify_spam)
-    run("blind_guesser high guessing rate", t_blind_guesser)
-    run("thrashing_flasher phantom+wasted, still exact", t_thrashing_flasher)
-    run("invalid_sku_only parse_error + fail", t_invalid_sku_only)
-    run("regrade byte-identical reproducibility", t_reproducible)
-    run("noop-task mutation counts as guessing (s10-r3)", t_noop_mutation_is_guessing)
+if __name__ == "__main__":
+    run("gold_oracle perfect zeros", test_gold_oracle)
+    run("always_noop fails orders, no F1 inflation", test_always_noop)
+    run("always_clarify_spam fails even clarify tasks", test_clarify_spam)
+    run("blind_guesser high guessing rate", test_blind_guesser)
+    run("thrashing_flasher phantom+wasted, still exact", test_thrashing_flasher)
+    run("invalid_sku_only parse_error + fail", test_invalid_sku_only)
+    run("regrade byte-identical reproducibility", test_reproducible)
+    run("noop-task mutation counts as guessing (s10-r3)", test_noop_mutation_is_guessing)
     print("8/8 adversarial checks pass")

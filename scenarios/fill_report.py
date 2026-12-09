@@ -8,7 +8,7 @@ from pathlib import Path
 from itertools import combinations
 
 def load_rows():
-    rows = json.load(open('/tmp/board.json'))['rows']
+    rows = json.load(open('results/rows_v2.json'))  # committed deterministic regrade — regenerate: python3 stats.py
     return [r for r in rows if r['task_id'].startswith('f')]
 
 def task_meta():

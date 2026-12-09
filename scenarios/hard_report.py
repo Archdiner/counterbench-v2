@@ -18,7 +18,7 @@ SYSTEMS = [
 ]
 
 def main():
-    rows = json.load(open('/tmp/board.json'))['rows']
+    rows = json.load(open('results/rows_v2.json'))  # committed deterministic regrade — regenerate: python3 stats.py
     rows = [r for r in rows if r['task_id'].startswith('h')]
     meta = {p.parent.name: json.load(open(p))['metadata']
             for p in Path('dataset/tasks').glob('h*/task.json')}

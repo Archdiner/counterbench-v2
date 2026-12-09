@@ -34,7 +34,7 @@ def run(name, fn):
 
 # ---------------- row splitting ----------------
 
-def t_row_split_composition():
+def test_row_split_composition():
     """qty2 line customized per-unit: update qty->1 + add new modded row."""
     c = Cart()
     c.add_item(SMPL, "double_smash", 2, [])
@@ -46,7 +46,7 @@ def t_row_split_composition():
     assert ("double_smash", 1, ()) in rows
     assert ("double_smash", 1, ("no_onions",)) in rows
 
-def t_row_split_grading_distinguishes():
+def test_row_split_grading_distinguishes():
     """normalize() must treat split rows as different from qty2 uniform —
     the capability is only measurable if exact_match can tell them apart."""
     split = [CartLine(sku_id="double_smash", qty=1, mods=[]),
@@ -54,7 +54,7 @@ def t_row_split_grading_distinguishes():
     uniform = [CartLine(sku_id="double_smash", qty=2, mods=["no_onions"])]
     assert normalize(split, SMPL) != normalize(uniform, SMPL)
 
-def t_row_split_no_unintended_merge():
+def test_row_split_no_unintended_merge():
     """distinct-mod rows must NOT merge even after later adds of either."""
     c = Cart()
     c.add_item(SMPL, "double_smash", 1, [])
@@ -65,22 +65,22 @@ def t_row_split_no_unintended_merge():
 
 # ---------------- abs vs rel qty ----------------
 
-def t_abs_qty():
+def test_abs_qty():
     c = Cart([CartLine(sku_id="fries", qty=1, mods=[])])
     c.update_item(SMPL, 0, qty=3)          # "make it 3" — absolute
     assert c.lines[0].qty == 3
 
-def t_rel_qty_plus():
+def test_rel_qty_plus():
     c = Cart([CartLine(sku_id="fries", qty=1, mods=[])])
     c.update_item(SMPL, 0, qty_delta=2)    # "add 2 more" — relative
     assert c.lines[0].qty == 3
 
-def t_rel_qty_minus():
+def test_rel_qty_minus():
     c = Cart([CartLine(sku_id="fries", qty=3, mods=[])])
     c.update_item(SMPL, 0, qty_delta=-1)   # "drop one"
     assert c.lines[0].qty == 2
 
-def t_qty_both_error():
+def test_qty_both_error():
     c = Cart([CartLine(sku_id="fries", qty=1, mods=[])])
     try:
         c.update_item(SMPL, 0, qty=2, qty_delta=2)
@@ -89,7 +89,7 @@ def t_qty_both_error():
         return
     raise AssertionError("qty+qty_delta both accepted")
 
-def t_qty_delta_below_one():
+def test_qty_delta_below_one():
     c = Cart([CartLine(sku_id="fries", qty=1, mods=[])])
     try:
         c.update_item(SMPL, 0, qty_delta=-1)
@@ -98,7 +98,7 @@ def t_qty_delta_below_one():
         return
     raise AssertionError("qty_delta to 0 accepted")
 
-def t_qty_delta_nonzero_int():
+def test_qty_delta_nonzero_int():
     c = Cart([CartLine(sku_id="fries", qty=2, mods=[])])
     for bad in (1.5, "2"):
         try:
@@ -107,7 +107,7 @@ def t_qty_delta_nonzero_int():
             continue
         raise AssertionError(f"qty_delta={bad!r} accepted")
 
-def t_qty_delta_zero_is_absent():
+def test_qty_delta_zero_is_absent():
     """zero-delta tolerance: structured-output models fill the whole schema
     with zero-defaults — qty_delta:0 alongside qty is a no-op, not a conflict.
     Regression test for the h001 harness audit (every row-split rejected)."""
@@ -120,7 +120,7 @@ def t_qty_delta_zero_is_absent():
 
 # ---------------- incompatible modifiers ----------------
 
-def t_incompatible_add_hot_extra_ice():
+def test_incompatible_add_hot_extra_ice():
     try:
         Cart().add_item(QA, "matcha_latte", 1, ["hot", "extra_ice"])
     except ToolError as e:
@@ -128,7 +128,7 @@ def t_incompatible_add_hot_extra_ice():
         return
     raise AssertionError("hot+extra_ice accepted")
 
-def t_incompatible_dual_milk():
+def test_incompatible_dual_milk():
     try:
         Cart().add_item(QA, "matcha_latte", 1, ["oat", "almond"])
     except ToolError as e:
@@ -136,14 +136,14 @@ def t_incompatible_dual_milk():
         return
     raise AssertionError("dual milk accepted")
 
-def t_incompatible_dual_size():
+def test_incompatible_dual_size():
     try:
         Cart().add_item(QA, "matcha_latte", 1, ["small", "large"])
     except ToolError:
         return
     raise AssertionError("dual size accepted")
 
-def t_incompatible_update_path():
+def test_incompatible_update_path():
     c = Cart()
     c.add_item(QA, "matcha_latte", 1, ["medium", "iced"])
     try:
@@ -152,13 +152,13 @@ def t_incompatible_update_path():
         return
     raise AssertionError("update to hot+iced accepted")
 
-def t_legal_combos_pass():
+def test_legal_combos_pass():
     c = Cart()
     c.add_item(QA, "matcha_latte", 1, ["medium", "oat", "less_ice", "iced"])
     c.add_item(QA, "adeni_chai", 1, ["hot", "large"])
     assert len(c.lines) == 2
 
-def t_conflict_helper():
+def test_conflict_helper():
     assert QA.incompatible_conflict(["hot", "extra_ice"]) is not None
     assert QA.incompatible_conflict(["oat", "whole"]) is not None
     assert QA.incompatible_conflict(["medium", "oat", "iced"]) is None
@@ -166,7 +166,7 @@ def t_conflict_helper():
 
 # ---------------- allergen / implicit constraints ----------------
 
-def t_menu_metadata_present():
+def test_menu_metadata_present():
     ml = QA.item("matcha_latte")
     assert "dairy" in ml.allergens
     assert any("milk" in d for d in ml.defaults)
@@ -174,19 +174,19 @@ def t_menu_metadata_present():
     assert "gluten" in ds.allergens and "dairy" in ds.allergens
     assert "bun" in ds.defaults
 
-def t_allergen_enum_accepted():
+def test_allergen_enum_accepted():
     slots = normalize_slots("allergen_conflict")
     assert slots == ["allergen_conflict"]
     assert normalize_slots("incompatible_modifier") == ["incompatible_modifier"]
     assert normalize_slots("ambiguous_target") == ["ambiguous_target"]
 
-def t_allergen_flag_grades():
+def test_allergen_flag_grades():
     """gold clarification:allergen_conflict matches the emitted flag."""
     assert flags_match(["clarification:allergen_conflict"], ["clarification:allergen_conflict"])
     assert not flags_match(["clarification:allergen_conflict"], ["clarification:milk"])
     assert not flags_match([], ["clarification:allergen_conflict"])
 
-def t_ambiguous_target_flag_grades():
+def test_ambiguous_target_flag_grades():
     assert flags_match(["clarification:ambiguous_target"], ["clarification:ambiguous_target"])
     assert not flags_match(["clarification:item"], ["clarification:ambiguous_target"])
 
@@ -211,23 +211,23 @@ def _write_task(d, caps, compound):
     (d / "task.json").write_text(json.dumps(task))
     return d
 
-def t_capability_isolated_ok():
+def test_capability_isolated_ok():
     with tempfile.TemporaryDirectory() as td:
         d = _write_task(td + "/x-r0", ["row_split"], False)
         assert check_task(d, {"qahwah": QA}) == []
 
-def t_capability_multi_isolated_rejected():
+def test_capability_multi_isolated_rejected():
     with tempfile.TemporaryDirectory() as td:
         d = _write_task(td + "/x-r0", ["row_split", "abs_rel_qty"], False)
         errs = check_task(d, {"qahwah": QA})
         assert any("compound=false" in e for e in errs), errs
 
-def t_capability_compound_ok():
+def test_capability_compound_ok():
     with tempfile.TemporaryDirectory() as td:
         d = _write_task(td + "/x-r0", ["row_split", "abs_rel_qty"], True)
         assert check_task(d, {"qahwah": QA}) == []
 
-def t_capability_unknown_rejected():
+def test_capability_unknown_rejected():
     with tempfile.TemporaryDirectory() as td:
         d = _write_task(td + "/x-r0", ["mind_reading"], False)
         errs = check_task(d, {"qahwah": QA})
@@ -235,7 +235,7 @@ def t_capability_unknown_rejected():
 
 # ---------------- long-horizon degrade ----------------
 
-def t_long_horizon_35s():
+def test_long_horizon_35s():
     """35s master -> degrade render r2 -> validate invariants on output."""
     import numpy as np
     from degrade import render
@@ -279,11 +279,12 @@ def t_long_horizon_35s():
 
 # ---------------- run ----------------
 
-for nm, fn in sorted(((k, v) for k, v in list(globals().items()) if k.startswith("t_")), key=lambda kv: kv[0]):
-    run(nm, fn)
+if __name__ == "__main__":
+    for nm, fn in sorted(((k, v) for k, v in list(globals().items()) if k.startswith("test_")), key=lambda kv: kv[0]):
+        run(nm, fn)
 
-fails = [r for r in results if not r[1]]
-for nm, ok, err in results:
-    print(("PASS " if ok else "FAIL ") + nm + (f": {err}" if err else ""))
-print(f"{len(results) - len(fails)}/{len(results)} hard-edge-case checks pass")
-sys.exit(1 if fails else 0)
+    fails = [r for r in results if not r[1]]
+    for nm, ok, err in results:
+        print(("PASS " if ok else "FAIL ") + nm + (f": {err}" if err else ""))
+    print(f"{len(results) - len(fails)}/{len(results)} hard-edge-case checks pass")
+    sys.exit(1 if fails else 0)

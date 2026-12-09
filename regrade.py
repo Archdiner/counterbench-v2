@@ -15,7 +15,7 @@ import sys
 from math import comb, sqrt
 from pathlib import Path
 
-from cart import Cart
+from cart import MAX_EVENTS_PER_TASK, Cart
 
 ROOT = Path(__file__).resolve().parent
 from grader import exact_match, item_f1, mod_f1, tap_distance
@@ -179,16 +179,23 @@ def per_trace_row(trace, task, menu, pricing=None) -> dict:
     st = final_state(trace, task)
     fl = emitted_flags(trace)
     batch = is_batch_single_emission(trace)
+    n_events = len(trace.events)
+    x_state = float(exact_match(st, fl, task, menu))
     return {
         "task_id": trace.header.task_id,
         "origin": origin_group(task),
         "system_id": trace.header.system_id,
         "trial_idx": trace.header.trial_idx,
-        "exact": float(exact_match(st, fl, task, menu)),
+        # legacy field — identical to exact_state, kept for downstream compat
+        "exact": x_state,
+        # final cart matches gold cart, regardless of how the run got there
+        "exact_state": x_state,
         # strict exactness: any cart-level parse rejection voids the run,
         # even if the system recovered — reported alongside raw exact
-        "exact_strict": float(exact_match(st, fl, task, menu)) if not any(
+        "exact_strict": x_state if not any(
             e.parse_error for e in trace.events) else 0.0,
+        "n_events": n_events,
+        "runaway": n_events > MAX_EVENTS_PER_TASK,
         "item_f1": item_f1(st, task),
         "mod_f1": mod_f1(st, task, menu),
         "tap_distance": tap_distance(st, task.expected_state, menu),

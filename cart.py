@@ -27,6 +27,21 @@ def normalize_slots(raw) -> list[str]:
 TOOLS = ("add_item", "update_item", "remove_item",
          "request_clarification", "flag_unavailable")
 
+# Circuit breaker: no task should ever need more than this many tool calls.
+# h072-r1-style runaway loops (gemma4-e2b emitted 240 events on one clip)
+# are a pathology, not a strategy — truncate batch emissions and halt
+# streaming loops here rather than letting them distort telemetry.
+MAX_EVENTS_PER_TASK = 25
+
+
+def bounded_calls(calls: list, max_events: int = MAX_EVENTS_PER_TASK):
+    """Truncate one task's tool-call list at the circuit breaker.
+    Returns (kept_calls, tripped). tripped=True means the model attempted
+    a runaway — callers should record that in the trace usage/stop_reason."""
+    if len(calls) <= max_events:
+        return calls, False
+    return list(calls[:max_events]), True
+
 
 class ToolError(Exception):
     """Raised on any schema/validation error. Message is the deterministic

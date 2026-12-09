@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from cart import Cart, ToolError  # noqa: E402
+from cart import Cart, ToolError, bounded_calls  # noqa: E402
 from schemas import (OutcomeType, RawCall, Trace, TraceEvent, TraceHeader,  # noqa: E402
                      dump_trace, load_menu, load_task)
 
@@ -183,6 +183,7 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int) -> Tr
             outcome_type=OutcomeType.parse_error, raw_call=None,
             state_after=list(cart.lines), parse_error=note))
 
+    calls, loop_guard_tripped = bounded_calls(calls)
     for c in calls:
         name = (c or {}).get("name", "")
         args = (c or {}).get("args", {}) or {}
@@ -208,6 +209,7 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int) -> Tr
         t_start_ms=0, t_audio_end_ms=int(dur_ms),
         speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
         usage={**(json.loads(r.usage.model_dump_json()) if r.usage else {}),
+               "loop_guard_tripped": loop_guard_tripped,
                "temperature": 0, "mode": "batch",
                "telemetry_note": "single-emission batch: phantom/wasted are n/a "
                                  "by design; pass^k variance is lower-bounded by "

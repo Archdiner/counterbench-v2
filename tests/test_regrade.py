@@ -27,52 +27,45 @@ def run(name, fn):
     except AssertionError as e:
         print(f"FAIL {name}: {e}"); sys.exit(1)
 
-def t_board_shape():
+def test_board_shape():
     assert set(board) == {"sys-good@fixture", "sys-messy@fixture"}
     g, m = board["sys-good@fixture"], board["sys-messy@fixture"]
     assert g["pass_at_1"] == 1.0 and g["pass_all_trials"] == 1.0
     assert m["pass_at_1"] == 0.5 and m["pass_all_trials"] == 0.0
 
-def t_exact_rows():
+def test_exact_rows():
     good = [r for r in rows if r["system_id"] == "sys-good"]
     assert all(r["exact"] == 1.0 for r in good)
     messy = {(r["task_id"], r["trial_idx"]): r["exact"] for r in rows if r["system_id"] == "sys-messy"}
     assert messy[("t-clear-01", 0)] == 1.0 and messy[("t-clear-01", 1)] == 0.0
     assert messy[("t-offmenu-01", 0)] == 0.0 and messy[("t-offmenu-01", 1)] == 1.0
 
-def t_phantom_and_copout():
+def test_phantom_and_copout():
     m = {r["task_id"] + str(r["trial_idx"]): r for r in rows if r["system_id"] == "sys-messy"}
     assert m["t-edit-010"]["phantom"] is True     # triple_smash flashed
     assert m["t-edit-011"]["cop_out"] is True     # clarified a complete task
     assert all(r["phantom"] is False for r in rows if r["system_id"] == "sys-good")
 
-def t_latency():
+def test_latency():
     lats = [r["latency_ms"] for r in rows if r["system_id"] == "sys-good"]
     assert all(l is not None and 0 <= l <= 350 for l in lats)
     assert board["sys-good@fixture"]["latency_p50_ms"] == 150.0
 
-def t_parse_errors():
+def test_parse_errors():
     pe = [r for r in rows if r["system_id"] == "sys-messy" and r["task_id"] == "t-offmenu-01" and r["trial_idx"] == 0]
     assert pe[0]["parse_errors"] == 1
 
-def t_mcnemar():
+def test_mcnemar():
     c = compare(rows, "sys-good", "sys-messy")
     assert c["a_only"] == 3 and c["b_only"] == 0 and c["discordant"] == 3
     assert abs(c["p"] - 0.25) < 1e-9  # 2*(C(3,0))/8 = .25
 
-def t_ci():
+def test_ci():
     lo, hi = board["sys-good@fixture"]["ci95"]
     assert lo <= 1.0 and hi > 0.99 and lo > 0.5
 
-run("board shape + scores", t_board_shape)
-run("per-trial exact flags", t_exact_rows)
-run("phantom + cop-out detected", t_phantom_and_copout)
-run("post-speech latency", t_latency)
-run("parse errors counted", t_parse_errors)
-run("McNemar paired", t_mcnemar)
-run("Wilson CI sane", t_ci)
 
-def t_wasted_mutations_uniform_zero():
+def test_wasted_mutations_uniform_zero():
     from schemas import CartLine, TaskFixture, TaskMeta, TraceHeader, TraceEvent, OutcomeType, RawCall, Trace
     from regrade import wasted_mutations
     smpl = menus["smpl"]
@@ -112,9 +105,8 @@ def t_wasted_mutations_uniform_zero():
               ev(3,[]), ev(4,[L("double_smash",1)])]
     assert wasted_mutations(tr(sloppy), st, smpl) == 2
 
-run("wasted_mutations uniform zero", t_wasted_mutations_uniform_zero)
 
-def t_cost_math_exact():
+def test_cost_math_exact():
     from regrade import trace_cost, load_pricing
     pricing = load_pricing()
     u = {"cost_components": {
@@ -124,14 +116,14 @@ def t_cost_math_exact():
     expect = 0.1 * 0.0066 + (900 / 1e6) * 0.15 + (60 / 1e6) * 0.60
     assert abs(c - expect) < 1e-9, f"{c} != {expect}"
 
-def t_cost_unknown_is_none_never_zero():
+def test_cost_unknown_is_none_never_zero():
     from regrade import trace_cost, load_pricing
     pricing = load_pricing()
     assert trace_cost({"cost_components": {"tinker_inkling": {}}}, pricing) is None
     assert trace_cost({}, pricing) is None
     assert trace_cost({"cost_components": {"no_such_model": {"input_tokens": 1}}}, pricing) is None
 
-def t_cost_per_1k_board():
+def test_cost_per_1k_board():
     import json, subprocess
     r = subprocess.run(["python3", "regrade.py", "tests/fixtures/traces", "--dataset", "tests/fixtures/dataset",
                         "--include-fixtures", "--json"], capture_output=True, text=True, cwd=ROOT)
@@ -140,7 +132,16 @@ def t_cost_per_1k_board():
         assert b["cost_per_1k_exact"] is None, sysid
         assert b["cost_total_usd"] is None, sysid
 
-run("cost math exact", t_cost_math_exact)
-run("unknown cost is None never zero", t_cost_unknown_is_none_never_zero)
-run("board cost n/a when unpriced", t_cost_per_1k_board)
-print("11/11 regrade checks pass")
+if __name__ == "__main__":
+    run("board shape + scores", test_board_shape)
+    run("per-trial exact flags", test_exact_rows)
+    run("phantom + cop-out detected", test_phantom_and_copout)
+    run("post-speech latency", test_latency)
+    run("parse errors counted", test_parse_errors)
+    run("McNemar paired", test_mcnemar)
+    run("Wilson CI sane", test_ci)
+    run("wasted_mutations uniform zero", test_wasted_mutations_uniform_zero)
+    run("cost math exact", test_cost_math_exact)
+    run("unknown cost is None never zero", test_cost_unknown_is_none_never_zero)
+    run("board cost n/a when unpriced", test_cost_per_1k_board)
+    print("11/11 regrade checks pass")

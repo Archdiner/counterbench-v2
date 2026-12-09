@@ -28,24 +28,24 @@ def run(name, fn):
         print(f"FAIL {name}: raised {type(e).__name__}: {e}")
         sys.exit(1)
 
-def t_add_merge():
+def test_add_merge():
     c = Cart()
     c.add_item(MENU, "double_smash", 1, ["no_onions"])
     c.add_item(MENU, "double_smash", 2, ["no_onions"])
     assert len(c.lines) == 1 and c.lines[0].qty == 3
 
-def t_add_distinct_mods():
+def test_add_distinct_mods():
     c = Cart()
     c.add_item(MENU, "double_smash", 1, ["just_cheese"])
     c.add_item(MENU, "double_smash", 1, [])
     assert len(c.lines) == 2
 
-def t_alias_sku_and_mod():
+def test_alias_sku_and_mod():
     c = Cart()
     c.add_item(MENU, "Double Burger", 1, ["hold the onions"])
     assert c.lines[0].sku_id == "double_smash" and c.lines[0].mods == ["no_onions"]
 
-def t_unknown_sku():
+def test_unknown_sku():
     c = Cart()
     try:
         c.add_item(MENU, "single_smash", 1, [])
@@ -54,21 +54,21 @@ def t_unknown_sku():
         return
     raise AssertionError("off-menu add did not raise")
 
-def t_unknown_mod():
+def test_unknown_mod():
     try:
         Cart().add_item(MENU, "fries", 1, ["ketchup_volcano"])
     except ToolError:
         return
     raise AssertionError("unknown mod did not raise")
 
-def t_update():
+def test_update():
     c = Cart()
     c.add_item(MENU, "double_smash", 1, ["no_onions"])
     c.update_item(MENU, 0, qty=2, add_mods=["just_cheese"], remove_mods=["no_onions"])
     ln = c.lines[0]
     assert ln.qty == 2 and ln.mods == ["just_cheese"]
 
-def t_update_bad_index():
+def test_update_bad_index():
     c = Cart()
     try:
         c.update_item(MENU, 3, qty=1)
@@ -76,14 +76,14 @@ def t_update_bad_index():
         return
     raise AssertionError("out-of-range update did not raise")
 
-def t_remove():
+def test_remove():
     c = Cart()
     c.add_item(MENU, "fries", 1, [])
     c.add_item(MENU, "double_smash", 1, [])
     c.remove_item(0)
     assert len(c.lines) == 1 and c.lines[0].sku_id == "double_smash"
 
-def t_apply_outcomes():
+def test_apply_outcomes():
     c = Cart()
     assert c.apply(MENU, "add_item", {"sku_id": "fries", "qty": 1}) == OutcomeType.state_mutation
     assert c.apply(MENU, "request_clarification", {"missing_slot": "size"}) == OutcomeType.clarification
@@ -95,11 +95,11 @@ def t_apply_outcomes():
     else:
         raise AssertionError("unknown tool did not raise")
 
-def t_initial_state():
+def test_initial_state():
     c = Cart([CartLine(sku_id="fries", qty=1, mods=[])])
     assert len(c.lines) == 1 and c.lines[0].qty == 1
 
-def t_clarify_args():
+def test_clarify_args():
     c = Cart()
     try:
         c.apply(MENU, "request_clarification", {})
@@ -107,15 +107,16 @@ def t_clarify_args():
         return
     raise AssertionError("clarify without slot did not raise")
 
-run("add merges duplicate lines", t_add_merge)
-run("distinct mods stay separate", t_add_distinct_mods)
-run("aliases normalize to canonical", t_alias_sku_and_mod)
-run("off-menu sku rejected", t_unknown_sku)
-run("unknown modifier rejected", t_unknown_mod)
-run("update qty + mods", t_update)
-run("update out-of-range rejected", t_update_bad_index)
-run("remove line", t_remove)
-run("apply() outcome types", t_apply_outcomes)
-run("initial_state honored", t_initial_state)
-run("clarify requires slot", t_clarify_args)
-print("11/11 cart cases pass")
+if __name__ == "__main__":
+    run("add merges duplicate lines", test_add_merge)
+    run("distinct mods stay separate", test_add_distinct_mods)
+    run("aliases normalize to canonical", test_alias_sku_and_mod)
+    run("off-menu sku rejected", test_unknown_sku)
+    run("unknown modifier rejected", test_unknown_mod)
+    run("update qty + mods", test_update)
+    run("update out-of-range rejected", test_update_bad_index)
+    run("remove line", test_remove)
+    run("apply() outcome types", test_apply_outcomes)
+    run("initial_state honored", test_initial_state)
+    run("clarify requires slot", test_clarify_args)
+    print("11/11 cart cases pass")

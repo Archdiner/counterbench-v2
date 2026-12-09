@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from cart import Cart, ToolError  # noqa: E402
+from cart import Cart, ToolError, bounded_calls  # noqa: E402
 from schemas import (OutcomeType, RawCall, Trace, TraceEvent, TraceHeader,  # noqa: E402
                      dump_trace, load_menu, load_task)
 from adapters.inkling_batch import native_prompt, PROMPT, audio_duration_ms  # noqa: E402
@@ -101,6 +101,7 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
             t_emit_ms=emit_ms, audio_cursor_ms=int(dur_ms),
             outcome_type=OutcomeType.parse_error, raw_call=None,
             state_after=list(cart.lines), parse_error=note))
+    calls, loop_guard_tripped = bounded_calls(calls)
     for c in calls:
         name, args = c.get("name", ""), c.get("args", {}) or {}
         # gemini returns ints as floats sometimes — normalize
@@ -145,6 +146,7 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
         t_start_ms=0, t_audio_end_ms=int(dur_ms),
         speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
         usage={"temperature": 0, "model": MODEL, "mode": "batch",
+               "loop_guard_tripped": loop_guard_tripped,
                "cost_components": {MODEL: {
                    "text_input_tokens": text_in, "audio_input_tokens": audio_in,
                    "output_tokens": out_tok}},

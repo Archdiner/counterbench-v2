@@ -25,7 +25,7 @@ def run(name, fn):
         failures.append(name)
 
 
-def t_count_and_quotas():
+def test_count_and_quotas():
     assert len(SS) == 150, len(SS)
     for regime in ["r0", "r1", "r2", "r3", "r4"]:
         rs = [s for s in SS if s["regime"] == regime]
@@ -35,14 +35,14 @@ def t_count_and_quotas():
             assert c[tag] == want, f"{regime}/{tag}: {c[tag]} != {want}"
 
 
-def t_stateful_has_initial():
+def test_stateful_has_initial():
     for s in SS:
         if s["event_tag"] == "stateful-edit":
             assert s["initial_state"], s["id"]
             assert s["expected_state"] != s["initial_state"], f"{s['id']}: edit changes nothing"
 
 
-def t_trap_golds():
+def test_trap_golds():
     for s in SS:
         tag = s["event_tag"]
         if tag in ("offmenu", "clarify-required"):
@@ -56,7 +56,7 @@ def t_trap_golds():
             assert not s["expected_state"], f"{s['id']}: clarify task mutated gold"
 
 
-def t_pairs_colocated():
+def test_pairs_colocated():
     for regime in ["r0", "r1", "r2", "r3", "r4"]:
         rs = [s for s in SS if s["regime"] == regime]
         pairs = Counter(s["pair"] for s in rs if s["pair"])
@@ -70,7 +70,7 @@ def t_pairs_colocated():
                     f"{s['id']}: pair {s['pair']} lacks a clean/mod control"
 
 
-def t_gold_uses_real_menu_ids():
+def test_gold_uses_real_menu_ids():
     for s in SS:
         menu = MENUS[s["menu"]]
         skus = {i["id"] for i in menu["items"]}
@@ -82,7 +82,7 @@ def t_gold_uses_real_menu_ids():
                     assert m in mods, f"{s['id']}: bad mod {m}"
 
 
-def t_qahwah_size_slots():
+def test_qahwah_size_slots():
     sized = {"matcha_latte", "strawberry_matcha", "mango_matcha", "adeni_chai"}
     sizes = {"small", "medium", "large"}
     for s in SS:
@@ -94,7 +94,7 @@ def t_qahwah_size_slots():
                     assert sizes & set(l["mods"]), f"{s['id']}: {l['sku_id']} missing size"
 
 
-def t_no_ambiguous_ordinal_on_merged_lines():
+def test_no_ambiguous_ordinal_on_merged_lines():
     """'make the first one X' on a 2x merged line is ungradeable — ordinals
     may only reference qty-1 lines (checked heuristically via qty>1 carts)."""
     for s in SS:
@@ -107,21 +107,22 @@ def t_no_ambiguous_ordinal_on_merged_lines():
                 assert False, f"{s['id']}: ordinal reference to merged line — ambiguous gold"
 
 
-def t_provenance_tagged():
+def test_provenance_tagged():
     for s in SS:
         assert s["audio_origin"].startswith(("tts:", "human", "wild")), s["id"]
 
 
-if __name__ == "__main__":
-    run("150 scripts, exact per-regime quotas", t_count_and_quotas)
-    run("stateful-edit always has initial_state + real edit", t_stateful_has_initial)
-    run("trap golds carry flags; noops stay empty", t_trap_golds)
-    run("trap-control pairs co-located in same regime", t_pairs_colocated)
-    run("gold uses only real menu ids", t_gold_uses_real_menu_ids)
-    run("qahwah sized drinks always carry size", t_qahwah_size_slots)
-    run("no ordinal refs on merged lines", t_no_ambiguous_ordinal_on_merged_lines)
-    run("audio_origin provenance tagged", t_provenance_tagged)
     if failures:
         print(f"{len(failures)} FAILURES")
         sys.exit(1)
+
+if __name__ == "__main__":
+    run("150 scripts, exact per-regime quotas", test_count_and_quotas)
+    run("stateful-edit always has initial_state + real edit", test_stateful_has_initial)
+    run("trap golds carry flags; noops stay empty", test_trap_golds)
+    run("trap-control pairs co-located in same regime", test_pairs_colocated)
+    run("gold uses only real menu ids", test_gold_uses_real_menu_ids)
+    run("qahwah sized drinks always carry size", test_qahwah_size_slots)
+    run("no ordinal refs on merged lines", test_no_ambiguous_ordinal_on_merged_lines)
+    run("audio_origin provenance tagged", test_provenance_tagged)
     print("8/8 fill composition checks pass")
