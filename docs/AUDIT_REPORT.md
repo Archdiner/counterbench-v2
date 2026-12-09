@@ -76,7 +76,7 @@ speech REMOVED - useless for crosstalk. `cat dataset/noise_beds/manifest.json`
 | `bed_cafe_r1`, `bed_floor_r2`, `bed_talker_r3` | v1 tapes | 14/19/12.6 s | retired from regime recipes, kept for provenance |
 
 Extraction is reproducible without monolithic downloads:
-`python3 scenarios/pull_beds.py` uses HTTP-range zip reads (9.6 MB per
+`python3 scripts/pull_beds.py` uses HTTP-range zip reads (9.6 MB per
 DEMAND channel, ~1 MB per WHAM scene, out of 110 MB / 17 GB archives).
 Leakage guard: `tests/test_degrade.py` proves v1-derived bed windows never
 overlap `wild_candidates.json` windows - external beds can't overlap by

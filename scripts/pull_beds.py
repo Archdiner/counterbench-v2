@@ -4,7 +4,7 @@
 monolithic archives. Everything written is reproducible: exact member
 names, byte ranges implicit in the zips, sha256 in manifest.json.
 
-  python3 scenarios/pull_beds.py            # full pull
+  python3 scripts/pull_beds.py            # full pull
 """
 import hashlib
 import io

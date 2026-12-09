@@ -139,6 +139,23 @@ def main() -> int:
             if key in bl:
                 w(f"| {label} | {pct(bl[key]['hard']['exact'])} | {pct(bl[key]['fill']['exact'])} |")
         w("")
+    # ---- 1c. multi-trial execution stability ----
+    ts_path = ROOT / "results" / "trials_summary.json"
+    if ts_path.exists():
+        ts = json.loads(ts_path.read_text())
+        w("## 1c. Multi-trial execution stability (k=3, temp=0)")
+        w("")
+        w("pass@1 = mean exactness across trials. pass^3 = exact in ALL 3 trials.")
+        w("flip = fraction of tasks with non-uniform outcomes across identical temp=0")
+        w("runs. NOTE: temp=0 throughout, so this measures provider-side execution")
+        w("nondeterminism at fixed temperature, not sampling variance.")
+        w("")
+        w("| system | pass@1 | pass^3 | flip rate | n |")
+        w("|---|---|---|---|---|")
+        for sid, s in sorted(ts["systems"].items(), key=lambda kv: -(kv[1]["pass_at_1"] or 0)):
+            if s["trials"] >= 2:
+                w(f"| {sid} | {pct(s['pass_at_1'])} | {pct(s['pass_all'])} | {pct(s['flip_rate'])} | {s['n_tasks']} |")
+        w("")
     # ---- 2. secondary metrics ----
     w("## 2. Behavioral + efficiency metrics")
     w("")
@@ -156,6 +173,9 @@ def main() -> int:
         vals = [r[key] for r in rs if r.get(key) is not None]
         return sum(vals) / len(vals) if vals else None
 
+    def fmtn(v, nd=2):
+        return f"{v:.{nd}f}" if v is not None else "n/a"
+
     for s in ORDER:
         rs = by_sys_rows.get(s, [])
         if not rs:
@@ -171,7 +191,7 @@ def main() -> int:
             c1k = "n/a"
         pe = sum(r["parse_errors"] for r in rs) / len(rs)
         w(f"| {LABELS[s]} | {pct(nullrate(rs,'cop_out'))} | {pct(nullrate(rs,'guessed'))} | "
-          f"{pct(nullrate(rs,'phantom'))} | {nullmean(rs,'wasted_mutations') or 0:.2f} | "
+          f"{pct(nullrate(rs,'phantom'))} | {fmtn(nullmean(rs,'wasted_mutations'), 2)} | "
           f"{nullmean(rs,'tap_distance') or 0:.2f} | {p50 and round(p50) or '—'} | {p95 and round(p95) or '—'} | "
           f"{pe:.2f} | {c1k} |")
     w("")

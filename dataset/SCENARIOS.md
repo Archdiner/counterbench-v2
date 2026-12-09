@@ -96,5 +96,15 @@ regime is measured, not imposed.
 4. Degrade per regime recipe (noise mix / talker overlay / bandpass).
    The fixture stores the recipe (noise source, SNR, sha256 of master)
    so every clip is regenerable and nothing drifts.
+
+   Note (v2.0 freeze): the 221 scored fill/hard mixes regenerate
+   byte-identically with `python3 scripts/render_corpus.py --verify`
+   (133/133 verified; R3 withdrawn). The 40 spine calibration fixtures
+   (s01-s10 x r1-r4) are intentionally frozen artifacts: 20 reproduce
+   byte-identically today (all r2), the rest predate final DSP-chain
+   constants and master re-stamping, so their recipes certify the
+   committed clip bytes but do not re-render. They are non-scored
+   calibration inputs only; refreshing them is a v2.1 decision because
+   the r3 fixtures cannot regenerate at all (talker pool withdrawn).
 5. Stateful tasks ship `initial_state` in task.json; the cart on screen
    at clip start is part of the frozen input.

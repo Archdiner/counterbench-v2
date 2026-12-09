@@ -3,7 +3,7 @@ No network, no external calls. Outputs:
   hf_export/hard.jsonl, fill.jsonl   task definitions (no audio bytes; sha256 refs)
   hf_export/menu.json                menu definitions
   hf_export/results_v2_core.jsonl    2,210 scored runs
-  hf_export/results_v2_ablations.jsonl  148 causal ablation runs
+  hf_export/results_v2_ablations.jsonl  174 causal ablation runs (102 exp2 + 72 exp3)
   hf_export/README.md                dataset card (YAML frontmatter)
   hf_export/CHECKSUMS.sha256         manifest
 """

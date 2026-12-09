@@ -88,7 +88,12 @@ expected content after regeneration).
 - Noise beds: DEMAND (CC BY-SA 3.0, doi:10.5281/zenodo.1227121) and WHAM!
   (CC BY-NC 4.0) are not redistributed; they are fetched locally and pinned by
   sha256. Self-recorded v1 counter tapes are project-internal.
-- Task definitions and results in this dataset: CC BY 4.0. Benchmark code: MIT.
+- License inheritance for locally regenerated audio: R1 mixes inherit WHAM!
+  CC BY-NC 4.0 (non-commercial); R2 and R4 mixes inherit DEMAND CC BY-SA 3.0
+  (share-alike). R3 crosstalk clips are withdrawn and cannot regenerate.
+  R0/master clips are redistributable. See LICENSES.md in the repo.
+- Metadata, transcripts, gold states, task definitions and results in this
+  dataset: CC BY 4.0. Benchmark code: MIT.
 
 ## Benchmark summary (v2.0)
 

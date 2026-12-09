@@ -186,7 +186,7 @@ def validate(dataset_dir: Path) -> int:
         print(f"  FAIL {e}")
     if missing:
         print(f"  note: {len(missing)} mixed clip(s) not rendered locally; regenerate "
-              f"with python3 scenarios/pull_beds.py then python3 degrade.py")
+              f"with python3 scripts/pull_beds.py then python3 degrade.py")
     if hard:
         print(f"{len(hard)} invariant violation(s) in {len(task_dirs)} tasks")
         return 1

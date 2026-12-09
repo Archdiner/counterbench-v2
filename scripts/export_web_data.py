@@ -90,8 +90,14 @@ def main():
         if s["cls"] in ("open weights", "batch api") and (s["cost_per_sweep"] or 0) < 0.02:
             s["cost_per_sweep"] = None
             s["cost_note"] = "n/a (untracked billing; ~$0.16-0.50 Akash GPU rental for open weights)"
+    trials = {}
+    ts_path = ROOT / "results" / "trials_summary.json"
+    if ts_path.exists():
+        trials = json.load(open(ts_path)).get("systems", {})
     json.dump({"systems": systems, "mcnemar": mcnemar,
                "baselines": summary.get("baselines", {}),
+               "trials": trials,
+               "trials_note": "k=3 at temp=0 measures provider-side execution nondeterminism, not sampling variance",
                "meta": summary.get("meta", {})},
               open(SITE / "v2_scoreboard.json", "w"), indent=1)
 

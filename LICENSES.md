@@ -15,7 +15,7 @@ R1-R4 are regenerated locally; recipes and seeds reproduce them
 byte-identically.
 
 ```
-python3 scenarios/pull_beds.py     # fetch beds to your machine (sha256-pinned)
+python3 scripts/pull_beds.py     # fetch beds to your machine (sha256-pinned)
 python3 degrade.py                 # re-render masters x R1..R4 deterministically
 ```
 

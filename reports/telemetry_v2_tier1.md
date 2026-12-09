@@ -38,20 +38,34 @@ Deterministic sanity baselines (no model, through the grader):
 | do-nothing | 0% | 10% |
 | correct-flags-only | 38% | 23% |
 
+## 1c. Multi-trial execution stability (k=3, temp=0)
+
+pass@1 = mean exactness across trials. pass^3 = exact in ALL 3 trials.
+flip = fraction of tasks with non-uniform outcomes across identical temp=0
+runs. NOTE: temp=0 throughout, so this measures provider-side execution
+nondeterminism at fixed temperature, not sampling variance.
+
+| system | pass@1 | pass^3 | flip rate | n |
+|---|---|---|---|---|
+| gemini-gemini-3.8-flash | 100% | 21% | 0% | 19 |
+| openai-gpt-audio-1.5 | 74% | 69% | 7% | 72 |
+| cascade-deepgram+gpt-6.1-sol | 68% | 67% | 3% | 72 |
+| cascade-deepgram+gpt-6-luna | 64% | 56% | 18% | 72 |
+
 ## 2. Behavioral + efficiency metrics
 
 | system | copout | guess | phantom | wasted/call | tap | p50 ms | p95 ms | parse err/run | $/1k exact |
 |---|---|---|---|---|---|---|---|---|---|
-| luna TEXT-ORACLE | 3% | 0% | n/a | 0.00 | 0.18 | 2627 | 19553 | 0.06 | $0.41 |
-| gpt-audio-1.5 | 1% | 0% | n/a | 0.00 | 0.13 | 2104 | 3583 | 0.07 | $4.29 |
-| sol cascade | 6% | 0% | n/a | 0.00 | 0.26 | 4845 | 18925 | 0.15 | $10.29 |
-| luna cascade | 10% | 0% | n/a | 0.00 | 0.25 | 3246 | 19779 | 0.02 | $1.21 |
-| inkling-batch | 9% | 4% | n/a | 0.00 | 0.31 | 3582 | 19028 | 0.00 | n/a |
-| gemma4-e4b | 0% | 11% | n/a | 0.00 | 0.63 | 1878 | 3122 | 0.10 | n/a |
-| lfm3-2b | 15% | 15% | n/a | 0.00 | 0.96 | 1890 | 3389 | 0.11 | $0.08 |
-| gemma4-e2b | 1% | 34% | n/a | 0.00 | 0.86 | 1732 | 2844 | 0.24 | n/a |
-| qwen2.5-omni-7b | 29% | 25% | n/a | 0.00 | 0.81 | 1933 | 3803 | 0.13 | n/a |
-| sol TEXT-ORACLE | 1% | 0% | n/a | 0.00 | 0.25 | 4628 | 19267 | 0.21 | $11.32 |
+| luna TEXT-ORACLE | 3% | 0% | n/a | n/a | 0.18 | 2627 | 19553 | 0.06 | $0.41 |
+| gpt-audio-1.5 | 1% | 0% | n/a | n/a | 0.13 | 2104 | 3583 | 0.07 | $4.29 |
+| sol cascade | 6% | 0% | n/a | n/a | 0.26 | 4845 | 18925 | 0.15 | $10.29 |
+| luna cascade | 10% | 0% | n/a | n/a | 0.25 | 3246 | 19779 | 0.02 | $1.21 |
+| inkling-batch | 9% | 4% | n/a | n/a | 0.31 | 3582 | 19028 | 0.00 | n/a |
+| gemma4-e4b | 0% | 11% | n/a | n/a | 0.63 | 1878 | 3122 | 0.10 | n/a |
+| lfm3-2b | 15% | 15% | n/a | n/a | 0.96 | 1890 | 3389 | 0.11 | $0.08 |
+| gemma4-e2b | 1% | 34% | n/a | n/a | 0.86 | 1732 | 2844 | 0.24 | n/a |
+| qwen2.5-omni-7b | 29% | 25% | n/a | n/a | 0.81 | 1933 | 3803 | 0.13 | n/a |
+| sol TEXT-ORACLE | 1% | 0% | n/a | n/a | 0.25 | 4628 | 19267 | 0.21 | $11.32 |
 
 ## 3. Hard-split capability matrix (exact_state %, Wilson 95% CI, n=12/cell)
 

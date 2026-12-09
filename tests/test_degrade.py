@@ -22,6 +22,34 @@ sys.path.insert(0, str(ROOT))
 
 import degrade  # noqa: E402
 
+try:
+    import pytest as _pytest
+    _SKIP_EXC = _pytest.skip.Exception
+    def _skip(reason):
+        _pytest.skip(reason)
+except ImportError:  # script mode without pytest installed
+    class _SkipExc(Exception):
+        pass
+    _SKIP_EXC = _SkipExc
+    def _skip(reason):
+        raise _SkipExc(reason)
+
+_BEDS = ROOT / "dataset" / "noise_beds"
+def bed_available(regime: str) -> bool:
+    key = degrade.REGIME_META[regime]["bed"]
+    if key == "wham_pool":
+        return (_BEDS / "wham_pool").is_dir() or (
+            (_BEDS / "manifest.json").exists()
+            and any("wham" in str(f) for f in (_BEDS).glob("**/*.wav")))
+    if key == "talker_pool":
+        return False  # withdrawn in v2.0; no CC0 replacement yet
+    return (_BEDS / f"{key}.wav").exists()
+
+def require_bed(regime: str):
+    if not bed_available(regime):
+        _skip(f"{regime} bed absent (fetch: python3 scripts/pull_beds.py); "
+              "r3 beds withdrawn pending CC0 replacement")
+
 
 def load(p):
     with wave.open(str(p), "rb") as w:
@@ -31,6 +59,8 @@ def load(p):
 def run(name, fn):
     try:
         fn(); print(f"PASS {name}")
+    except _SKIP_EXC as e:
+        print(f"SKIP {name}: {e}")
     except AssertionError as e:
         print(f"FAIL {name}: {e}")
         sys.exit(1)
@@ -64,26 +94,35 @@ with tempfile.TemporaryDirectory() as td:
     beds = ROOT / "dataset" / "noise_beds"
 
     def t_deterministic():
+        require_bed("r2")
         r1 = degrade.render(mdir, "r2", td, seed=0)
         h1 = r1["wav_sha256"]
         shutil.rmtree(td / "s99-r2")
         r2 = degrade.render(mdir, "r2", td, seed=0)
         assert r2["wav_sha256"] == h1, "same seed must be byte-identical"
-        r3 = degrade.render(mdir, "r2", td, seed=1)
+        r3 = degrade.render(mdir, "r2", td, seed=1, force=True)
         assert r3["wav_sha256"] != h1, "different seed must differ"
 
     def t_snr_independent():
         # independent verification: noise = mixed - master (same scaling
         # unless peak-normalized); measure ratio over active window
+        tested = 0
         for rg, kind in [("r1", "snr"), ("r2", "snr"), ("r3", "sir")]:
+            if not bed_available(rg):
+                print(f"  (skip {rg}: bed absent)")
+                continue
+            tested += 1
             shutil.rmtree(td / f"s99-{rg}", ignore_errors=True)
             r = degrade.render(mdir, rg, td, seed=0)
             assert abs(r[f"achieved_{kind}_db"] - r[f"target_{kind}_db"]) <= degrade.TOL_DB
             lo, hi = degrade.REGIME_META[rg]["range"]
             assert lo - degrade.TOL_DB <= r[f"achieved_{kind}_db"] <= hi + degrade.TOL_DB, \
                 f"{rg}: {r[f'achieved_{kind}_db']} outside {lo}..{hi}"
+        if tested == 0:
+            _skip("no r1/r2/r3 beds available")
 
     def t_noise_in_tail():
+        require_bed("r2")
         shutil.rmtree(td / "s99-r2", ignore_errors=True)
         degrade.render(mdir, "r2", td, seed=0)
         mixed = load(td / "s99-r2" / "clip.wav")
@@ -94,6 +133,7 @@ with tempfile.TemporaryDirectory() as td:
         assert x_e > m_e * 5, f"tail should be noisy: master {m_e:.0f} vs mixed {x_e:.0f}"
 
     def t_channel_r4():
+        require_bed("r4")
         out = td / "s99-r4"
         shutil.rmtree(out, ignore_errors=True)
         r = degrade.render(mdir, "r4", td, seed=0)

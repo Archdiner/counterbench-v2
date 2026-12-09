@@ -1,7 +1,7 @@
 # Noise bed licenses and attribution
 
 Nothing in this directory is redistributed in the repository. External beds
-are fetched locally by `python3 scenarios/pull_beds.py` (HTTP-range
+are fetched locally by `python3 scripts/pull_beds.py` (HTTP-range
 extraction, sha256-pinned in `manifest.json`) and are `.gitignore`d; you
 accept each upstream license on your own machine when you fetch.
 

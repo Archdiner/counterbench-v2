@@ -29,9 +29,11 @@ CI95 = Wilson (hard, n=72). Full per-capability matrix, bootstrap CIs and
 McNemar pairs in [reports/telemetry_v2_tier1.md](reports/telemetry_v2_tier1.md).
 
 Deterministic sanity baselines (computed through the grader, no model):
-do-nothing (no mutations, no flags) scores 0.0 hard / 10.1 fill.
-correct-flags-only (no mutations, oracle abstention flags) scores 37.5 hard /
-23.5 fill. Any system below these lines is worse than not running at all.
+do-nothing (no mutations, no flags) is the trivial floor at 0.0 hard / 10.1
+fill; anything below it is worse than not running at all. correct-flags-only
+is the oracle-flag baseline (zero cart mutations, oracle abstention flags) at
+37.5 hard / 23.5 fill — the score attributable to abstention behavior alone,
+before any cart accuracy.
 
 | system | class | hard exact | hard strict | hard CI95 | fill exact | fill strict | fill orderable | events med/p95 | p50 ms | p95 ms | $/sweep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -88,7 +90,12 @@ reasoning produces.
 
 ```
 pip install -r requirements.txt
-python3 -m pytest tests/ -q          # 100+ unit tests, offline
+python3 -m pytest tests/ -q          # unit tests, offline:
+                                     #   115 passed, 1 skipped on a fresh
+                                     #   clone without external noise beds
+python3 scripts/pull_beds.py && python3 scripts/render_corpus.py --verify
+                                     # regenerate + hash-verify the 133
+                                     # R1/R2/R4 mixed clips from masters
 python3 regrade.py                   # rescore all committed traces -> results/rows_v2.json
 python3 stats.py                     # Wilson/bootstrap CIs, McNemar -> results/summary_v2.json
 python3 scenarios/telemetry_export.py  # regenerate reports/telemetry_v2_tier1.md
@@ -140,7 +147,7 @@ scripts/        release tooling (aggregate, hf export, web export)
 ## Limitations and v2.1 roadmap
 
 - **Synthetic speech.** Clips are ElevenLabs TTS over DEMAND/WHAM and
-  self-recorded noise beds. They control SNR and content exactly but are not
+  noise beds pulled by recipe (scripts/pull_beds.py). They control SNR and content exactly but are not
   human speakers; accents are synthesized approximations.
 - **Small cells.** n=12 per hard capability cell means wide Wilson intervals;
   the benchmark is powered for large effects, not 5pt leaderboard gaps.

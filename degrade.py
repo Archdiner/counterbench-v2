@@ -157,7 +157,8 @@ def degrade_channel(sig: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     return x
 
 
-def render(master_dir: Path, regime: str, out_root: Path, seed: int = 0) -> dict:
+def render(master_dir: Path, regime: str, out_root: Path, seed: int = 0,
+           force: bool = False) -> dict:
     task = json.loads((master_dir / "task.json").read_text())
     master_id = task["task_id"]          # e.g. s03-r0
     base = master_id.rsplit("-r0", 1)[0]  # s03
@@ -208,7 +209,15 @@ def render(master_dir: Path, regime: str, out_root: Path, seed: int = 0) -> dict
     # spine say-masters are calibration fixtures; fill masters carry their own
     # origin (tts:elevenlabs etc) — never clobber it
     task["metadata"]["audio_origin"] = task["metadata"].get("audio_origin") or "fixture"
-    (out / "task.json").write_text(json.dumps(task, indent=2) + "\n")
+    new_task = json.dumps(task, indent=2) + "\n"
+    existing = out / "task.json"
+    if existing.exists() and existing.read_text() != new_task and not force:
+        raise RuntimeError(
+            f"{tid}: refusing to overwrite existing task.json with differing "
+            "content (frozen corpus artifact). The mixed clip.wav is "
+            "regenerable, task.json is not — use scripts/render_corpus.py "
+            "for verification renders, or pass force=True to override.")
+    existing.write_text(new_task)
     return recipe
 
 
