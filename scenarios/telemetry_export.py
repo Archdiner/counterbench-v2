@@ -152,9 +152,16 @@ def main() -> int:
         w("")
         w("| system | pass@1 | pass^3 | flip rate | n |")
         w("|---|---|---|---|---|")
-        for sid, s in sorted(ts["systems"].items(), key=lambda kv: -(kv[1]["pass_at_1"] or 0)):
-            if s["trials"] >= 2:
-                w(f"| {sid} | {pct(s['pass_at_1'])} | {pct(s['pass_all'])} | {pct(s['flip_rate'])} | {s['n_tasks']} |")
+        complete = {k: v for k, v in ts["systems"].items()
+                    if v["trials"] >= 2 and v["n_tasks"] >= 72}
+        for sid, s in sorted(complete.items(), key=lambda kv: -(kv[1]["pass_at_1"] or 0)):
+            w(f"| {sid} | {pct(s['pass_at_1'])} | {pct(s['pass_all'])} | {pct(s['flip_rate'])} | {s['n_tasks']} |")
+        partial = {k: v for k, v in ts["systems"].items()
+                   if v["trials"] >= 2 and v["n_tasks"] < 72}
+        if partial:
+            w("")
+            w("Partial-coverage systems excluded pending sweep completion: "
+              + ", ".join(f"{k} ({v['n_tasks']}/72)" for k, v in sorted(partial.items())))
         w("")
     # ---- 2. secondary metrics ----
     w("## 2. Behavioral + efficiency metrics")

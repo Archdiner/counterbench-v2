@@ -1,0 +1,40 @@
+{
+ "systems": {
+  "openai-gpt-audio-1.5": {
+   "n_tasks": 72,
+   "trials": 3,
+   "pass_at_1": 0.7361,
+   "pass_all": 0.6944,
+   "flip_rate": 0.0694
+  },
+  "cascade-deepgram+gpt-6.1-sol": {
+   "n_tasks": 72,
+   "trials": 3,
+   "pass_at_1": 0.6806,
+   "pass_all": 0.6667,
+   "flip_rate": 0.0278
+  },
+  "cascade-deepgram+gpt-6-luna": {
+   "n_tasks": 72,
+   "trials": 3,
+   "pass_at_1": 0.6389,
+   "pass_all": 0.5556,
+   "flip_rate": 0.1806
+  },
+  "openaudio-gemma4-e4b": {
+   "n_tasks": 72,
+   "trials": 3,
+   "pass_at_1": 0.3889,
+   "pass_all": 0.3889,
+   "flip_rate": 0.0
+  },
+  "gemini-gemini-3.8-flash": {
+   "n_tasks": 19,
+   "trials": 3,
+   "pass_at_1": 1.0,
+   "pass_all": 0.2105,
+   "flip_rate": 0.0
+  }
+ },
+ "n_rows": 890
+}

@@ -35,6 +35,22 @@ is the oracle-flag baseline (zero cart mutations, oracle abstention flags) at
 37.5 hard / 23.5 fill — the score attributable to abstention behavior alone,
 before any cart accuracy.
 
+Execution stability (k=3 repeats, hard split, exact_state):
+
+| system | pass@1 | pass^3 | flip rate |
+|---|---|---|---|
+| gpt-audio-1.5 | 73.6 | 69.4 | 6.9 |
+| sol cascade | 68.1 | 66.7 | 2.8 |
+| luna cascade | 63.9 | 55.6 | 18.1 |
+| gemma4-e4b (self-hosted) | 38.9 | 38.9 | 0.0 |
+
+pass@1 = mean exactness across the 3 trials; pass^3 = exact in ALL 3 trials;
+flip = percent of tasks with non-uniform outcomes. All trials run at temp=0,
+so this measures provider-side execution nondeterminism at fixed temperature,
+not sampling variance. gemma4-e4b's flip rate of zero is the self-hosted
+control: vllm is deterministic at temp=0, so every nonzero flip above is
+hosted-provider noise.
+
 | system | class | hard exact | hard strict | hard CI95 | fill exact | fill strict | fill orderable | events med/p95 | p50 ms | p95 ms | $/sweep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | gpt-audio-1.5 | audio-native API | 73.6 | 73.6 | 62.4-82.4 | 92.6 | 83.2 | 92.5 | 1/4 | 2104 | 3583 | 0.82 |

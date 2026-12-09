@@ -47,10 +47,12 @@ nondeterminism at fixed temperature, not sampling variance.
 
 | system | pass@1 | pass^3 | flip rate | n |
 |---|---|---|---|---|
-| gemini-gemini-3.8-flash | 100% | 21% | 0% | 19 |
 | openai-gpt-audio-1.5 | 74% | 69% | 7% | 72 |
 | cascade-deepgram+gpt-6.1-sol | 68% | 67% | 3% | 72 |
 | cascade-deepgram+gpt-6-luna | 64% | 56% | 18% | 72 |
+| openaudio-gemma4-e4b | 39% | 39% | 0% | 72 |
+
+Partial-coverage systems excluded pending sweep completion: gemini-gemini-3.8-flash (19/72)
 
 ## 2. Behavioral + efficiency metrics
 
