@@ -85,13 +85,17 @@ leaving the rest of the line untouched."""
 # canonical example — same one validated in the Tier 1 ablation (8%->58%)
 ROW_SPLIT_ONESHOT = """
 
-WORKED EXAMPLE — splitting a multi-qty line:
-Cart has: line 0 = 2x smash_burger (no mods). Customer says: "actually,
-one of those with no onions."
+WORKED EXAMPLE — splitting a row (follow this pattern exactly):
+The cart already contains [{"sku_id": "double_smash", "qty": 2, "mods": []}]
+and the customer says: "actually, one of those with no onions."
 Correct emission, two calls:
-  1. update_item(line_index=0, qty=1)          — remainder stays on line 0
-  2. add_item(sku_id="smash_burger", qty=1, mods=["no_onions"])  — the customized unit
-NEVER mix both units' mods into one row, and never emit qty_delta for a split."""
+  update_item(line_index 0, qty 1)                       <- untargeted unit stays
+  add_item(double_smash, qty 1, mods ["no_onions"])      <- customized unit gets its OWN line
+WRONG: putting no_onions on the original line, or reducing the quantity
+without creating the second line. Whenever units of a multi-qty line are
+customized differently, the customized units ALWAYS move to their own new
+line via add_item, and the original line shrinks to the untargeted count.
+"""
 
 
 # ---------- exp3: explicit qty tools ----------

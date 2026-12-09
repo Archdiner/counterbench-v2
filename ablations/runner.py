@@ -48,6 +48,7 @@ EXPERIMENTS = {
         "tasks": ABS_REL_QTY_TASKS,
         "variants": ["C0", "qty_tools"],
         "systems": ["cascade-deepgram+gpt-6.1-sol", "cascade-text+gpt-6.1-sol",
+                    "cascade-text+gpt-6-luna",
                     "openaudio-gemma4-e4b", "openaudio-gemma4-e2b",
                     "openaudio-lfm3-audio-2b"],
     },
@@ -57,11 +58,12 @@ HOSTED_OPENAUDIO = {"openai-gpt-audio-1.5": "gpt-audio-1.5"}
 HOSTED_CASCADE = {
     "cascade-deepgram+gpt-6.1-sol": ("deepgram", "gpt-6.1-sol"),
     "cascade-text+gpt-6.1-sol": ("text", "gpt-6.1-sol"),
+    "cascade-text+gpt-6-luna": ("text", "gpt-6-luna"),
 }
 GPU_SYSTEMS = {
     "openaudio-gemma4-e4b": "google/gemma-4-E4B-it",
     "openaudio-gemma4-e2b": "google/gemma-4-E2B-it",
-    "openaudio-lfm3-audio-2b": "LiquidAI/LFM2.5-Audio-2B",
+    "openaudio-lfm3-audio-2b": "LiquidAI/LFM3-Audio-2B",
 }
 # note: gemma hf ids corrected at box time — these keys are what matters here
 
