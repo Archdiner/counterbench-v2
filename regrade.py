@@ -185,6 +185,10 @@ def per_trace_row(trace, task, menu, pricing=None) -> dict:
         "system_id": trace.header.system_id,
         "trial_idx": trace.header.trial_idx,
         "exact": float(exact_match(st, fl, task, menu)),
+        # strict exactness: any cart-level parse rejection voids the run,
+        # even if the system recovered — reported alongside raw exact
+        "exact_strict": float(exact_match(st, fl, task, menu)) if not any(
+            e.parse_error for e in trace.events) else 0.0,
         "item_f1": item_f1(st, task),
         "mod_f1": mod_f1(st, task, menu),
         "tap_distance": tap_distance(st, task.expected_state, menu),

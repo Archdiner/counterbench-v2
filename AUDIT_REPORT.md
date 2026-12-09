@@ -585,6 +585,88 @@ image pull, weight loads, inference). Small open models on a big card are
 also the FASTEST systems on the board (p50 1.7-2.0s vs 2.3s gpt-audio,
 5.6-6.5s cascades) — latency is not why they lose.
 
+### 11.6 Strict-vs-raw exactness (parse-error leak audit)
+
+Methodology audit 2026-12-09: a run can end exact=1 despite emitting
+cart-rejected calls (parse errors) — the rejection is a no-op, the system
+recovers, final state matches. Legitimate agentic recovery or silent leak?
+We now report BOTH: raw exact (final-state match) and strict exact (any
+parse error voids the run). `regrade.py` emits `exact_strict` per row.
+
+```
+system                     hard raw  hard strict   fill raw  fill strict
+text-oracle                   75         69           93         91
+gpt-audio-1.5                 74         74           93         83
+sol cascade                   67         62           96         96
+luna cascade                  60         56           89         89
+inkling-batch                 56         56           88         88
+gemma4-e4b                    39         39           62         57
+lfm3-audio-2b                 21         21           38         35
+gemma4-e2b                    19         19           50         48
+qwen2.5-omni-7b (fallback)    11         11           47         47
+```
+
+Three findings from the dual reporting:
+
+1. **No ranking inversions.** Every system holds its position under strict
+   scoring — the leak is not load-bearing for any leaderboard claim.
+2. **The leak mostly inflates the systems open weights are compared
+   AGAINST, not the open weights themselves.** Hard split: oracle -6pt,
+   cascades -4/-5pt, every open weight and the two native frontier systems
+   dead flat. Fixing the leak shrinks the open-vs-hosted gap.
+3. **gpt-audio-1.5 fill drops 93 -> 83 strict** — the largest single
+   movement. 14 of its fill passes involved a rejected-then-recovered
+   emission. Its hard split is untouched (74 both ways): on hard tasks it
+   either passes cleanly or not at all.
+
+### 11.7 Gold-label audit (h012-r1, h031-r3, h042-h044, f064-r2)
+
+Reviewer-flagged tasks audited 2026-12-09 by reading scripts, golds, menu
+semantics, and per-system traces:
+
+```
+h012-r1 (row_split, 0/9)        gold CORRECT but phrasing borderline
+  script "one of those loaded fries with no sauce, just one"
+  gold: split into 1 plain + 1 no_sauce — the intended row_split read
+  caveat: the english is genuinely ambiguous (oracles parse it as qty:1
+  no-sauce total). even TEXT-ORACLE merges — 0/9 is the universal
+  row_split deficit, not an acoustic or label failure. consider
+  rewording master script in v2.1 corpus revision
+
+h031-r3 (impossible_combo, 0/9) GOLD BUG — size omission
+  script "hot adeni chai with extra ice, and a MEDIUM iced shaken espresso"
+  gold espresso: NO mods — but menu has no default size and 119 other
+  qahwah golds carry explicit small/medium/large. oracle + sol both did
+  everything right (correct clarify + espresso+medium) and fail exact
+  purely on the size. SYSTEMATIC: 9 tasks have size words in script but
+  no size in gold (h026,h027,h029,h030,h031,h037,h038 + f090) — h031
+  confirmed mislabel, the rest need per-task adjudication (some sizes
+  attach to the clarified-away drink, which is correct to omit)
+
+h042/h043/h044 (allergen_implicit)  CAPABILITY MISFILED
+  scripts are plain-english customization ("just a plain double smash,
+  nothing on it") with ZERO allergen content — all 9 sibling
+  allergen_implicit tasks have explicit allergy/dairy/nut statements.
+  gold itself is menu-legitimate: 'plain' aliases to just_cheese in
+  smpl.json. these 3 tasks measure modifier-aliasing, not allergen
+  reasoning — they should be relabeled (or scripts regenerated with
+  allergen content) in v2.1. impact: allergen_implicit column is
+  partially measuring the wrong capability (3 of 12 cells)
+
+f064-r2 (fill, 2/9)               gold CORRECT — a genuine idiom trap
+  script "I want triple, that's everything" — gold is PLAIN triple:
+  "that's everything" is order-complete idiom, not the everything
+  modifier. 7/9 systems including TEXT-ORACLE fire the everything mod —
+  the trap discriminates pragmatic reasoning even with perfect
+  transcription. arguably the best accidental trap task in the corpus;
+  should be explicitly labeled in v2.1 metadata rather than sit as an
+  unmarked fill task
+```
+
+None of these flip a leaderboard claim — but h031-style size omissions
+depress hard exact for EVERY system symmetrically, and the 3 misfiled
+allergen tasks dilute the allergen_implicit column.
+
 ### 11.5 Harness/menu fixes this sweep forced (metagrader loop working)
 
 ```

@@ -39,6 +39,21 @@ from adapters.inkling_batch import native_prompt, PROMPT, tool_schemas, audio_du
 from adapters.keys import resolve_key  # noqa: E402
 
 
+ROW_SPLIT_ONESHOT = """
+
+WORKED EXAMPLE — splitting a row (follow this pattern exactly):
+The cart already contains [{"sku_id": "double_smash", "qty": 2, "mods": []}]
+and the customer says: "actually, one of those with no onions."
+Correct emission, two calls:
+  update_item(line_index 0, qty 1)                       <- untargeted unit stays
+  add_item(double_smash, qty 1, mods ["no_onions"])      <- customized unit gets its OWN line
+WRONG: putting no_onions on the original line, or reducing the quantity
+without creating the second line. Whenever units of a multi-qty line are
+customized differently, the customized units ALWAYS move to their own new
+line via add_item, and the original line shrinks to the untargeted count.
+"""
+
+
 def lean_native_prompt(native: str) -> str:
     """Native-tools prompt for vLLM serving: the tool schemas arrive through the
     chat template (tools=[...] payload), so the inline TOOLS enumeration is
@@ -112,13 +127,16 @@ def parse_text_tool_calls(raw: str) -> tuple[list, str | None]:
 
 
 def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
-             sysid: str, text_fallback: bool, gpu_hourly: float | None) -> Trace:
+             sysid: str, text_fallback: bool, gpu_hourly: float | None,
+             oneshot_rowsplit: bool = False) -> Trace:
     initial_json = json.dumps([l.model_dump() for l in task.initial_state])
     base = PROMPT.replace("{menu_json}", menu.model_dump_json()) \
                  .replace("{initial_json}", initial_json)
     # native-tools models get the rewritten prompt + real tool schemas;
     # fallback models get the original text-JSON contract verbatim
     prompt = base if text_fallback else lean_native_prompt(native_prompt(base))
+    if oneshot_rowsplit:
+        prompt += ROW_SPLIT_ONESHOT
     wav = base64.b64encode(audio_path.read_bytes()).decode()
     dur_ms = audio_duration_ms(audio_path)
 
@@ -223,6 +241,8 @@ def main() -> int:
     ap.add_argument("--name", required=True, help="trace dir suffix, e.g. lfm3-audio-2b")
     ap.add_argument("--api-key-env", default="",
                     help="env var holding the key; empty = no auth header (self-hosted)")
+    ap.add_argument("--oneshot-rowsplit", action="store_true",
+                    help="ablation: append a 1-shot row-decomposition example to the prompt")
     ap.add_argument("--text-tool-fallback", action="store_true",
                     help="model lacks native tools support — use text-JSON contract")
     ap.add_argument("--gpu-hourly-usd", type=float, default=None,
@@ -265,7 +285,8 @@ def main() -> int:
         task, menu, audio, trial = job
         try:
             tr = run_task(client, args.model, task, menu, audio, trial,
-                          sysid, args.text_tool_fallback, args.gpu_hourly_usd)
+                          sysid, args.text_tool_fallback, args.gpu_hourly_usd,
+                          oneshot_rowsplit=args.oneshot_rowsplit)
             dump_trace(tr, outdir / f"{task.task_id}-t{trial}.jsonl")
             done += 1
         except Exception as e:
