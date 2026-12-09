@@ -27,12 +27,10 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "traces")
     args = ap.parse_args()
 
-    import os
-    key = os.environ.get("TINKER_API_KEY")
-    if not key:
-        for ln in Path("/Users/asadr/Desktop/evals-hackathon/.env").read_text().splitlines():
-            if ln.startswith("TINKER_API_KEY="):
-                key = ln.split("=", 1)[1].strip().strip('"').strip("'")
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from adapters.keys import resolve_key
+    key = resolve_key("TINKER_API_KEY")
     base = os.environ.get("TINKER_BASE_URL",
                           "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1")
     from openai import OpenAI

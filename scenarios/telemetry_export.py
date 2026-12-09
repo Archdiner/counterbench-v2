@@ -106,8 +106,13 @@ def main() -> int:
     # ---- 1. master scoreboard ----
     w("## 1. Master scoreboard")
     w("")
-    w("exact_state = final cart matches gold. exact_strict = also zero parse errors.")
-    w("fill_orderable excludes the 15 negative-control noop tasks. Wilson/boot are 95% CIs.")
+    w("exact_state = final cart matches gold. exact_strict = exact_state AND zero parse errors.")
+    w("exact_strict penalizes two distinct failure modes: unrecovered empty-cart parse")
+    w("leaks on fill noop controls (gpt-audio-1.5 fill strict -9.4pt vs exact_state) and")
+    w("retry-recovered schema rejections on hard (sol/luna oracles and cascades -4.2 to")
+    w("-5.6pt, where the run eventually converges but only after a rejected emission).")
+    w("fill_orderable excludes the 15 negative-control noop tasks.")
+    w("All CI and McNemar tables in this report evaluate exact_state unless labeled otherwise.")
     w("")
     hdr = "| system | hard exact | hard strict | hard CI95 | fill exact | fill strict | fill orderable | fill boot95 |"
     w(hdr)
@@ -182,7 +187,7 @@ def main() -> int:
     w("")
 
     # ---- 4. McNemar ----
-    w("## 4. Paired McNemar (exact two-sided, Holm-corrected within split)")
+    w("## 4. Paired McNemar on exact_state (exact two-sided, Holm-corrected within split)")
     w("")
     for split, name in (("h", "hard"), ("f", "fill")):
         w(f"### {name} split")

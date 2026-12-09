@@ -3,13 +3,10 @@ Never prints or logs key material."""
 import os
 from pathlib import Path
 
-ENV_FILES = [
-    Path(__file__).resolve().parent.parent / ".env",
-    Path("/Users/asadr/Desktop/evals-hackathon/.env"),
-    Path("/Users/asadr/Desktop/dental-recall/.env"),
-    Path("/Users/asadr/Desktop/pitwall/.env"),
-    Path("/Users/asadr/Desktop/zybit-lean/.env"),
-]
+ENV_FILES = [Path(__file__).resolve().parent.parent / ".env"]
+_extra = os.environ.get("COUNTERBENCH_ENV_FILE")
+if _extra:
+    ENV_FILES.append(Path(_extra))
 
 
 def resolve_key(name: str) -> str | None:

@@ -227,13 +227,8 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=1)
     args = ap.parse_args()
 
-    # keys: env first, then the v1 .env as a local dev fallback
-    key = os.environ.get("TINKER_API_KEY")
-    if not key:
-        envf = Path("/Users/asadr/Desktop/evals-hackathon/.env")
-        for ln in envf.read_text().splitlines():
-            if ln.startswith("TINKER_API_KEY="):
-                key = ln.split("=", 1)[1].strip().strip('"').strip("'")
+    from adapters.keys import resolve_key
+    key = resolve_key("TINKER_API_KEY")
     if not key:
         print("no TINKER_API_KEY", file=sys.stderr)
         return 1

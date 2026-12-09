@@ -1,0 +1,365 @@
+{
+ "qahwah": {
+  "incompatible_modifiers": [
+   [
+    "small",
+    "medium",
+    "large"
+   ],
+   [
+    "hot",
+    "iced"
+   ],
+   [
+    "hot",
+    "extra_ice"
+   ],
+   [
+    "hot",
+    "less_ice"
+   ],
+   [
+    "oat",
+    "almond",
+    "whole"
+   ]
+  ],
+  "items": [
+   {
+    "aliases": [
+     "matcha latte"
+    ],
+    "allergens": [
+     "dairy"
+    ],
+    "default_mods": [],
+    "defaults": [
+     "whole milk",
+     "matcha",
+     "sweetener"
+    ],
+    "id": "matcha_latte",
+    "name": "Matcha Latte",
+    "required_slots": [
+     "size"
+    ]
+   },
+   {
+    "aliases": [
+     "strawberry matcha latte"
+    ],
+    "allergens": [
+     "dairy"
+    ],
+    "default_mods": [],
+    "defaults": [
+     "whole milk",
+     "matcha",
+     "strawberry puree"
+    ],
+    "id": "strawberry_matcha",
+    "name": "Strawberry Matcha",
+    "required_slots": [
+     "size"
+    ]
+   },
+   {
+    "aliases": [],
+    "allergens": [
+     "dairy"
+    ],
+    "default_mods": [],
+    "defaults": [
+     "whole milk",
+     "matcha",
+     "mango puree"
+    ],
+    "id": "mango_matcha",
+    "name": "Mango Matcha",
+    "required_slots": [
+     "size"
+    ]
+   },
+   {
+    "aliases": [
+     "adeni",
+     "chai"
+    ],
+    "allergens": [
+     "dairy"
+    ],
+    "default_mods": [],
+    "defaults": [
+     "whole milk",
+     "chai concentrate",
+     "cardamom"
+    ],
+    "id": "adeni_chai",
+    "name": "Adeni Chai",
+    "required_slots": [
+     "size"
+    ]
+   },
+   {
+    "aliases": [
+     "shaken espresso",
+     "brown sugar shaken espresso"
+    ],
+    "allergens": [],
+    "default_mods": [
+     "iced"
+    ],
+    "defaults": [
+     "espresso",
+     "brown sugar syrup",
+     "ice"
+    ],
+    "id": "iced_shaken_espresso",
+    "name": "Iced Brown Sugar Shaken Espresso",
+    "required_slots": []
+   }
+  ],
+  "menu_id": "qahwah",
+  "modifiers": [
+   {
+    "aliases": [],
+    "id": "small"
+   },
+   {
+    "aliases": [],
+    "id": "medium"
+   },
+   {
+    "aliases": [],
+    "id": "large"
+   },
+   {
+    "aliases": [
+     "oat milk",
+     "with oat milk"
+    ],
+    "id": "oat"
+   },
+   {
+    "aliases": [
+     "light ice",
+     "light on the ice",
+     "easy on the ice"
+    ],
+    "id": "less_ice"
+   },
+   {
+    "aliases": [
+     "less sweet",
+     "not too sweet",
+     "half sweet"
+    ],
+    "id": "less_sugar"
+   },
+   {
+    "aliases": [
+     "simple syrup"
+    ],
+    "id": "sweetener"
+   },
+   {
+    "aliases": [],
+    "id": "iced"
+   },
+   {
+    "aliases": [],
+    "id": "hot"
+   },
+   {
+    "aliases": [
+     "extra ice"
+    ],
+    "id": "extra_ice"
+   },
+   {
+    "aliases": [
+     "almond milk"
+    ],
+    "id": "almond"
+   },
+   {
+    "aliases": [
+     "whole milk",
+     "regular milk"
+    ],
+    "id": "whole"
+   }
+  ]
+ },
+ "smpl": {
+  "incompatible_modifiers": [
+   [
+    "just_cheese",
+    "everything"
+   ],
+   [
+    "no_sauce",
+    "cheese_sauce"
+   ]
+  ],
+  "items": [
+   {
+    "aliases": [
+     "double",
+     "double burger",
+     "double smash burger"
+    ],
+    "allergens": [
+     "gluten",
+     "dairy",
+     "egg",
+     "sesame"
+    ],
+    "default_mods": [
+     "sauce",
+     "onions",
+     "pickles"
+    ],
+    "defaults": [
+     "bun",
+     "two beef patties",
+     "american cheese",
+     "sauce",
+     "onions",
+     "pickles"
+    ],
+    "id": "double_smash",
+    "name": "Double Smash Burger",
+    "required_slots": []
+   },
+   {
+    "aliases": [
+     "triple"
+    ],
+    "allergens": [
+     "gluten",
+     "dairy",
+     "egg",
+     "sesame"
+    ],
+    "default_mods": [
+     "sauce",
+     "onions",
+     "pickles"
+    ],
+    "defaults": [
+     "bun",
+     "three beef patties",
+     "american cheese",
+     "sauce",
+     "onions",
+     "pickles"
+    ],
+    "id": "triple_smash",
+    "name": "Triple Smash Burger",
+    "required_slots": []
+   },
+   {
+    "aliases": [
+     "fry"
+    ],
+    "allergens": [],
+    "default_mods": [],
+    "defaults": [
+     "potatoes",
+     "salt"
+    ],
+    "id": "fries",
+    "name": "Fries",
+    "required_slots": []
+   },
+   {
+    "aliases": [
+     "loaded fry"
+    ],
+    "allergens": [
+     "dairy"
+    ],
+    "default_mods": [
+     "cheese_sauce"
+    ],
+    "defaults": [
+     "potatoes",
+     "salt",
+     "cheese sauce",
+     "bacon bits",
+     "scallions"
+    ],
+    "id": "loaded_fries",
+    "name": "Loaded Fries",
+    "required_slots": []
+   }
+  ],
+  "menu_id": "smpl",
+  "modifiers": [
+   {
+    "aliases": [
+     "plain",
+     "only cheese",
+     "just cheese"
+    ],
+    "id": "just_cheese"
+   },
+   {
+    "aliases": [
+     "the works",
+     "all toppings"
+    ],
+    "id": "everything"
+   },
+   {
+    "aliases": [
+     "without onions",
+     "hold the onions",
+     "no onion"
+    ],
+    "id": "no_onions"
+   },
+   {
+    "aliases": [
+     "without pickles",
+     "no pickle"
+    ],
+    "id": "no_pickles"
+   },
+   {
+    "aliases": [
+     "without sauce",
+     "plain no sauce"
+    ],
+    "id": "no_sauce"
+   },
+   {
+    "aliases": [],
+    "id": "cheese_sauce"
+   },
+   {
+    "aliases": [],
+    "id": "sauce"
+   },
+   {
+    "aliases": [
+     "onion"
+    ],
+    "id": "onions"
+   },
+   {
+    "aliases": [
+     "pickle"
+    ],
+    "id": "pickles"
+   },
+   {
+    "aliases": [
+     "avo"
+    ],
+    "id": "avocado"
+   }
+  ]
+ }
+}

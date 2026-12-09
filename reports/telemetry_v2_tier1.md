@@ -10,8 +10,13 @@ rows scored: 2210 | bootstrap: 10000 resamples, seed 42 | circuit breaker: 25 ev
 
 ## 1. Master scoreboard
 
-exact_state = final cart matches gold. exact_strict = also zero parse errors.
-fill_orderable excludes the 15 negative-control noop tasks. Wilson/boot are 95% CIs.
+exact_state = final cart matches gold. exact_strict = exact_state AND zero parse errors.
+exact_strict penalizes two distinct failure modes: unrecovered empty-cart parse
+leaks on fill noop controls (gpt-audio-1.5 fill strict -9.4pt vs exact_state) and
+retry-recovered schema rejections on hard (sol/luna oracles and cascades -4.2 to
+-5.6pt, where the run eventually converges but only after a rejected emission).
+fill_orderable excludes the 15 negative-control noop tasks.
+All CI and McNemar tables in this report evaluate exact_state unless labeled otherwise.
 
 | system | hard exact | hard strict | hard CI95 | fill exact | fill strict | fill orderable | fill boot95 |
 |---|---|---|---|---|---|---|---|
@@ -56,7 +61,7 @@ fill_orderable excludes the 15 negative-control noop tasks. Wilson/boot are 95% 
 | qwen2.5-omni-7b | 0% [0%–24%] | 42% [19%–68%] | 0% [0%–24%] | 25% [9%–53%] | 0% [0%–24%] | 0% [0%–24%] |
 | sol TEXT-ORACLE | 83% [55%–95%] | 67% [39%–86%] | 58% [32%–81%] | 67% [39%–86%] | 100% [76%–100%] | 50% [25%–75%] |
 
-## 4. Paired McNemar (exact two-sided, Holm-corrected within split)
+## 4. Paired McNemar on exact_state (exact two-sided, Holm-corrected within split)
 
 ### hard split
 
