@@ -128,6 +128,17 @@ def main() -> int:
           f"{pct(d['fill']['exact_orderable'],1)} | {pct(fb[0],1)}–{pct(fb[1],1)} |")
     w("")
 
+    # ---- 1b. deterministic baselines ----
+    bl = summary.get("baselines", {})
+    if bl:
+        w("Deterministic sanity baselines (no model, through the grader):")
+        w("")
+        w(f"| baseline | hard exact | fill exact |")
+        w("|---|---|---|")
+        for key, label in (("do_nothing", "do-nothing"), ("correct_flags_only", "correct-flags-only")):
+            if key in bl:
+                w(f"| {label} | {pct(bl[key]['hard']['exact'])} | {pct(bl[key]['fill']['exact'])} |")
+        w("")
     # ---- 2. secondary metrics ----
     w("## 2. Behavioral + efficiency metrics")
     w("")

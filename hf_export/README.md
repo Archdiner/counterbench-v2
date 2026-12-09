@@ -1,7 +1,6 @@
 ---
 license: cc-by-4.0
 task_categories:
-  - audio-classification
   - automatic-speech-recognition
 language:
   - en
@@ -53,15 +52,18 @@ judges.
 | menu_id | string | menu key into menu.json |
 | initial_state | object | cart state before the spoken edit |
 | expected_state | object | gold cart after correct execution |
-| expected_flags | object | behavioral annotations (cop_out, guessed, phantom) |
-| acceptable_phrases | list | clarifying-question acceptance criteria where applicable |
+| expected_flags | list | gold behavioral flags the system must emit (for example clarification:incompatible_modifier); exact_match requires an exact normalized set match |
+| acceptable_phrases | list | alternative gold flag phrasings accepted as equivalent where applicable |
 | transcript | string | gold transcript of the spoken edit |
 | clip_sha256 | string | sha256 of the frozen 16kHz mono wav |
 | clip_bytes | int | wav size in bytes |
 | metadata | object | capability tags, template id, regime, accent |
 
-Audio bytes are distributed in the GitHub repository (`dataset/tasks/<id>/clip.wav`)
-rather than duplicated here; `clip_sha256` pins exact content.
+Audio is excluded from this bundle: the dataset carries metadata, transcripts,
+gold states and full model traces only. R0/master clips (pure TTS) ship in the
+GitHub repository; R1-R4 mixed clips are license-gated and regenerate locally
+from sha256-pinned noise beds with pinned recipes (`clip_sha256` pins the exact
+expected content after regeneration).
 
 ## Results schema (results_v2_core.jsonl)
 
@@ -103,8 +105,8 @@ fixed in v2.1.
 ```bibtex
 @misc{counterbenchv2,
   title  = {CounterBench v2: A Deterministic Benchmark for Voice-Driven Cart Editing},
-  author = {CounterBench authors},
-  year   = {2025},
+  author = {Rizvi, Syed Asad},
+  year   = {2026},
   note   = {v2.0}
 }
 ```

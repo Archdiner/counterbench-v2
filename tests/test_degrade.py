@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory() as td:
         r = subprocess.run([sys.executable, str(ROOT / "validate.py"), str(ROOT / "dataset")],
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stdout[-400:]
-        assert "all invariants hold" in r.stdout
+        assert "invariants hold" in r.stdout
 
     run("byte-identical determinism", t_deterministic)
     run("achieved SNR/SIR in regime range", t_snr_independent)

@@ -106,7 +106,10 @@ def check_task(task_dir: Path, menus: dict[str, Menu]) -> list[str]:
 
     audio = task_dir / task.audio_path
     if not audio.exists():
-        errs.append(f"{task.task_id}: audio missing ({task.audio_path})")
+        # r1-r4 mixed clips are license-gated out of the repo; a recipe-only
+        # checkout regenerates them with pull_beds.py + degrade.py. Missing
+        # audio is reported separately from invariant violations.
+        errs.append(f"{task.task_id}: audio not rendered locally ({task.audio_path})|AUDIO_MISSING")
     else:
         try:
             rate, ch, sw, _, dur = _read_wav(audio)
@@ -177,12 +180,17 @@ def validate(dataset_dir: Path) -> int:
     task_dirs = sorted(p for p in (dataset_dir / "tasks").iterdir() if p.is_dir())
     for d in task_dirs:
         errs += check_task(d, menus)
-    if errs:
-        for e in errs:
-            print(f"  FAIL {e}")
-        print(f"{len(errs)} invariant violation(s) in {len(task_dirs)} tasks")
+    missing = [e for e in errs if e.endswith("|AUDIO_MISSING")]
+    hard = [e for e in errs if not e.endswith("|AUDIO_MISSING")]
+    for e in hard:
+        print(f"  FAIL {e}")
+    if missing:
+        print(f"  note: {len(missing)} mixed clip(s) not rendered locally; regenerate "
+              f"with python3 scenarios/pull_beds.py then python3 degrade.py")
+    if hard:
+        print(f"{len(hard)} invariant violation(s) in {len(task_dirs)} tasks")
         return 1
-    print(f"all invariants hold ({len(task_dirs)} tasks, {len(menus)} menus)")
+    print(f"all structural invariants hold ({len(task_dirs)} tasks, {len(menus)} menus)")
     return 0
 
 

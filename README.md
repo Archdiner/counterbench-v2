@@ -15,9 +15,9 @@ audio clip  ->  system under test  ->  tool calls  ->  cart state machine
 - 221 frozen tasks: 72 hard (6 capabilities x 12, noise regimes R0-R4) + 149 fill
   (30 base templates x 5 regimes, minus no-op controls)
 - 10 systems across 4 classes: audio-native APIs, STT+LLM cascades, matched
-  text-oracles (upper bounds), open-weight audio models
+  matched text-oracles, open-weight audio models
 - 2,210 scored core runs (exact_state, exact_strict, item/mod F1, TAP distance,
-  events, latency, cost) plus 148 causal ablation runs
+  events, latency, cost) plus 174 causal ablation runs (102 row_split contract arms, 72 qty-schema arms)
 - all scoring, statistics and reports regenerate offline from committed data
 - dataset mirror: [huggingface.co/datasets/carneasado/counterbench-v2](https://huggingface.co/datasets/carneasado/counterbench-v2)
 
@@ -28,18 +28,28 @@ parse errors. orderable = fill exact excluding the 15 no-op negative controls.
 CI95 = Wilson (hard, n=72). Full per-capability matrix, bootstrap CIs and
 McNemar pairs in [reports/telemetry_v2_tier1.md](reports/telemetry_v2_tier1.md).
 
+Deterministic sanity baselines (computed through the grader, no model):
+do-nothing (no mutations, no flags) scores 0.0 hard / 10.1 fill.
+correct-flags-only (no mutations, oracle abstention flags) scores 37.5 hard /
+23.5 fill. Any system below these lines is worse than not running at all.
+
 | system | class | hard exact | hard strict | hard CI95 | fill exact | fill strict | fill orderable | events med/p95 | p50 ms | p95 ms | $/sweep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | gpt-audio-1.5 | audio-native API | 73.6 | 73.6 | 62.4-82.4 | 92.6 | 83.2 | 92.5 | 1/4 | 2104 | 3583 | 0.82 |
-| sol text-oracle | oracle (text upper bound) | 70.8 | 65.3 | 59.5-80.1 | 97.3 | 97.3 | 97.0 | 1/7 | 4628 | 19267 | 2.22 |
-| luna text-oracle | oracle (text upper bound) | 75.0 | 69.4 | 63.9-83.6 | 93.3 | 91.3 | 92.5 | 1/4 | 2627 | 19553 | 0.08 |
+| sol text-oracle | matched text oracle | 70.8 | 65.3 | 59.5-80.1 | 97.3 | 97.3 | 97.0 | 1/7 | 4628 | 19267 | 2.22 |
+| luna text-oracle | matched text oracle | 75.0 | 69.4 | 63.9-83.6 | 93.3 | 91.3 | 92.5 | 1/4 | 2627 | 19553 | 0.08 |
 | sol cascade | STT+LLM cascade | 66.7 | 62.5 | 55.2-76.5 | 96.0 | 96.0 | 95.5 | 1/7 | 4845 | 18925 | 1.97 |
 | luna cascade | STT+LLM cascade | 59.7 | 55.6 | 48.2-70.3 | 89.3 | 89.3 | 89.6 | 1/5 | 3246 | 19779 | 0.21 |
-| inkling | batch audio API | 55.6 | 55.6 | 44.1-66.5 | 87.9 | 87.9 | 86.6 | 1/2 | 3582 | 19028 | 0.00 |
-| gemma4-e4b | open audio-native 4B | 38.9 | 38.9 | 28.5-50.4 | 61.7 | 57.0 | 63.4 | 1/5 | 1878 | 3122 | 0.00 |
-| gemma4-e2b | open audio-native 2B | 19.4 | 19.4 | 12.0-30.0 | 49.7 | 48.3 | 52.2 | 1/5 | 1732 | 2844 | 0.00 |
-| lfm3-audio-2b | open audio-native 2B | 20.8 | 20.8 | 13.1-31.6 | 37.6 | 34.9 | 38.8 | 1/3 | 1890 | 3389 | 0.01 |
-| qwen2.5-omni-7b | open omni 7B | 11.1 | 11.1 | 5.7-20.4 | 47.0 | 47.0 | 41.0 | 1/3 | 1933 | 3803 | 0.00 |
+| inkling | batch audio API | 55.6 | 55.6 | 44.1-66.5 | 87.9 | 87.9 | 86.6 | 1/2 | 3582 | 19028 | n/a |
+| gemma4-e4b | open audio-native 4B | 38.9 | 38.9 | 28.5-50.4 | 61.7 | 57.0 | 63.4 | 1/5 | 1878 | 3122 | n/a |
+| gemma4-e2b | open audio-native 2B | 19.4 | 19.4 | 12.0-30.0 | 49.7 | 48.3 | 52.2 | 1/5 | 1732 | 2844 | n/a |
+| lfm3-audio-2b | open audio-native 2B | 20.8 | 20.8 | 13.1-31.6 | 37.6 | 34.9 | 38.8 | 1/3 | 1890 | 3389 | n/a |
+| qwen2.5-omni-7b | open omni 7B | 11.1 | 11.1 | 5.7-20.4 | 47.0 | 47.0 | 41.0 | 1/3 | 1933 | 3803 | n/a |
+
+Cost column: API-billed cost per 221-task sweep. n/a means billing is
+untracked (self-hosted open weights or batch API without per-call pricing);
+the open-weight sweeps were measured at roughly $0.16-0.50 per sweep in
+Akash A100 GPU rental.
 
 Headline gaps at n=72 are mostly not statistically significant after
 Holm-Bonferroni correction; the one significant paired comparison is scaling
@@ -95,8 +105,17 @@ new sweeps.
    oracles) and emits tool calls against the cart contract in `schemas.py`.
    See `adapters/open_audio.py` for the audio-native pattern and
    `adapters/cascade.py` for STT+LLM.
-2. Run the sweep: `python3 scenarios/run_sweep.py --system <adapter>` (or the
-   system-specific entry point documented in the adapter).
+2. Sweep with your adapter's own CLI. Working examples:
+
+   ```
+   python3 adapters/open_audio.py --base-url http://host:8080/v1 \
+       --model my-org/my-audio-model --name my-model
+   python3 adapters/cascade.py --stt deepgram --llm my-llm-id
+   python3 adapters/inkling_batch.py --model thinkingmachines/Inkling
+   ```
+
+   (`scenarios/run_sweep.py` is a thin inkling-specific batch runner kept for
+   reproduction of the published inkling rows.)
 3. Score offline: `python3 regrade.py` then compare against the archived
    systems in `results/rows_v2.json`.
 
@@ -128,6 +147,20 @@ scripts/        release tooling (aggregate, hf export, web export)
 - **Known gold erratum.** h031-r3 speaks the word "medium" but the gold cart
   omits it (documented in docs/tier1_audit_dossier.md). Frozen in v2.0 for
   comparability; fixed in v2.1.
+- **Single trial, single author.** All runs are k=1; gold labels are
+  single-authored with a self-audit dossier (docs/tier1_audit_dossier.md),
+  not independent multi-annotator adjudication.
+- **Synthetic corpus framing.** Speech is controlled ElevenLabs TTS (15
+  voices) mixed into real noise beds. That buys exact SNR and content control
+  at the cost of human-speaker realism.
+- **Gating bias.** Fill-corpus rendering and master verification used
+  Deepgram nova-3 intelligibility checks (scenarios/render_fill.py,
+  scenarios/verify_masters.py; see the f097 regeneration case), so surviving
+  clips are biased toward audio a strong cascade STT can parse. The measured
+  cascade acoustic tax is therefore a lower bound, not an upper bound.
+- **Batch mode only.** All 10 v2.0 systems ran in batch mode. phantom and
+  wasted-mutation streaming metrics are n/a for v2.0 and deferred to future
+  streaming-instrumented work.
 - **v2.1 plans.** n=30 balanced expansion per capability cell, split qty
   tools as the default contract (exp3), human-speaker validation slice,
   documented h031 gold fix, loop-guarded harness by default.
@@ -137,8 +170,8 @@ scripts/        release tooling (aggregate, hf export, web export)
 ```bibtex
 @misc{counterbenchv2,
   title  = {CounterBench v2: A Deterministic Benchmark for Voice-Driven Cart Editing},
-  author = {CounterBench authors},
-  year   = {2025},
+  author = {Rizvi, Syed Asad},
+  year   = {2026},
   note   = {v2.0},
   url    = {https://github.com/Archdiner/counterbench-v2}
 }

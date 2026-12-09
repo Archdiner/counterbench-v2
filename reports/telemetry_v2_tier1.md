@@ -31,6 +31,13 @@ All CI and McNemar tables in this report evaluate exact_state unless labeled oth
 | qwen2.5-omni-7b | 11% | 11.1% | 5.7%–20.4% | 47% | 47.0% | 41.0% | 34.0%–60.3% |
 | sol TEXT-ORACLE | 71% | 65.3% | 59.5%–80.1% | 97% | 97.3% | 97.0% | 93.3%–100.0% |
 
+Deterministic sanity baselines (no model, through the grader):
+
+| baseline | hard exact | fill exact |
+|---|---|---|
+| do-nothing | 0% | 10% |
+| correct-flags-only | 38% | 23% |
+
 ## 2. Behavioral + efficiency metrics
 
 | system | copout | guess | phantom | wasted/call | tap | p50 ms | p95 ms | parse err/run | $/1k exact |

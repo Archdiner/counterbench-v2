@@ -11,3 +11,13 @@ dataset/noise_beds/wham_pool/
 # akash runtime state — never commit lease ids or ephemeral keys
 deploy/.akash_state*
 deploy/.vllm_api_key
+
+# license-restricted mixed audio (regenerate locally: pull_beds.py + degrade.py)
+dataset/tasks/*-r1/clip.wav
+dataset/tasks/*-r2/clip.wav
+dataset/tasks/*-r3/clip.wav
+dataset/tasks/*-r4/clip.wav
+dataset/noise_beds/talker_pool/
+dataset/noise_beds/bed_cafe_r1.wav
+dataset/noise_beds/bed_floor_r2.wav
+dataset/noise_beds/bed_talker_r3.wav

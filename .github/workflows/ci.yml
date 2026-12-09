@@ -7,15 +7,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -r requirements.txt
-      # external noise beds are license-gated out of the repo; fetch into
-      # the runner (NC/SA accepted per-run, never redistributed)
-      - run: python3 scenarios/pull_beds.py
-      - run: python3 tests/test_cart.py
-      - run: python3 tests/test_grader.py
-      - run: python3 tests/test_regrade.py
-      - run: python3 tests/test_validate.py
-      - run: python3 tests/test_adversarial.py
+      - run: pip install -r requirements.txt pytest pyarrow
+      # pytest-native suites (test_long_horizon_35s skips cleanly without beds)
+      - run: python3 -m pytest tests/ -q
+      # script-style suites execute on import; run them directly
       - run: python3 tests/test_degrade.py
-      - run: python3 tests/test_fill.py
+      - run: python3 tests/test_adversarial.py
+      - run: python3 tests/test_validate.py
+      # frozen-corpus structural validation and stats drift check
       - run: python3 validate.py dataset
+      - run: python3 stats.py

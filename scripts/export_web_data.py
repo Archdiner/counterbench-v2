@@ -26,7 +26,7 @@ LABELS = {
 }
 CLASSES = {
     "openai-gpt-audio-1.5": "audio-native api",
-    "cascade-text+gpt-6.1-sol": "oracle", "cascade-text+gpt-6-luna": "oracle",
+    "cascade-text+gpt-6.1-sol": "matched text oracle", "cascade-text+gpt-6-luna": "matched text oracle",
     "cascade-deepgram+gpt-6.1-sol": "cascade", "cascade-deepgram+gpt-6-luna": "cascade",
     "inkling-batch": "batch api",
     "openaudio-gemma4-e4b": "open weights", "openaudio-gemma4-e2b": "open weights",
@@ -85,7 +85,13 @@ def main():
             "parse_errors": a["parse_errors_total"], "n_runs": a["n_runs"],
         })
     mcnemar = summary.get("mcnemar", {})
+    # cost display rule: untracked billing -> None (renders as n/a)
+    for s in systems:
+        if s["cls"] in ("open weights", "batch api") and (s["cost_per_sweep"] or 0) < 0.02:
+            s["cost_per_sweep"] = None
+            s["cost_note"] = "n/a (untracked billing; ~$0.16-0.50 Akash GPU rental for open weights)"
     json.dump({"systems": systems, "mcnemar": mcnemar,
+               "baselines": summary.get("baselines", {}),
                "meta": summary.get("meta", {})},
               open(SITE / "v2_scoreboard.json", "w"), indent=1)
 

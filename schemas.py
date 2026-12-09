@@ -220,3 +220,17 @@ def dump_trace(trace: Trace, path: str | Path) -> None:
     out = [trace.header.model_dump_json()]
     out += [e.model_dump_json() for e in trace.events]
     Path(path).write_text("\n".join(out) + "\n")
+
+
+REGIME_ALIASES = {
+    "clean": "r0-clean", "quiet": "r0-clean", "r0-clean": "r0-clean",
+    "r1-busy-counter": "r1-busy-counter", "r2-heavy-floor": "r2-heavy-floor",
+    "r3-crosstalk": "r3-crosstalk", "r4-degraded-channel": "r4-degraded-channel",
+}
+
+
+def normalize_regime(value: str) -> str:
+    """Canonical regime label. Frozen v2.0 task metadata carries legacy
+    aliases ('clean', 'quiet'); downstream reporting must normalize rather
+    than edit the frozen corpus."""
+    return REGIME_ALIASES.get(value, value)

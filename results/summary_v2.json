@@ -1051,5 +1051,27 @@
       "f150-r4"
     ],
     "n_rows": 2210
+  },
+  "baselines": {
+    "do_nothing": {
+      "hard": {
+        "n": 72,
+        "exact": 0.0
+      },
+      "fill": {
+        "n": 149,
+        "exact": 0.10067114093959731
+      }
+    },
+    "correct_flags_only": {
+      "hard": {
+        "n": 72,
+        "exact": 0.375
+      },
+      "fill": {
+        "n": 149,
+        "exact": 0.2348993288590604
+      }
+    }
   }
 }

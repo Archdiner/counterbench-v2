@@ -248,6 +248,32 @@ def compute(rows: list[dict]) -> dict:
     return out
 
 
+def compute_baselines():
+    """Deterministic sanity baselines through the real grader path.
+    do-nothing: initial cart unmutated, zero flags.
+    correct-flags-only: initial cart unmutated, oracle flags."""
+    import json as _json
+    from schemas import load_menu, load_task, CartLine
+    from grader import exact_match
+    menus = {p.stem: load_menu(p) for p in Path("dataset/menus").glob("*.json")}
+    rows = _json.load(open("results/rows_v2.json"))
+    tasks = sorted({r["task_id"] for r in rows})
+    out = {}
+    for name, emit_flags in (("do_nothing", False), ("correct_flags_only", True)):
+        res = {"hard": [0, 0], "fill": [0, 0]}
+        for tid in tasks:
+            spec = _json.load(open(f"dataset/tasks/{tid}/task.json"))
+            task = load_task(Path(f"dataset/tasks/{tid}/task.json"))
+            menu = menus[spec["menu_id"]]
+            final = [CartLine(**l) if isinstance(l, dict) else l for l in (spec.get("initial_state") or [])]
+            flags = list(spec.get("expected_flags") or []) if emit_flags else []
+            split = "hard" if tid.startswith("h") else "fill"
+            res[split][0] += int(bool(exact_match(final, flags, task, menu)))
+            res[split][1] += 1
+        out[name] = {k: {"n": v[1], "exact": v[0] / v[1]} for k, v in res.items()}
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", type=Path, help="pre-computed regrade rows JSON")
@@ -260,6 +286,7 @@ def main() -> int:
         rows = load_rows()
     print(f"scored {len(rows)} rows across {len({r['system_id'] for r in rows})} systems")
     summary = compute(rows)
+    summary["baselines"] = compute_baselines()
     args.out.parent.mkdir(exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2))
     rows_out = args.out.with_name("rows_v2.json")

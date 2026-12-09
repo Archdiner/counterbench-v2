@@ -295,7 +295,8 @@ def compare(rows: list[dict], a: str, b: str) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("traces", type=Path, help="dir of trace.jsonl files")
+    ap.add_argument("traces", type=Path, nargs="?", default=Path("traces"),
+                        help="dir of trace.jsonl files (default: ./traces)")
     ap.add_argument("--dataset", type=Path, default=Path("dataset"))
     ap.add_argument("--compare", nargs=2, metavar=("SYS_A", "SYS_B"))
     ap.add_argument("--json", action="store_true")

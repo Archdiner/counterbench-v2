@@ -235,6 +235,11 @@ def test_capability_unknown_rejected():
 
 # ---------------- long-horizon degrade ----------------
 
+import pytest as _pytest
+_DEMAND_BED = pathlib.Path(__file__).resolve().parent.parent / "dataset" / "noise_beds" / "demand_pcafeter.wav"
+
+@_pytest.mark.skipif(not _DEMAND_BED.exists(),
+                     reason="external DEMAND bed absent; fetch with python3 scenarios/pull_beds.py")
 def test_long_horizon_35s():
     """35s master -> degrade render r2 -> validate invariants on output."""
     import numpy as np
