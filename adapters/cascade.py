@@ -79,7 +79,7 @@ def parse_text_json_calls(text: str) -> list[dict]:
         return []
 
 
-def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, trial: int, keyterms=None) -> Trace:
+def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, trial: int, keyterms=None, contract=None) -> Trace:
     price_key, env_name, fn = STT[stt_name]
     key = resolve_key(env_name) if env_name else None
     if stt_name != "text" and not key:
@@ -87,6 +87,8 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
 
     initial_json = json.dumps([l.model_dump() for l in task.initial_state])
     prompt = build_prompt(menu, task)
+    if contract is not None:
+        prompt = contract.transform_prompt(prompt)
     dur_ms = audio_duration_ms(audio_path)
 
     agentic_calls: list[dict] = []
@@ -105,11 +107,12 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
         # the first item in single-shot mode). Root fix = run the loop the API is
         # designed for: execute each call against the cart, feed back the result,
         # until the model stops calling. Calls are collected in emission order.
+        _schemas = contract.schemas() if contract is not None else tool_schemas()
         rtools = [{"type": "function", "name": t["function"]["name"],
                    "description": t["function"].get("description", ""),
-                   "parameters": t["function"]["parameters"]} for t in tool_schemas()]
+                   "parameters": t["function"]["parameters"]} for t in _schemas]
         convo = [{"role": "system", "content": prompt}, {"role": "user", "content": user_msg}]
-        cart = Cart(task.initial_state)  # feedback cart — reset below before trace replay
+        cart = (contract.cart(task.initial_state) if contract is not None else Cart(task.initial_state))  # feedback cart — reset below before trace replay
         r = None
         loop_usage = {"input_tokens": 0, "output_tokens": 0}
         for _round in range(10):  # 6-item carts + edits can need 8+ rounds
@@ -136,7 +139,7 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
                               "output": json.dumps(result)})
         cart = Cart(task.initial_state)  # reset — events replay below for the trace
     else:
-        kwargs = dict(model=llm, temperature=0, tools=tool_schemas(), max_tokens=8000)
+        kwargs = dict(model=llm, temperature=0, tools=(contract.schemas() if contract is not None else tool_schemas()), max_tokens=8000)
         r = client.chat.completions.create(**kwargs,
             messages=[{"role": "system", "content": prompt}, {"role": "user", "content": user_msg}])
     resolved_llm = getattr(r, "model", llm)
@@ -164,7 +167,7 @@ def run_task(client, llm: str, stt_name: str, task, menu, audio_path: Path, tria
         else:
             note = f"no tool calls; content={str(msg.content)[:200]}"
 
-    cart = Cart(task.initial_state)
+    cart = contract.cart(task.initial_state) if contract is not None else Cart(task.initial_state)
     events: list[TraceEvent] = []
     if note and not calls and "bad tool args" in (note or ""):
         # silence (zero calls) is valid noop behavior — only malformed args are parse errors

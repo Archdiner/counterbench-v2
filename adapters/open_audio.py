@@ -128,12 +128,14 @@ def parse_text_tool_calls(raw: str) -> tuple[list, str | None]:
 
 def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
              sysid: str, text_fallback: bool, gpu_hourly: float | None,
-             oneshot_rowsplit: bool = False) -> Trace:
+             oneshot_rowsplit: bool = False, contract=None) -> Trace:
     initial_json = json.dumps([l.model_dump() for l in task.initial_state])
     base = PROMPT.replace("{menu_json}", menu.model_dump_json()) \
                  .replace("{initial_json}", initial_json)
     # native-tools models get the rewritten prompt + real tool schemas;
     # fallback models get the original text-JSON contract verbatim
+    if contract is not None:
+        base = contract.transform_prompt(base)
     prompt = base if text_fallback else lean_native_prompt(native_prompt(base))
     if oneshot_rowsplit:
         prompt += ROW_SPLIT_ONESHOT
@@ -147,7 +149,7 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
                       {"type": "input_audio", "input_audio": {"data": wav, "format": "wav"}},
                   ]}])
     if not text_fallback:
-        kwargs["tools"] = tool_schemas()
+        kwargs["tools"] = contract.schemas() if contract is not None else tool_schemas()
     try:
         r = client.chat.completions.create(**kwargs)
     except Exception as e:
@@ -184,7 +186,7 @@ def run_task(client, model: str, task, menu, audio_path: Path, trial: int,
         if not text_fallback and calls:
             note = (note or "") + " [native model emitted text-json anyway]"
 
-    cart = Cart(task.initial_state)
+    cart = contract.cart(task.initial_state) if contract is not None else Cart(task.initial_state)
     events: list[TraceEvent] = []
     if note and not calls and "api error" not in (note or ""):
         events.append(TraceEvent(
@@ -254,6 +256,9 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--out", type=Path, default=Path("traces"))
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--contract", default=None,
+                    choices=["C0", "C1_oneshot", "C2_split_tool", "qty_tools"],
+                    help="Tier 2 ablation contract; default = frozen v2 baseline")
     args = ap.parse_args()
 
     import openai
@@ -277,7 +282,11 @@ def main() -> int:
         for trial in range(args.trials):
             jobs.append((task, menus[task.menu_id], d / task.audio_path, trial))
 
-    sysid = f"openaudio-{args.name}"
+    contract = None
+    if args.contract:
+        from ablations.contracts import CONTRACTS
+        contract = CONTRACTS[args.contract]
+    sysid = f"openaudio-{args.name}" + (f"::{args.contract}" if args.contract else "")
     outdir = args.out / sysid
     outdir.mkdir(parents=True, exist_ok=True)
     done = errs = 0
@@ -288,7 +297,7 @@ def main() -> int:
         try:
             tr = run_task(client, args.model, task, menu, audio, trial,
                           sysid, args.text_tool_fallback, args.gpu_hourly_usd,
-                          oneshot_rowsplit=args.oneshot_rowsplit)
+                          oneshot_rowsplit=args.oneshot_rowsplit, contract=contract)
             dump_trace(tr, outdir / f"{task.task_id}-t{trial}.jsonl")
             done += 1
         except Exception as e:
