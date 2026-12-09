@@ -306,3 +306,42 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ---------- multi-trial stability (Lane A Day 2) ----------
+# NOTE on semantics: all v2.0 systems run temp=0. k=3 here therefore measures
+# EXECUTION stability (provider-side nondeterminism at fixed temperature,
+# e.g. batching/numerics), not sampling variance. pass^3 answers: "is the
+# published single-run number reproducible?" not "what is the sampling
+# distribution?". A sampling-temperature variant would be a separate study.
+
+def trial_stats(trial_rows):
+    """trial_rows: list of {system_id, task_id, trial_idx, exact_state}.
+    Returns per-system pass@1 (mean exactness across trials), pass^3
+    (fraction of tasks exact in ALL trials), and flip rate (fraction of
+    tasks with non-uniform outcomes across trials)."""
+    from collections import defaultdict
+    per = defaultdict(lambda: defaultdict(dict))
+    for r in trial_rows:
+        per[r["system_id"]][r["task_id"]][r["trial_idx"]] = r["exact_state"]
+    out = {}
+    for sid, tasks in per.items():
+        pass1_vals, passk_hits, flips, n = [], 0, 0, 0
+        kmax = 0
+        for tid, trials in tasks.items():
+            vals = list(trials.values())
+            kmax = max(kmax, len(vals))
+            pass1_vals.append(sum(vals) / len(vals))
+            n += 1
+            if len(vals) >= 2 and all(v == 1 for v in vals):
+                passk_hits += 1
+            if len(set(vals)) > 1:
+                flips += 1
+        out[sid] = {
+            "n_tasks": n,
+            "trials": kmax,
+            "pass_at_1": round(sum(pass1_vals) / n, 4) if n else None,
+            "pass_all": round(passk_hits / n, 4) if n else None,
+            "flip_rate": round(flips / n, 4) if n else None,
+        }
+    return out
