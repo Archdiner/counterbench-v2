@@ -702,6 +702,77 @@ Three consequences, in ascending order of how much they move the story:
    not just transcript perfection. 'Oracle 75%' should be read as
    'oracle-class systems land at 70-75%', not a hard ceiling.
 
+### 11.9 The row_split 1-shot ablation — affordance gap, not capability gap
+
+The sharpest experiment in the audit. The baseline prompt ALREADY contains
+explicit splitting instructions ('keep the untargeted units on the original
+line and add_item a NEW line for the customized units') — and row_split is
+still 8% frontier / 0% open. Question: is the residual failure a deeper
+audio-native planning deficit, or does the contract simply not know what
+decomposition LOOKS like? Adding one worked example to the prompt
+(two calls: shrink original line + add_item the customized unit; corpus
+traces in traces/*rowsplit-oneshot, traces/*oneshot-hard):
+
+```
+                          row_split baseline    row_split +1-shot     hard overall
+gpt-audio-1.5                   8% (1/12)           58% (7/12)        74 -> 81
+gemma4-e4b                      0% (0/12)           50% (6/12)        39 -> 46
+```
+
+Full-hard per-capability movement under the 1-shot (n=12 per cell):
+
+```
+                          gpt-audio-1.5          gemma4-e4b
+capability                base   1shot           base   1shot
+abs_rel_qty                92    100 ▲            83     92 ▲
+allergen_implicit          83     92 ▲            83     67 ▼
+ambiguous_target           —      —               17     17
+impossible_combo           75     58 ▼            42     33 ▼
+long_horizon              100     92 ▼             8     17 ▲
+row_split                   8     58 ▲▲            0     50 ▲▲
+```
+
+Read-outs:
+
+1. **The 'universal blind spot' is predominantly an affordance gap.** A
+   single demonstration recovers 50 points of row_split exactness on both
+   a frontier model and a 4B open weight. Instructions describing the
+   pattern fail; one example showing it mostly succeeds. Whatever
+   native-audio models lack, it is not the ability to perform row
+   decomposition when the pattern is concrete.
+
+2. **The ablation is not a free lunch, and the regression pattern
+   replicates across both models.** gpt-audio-1.5 overall 74 -> 81;
+   gemma4-e4b 39 -> 46. Both models gain row_split massively and both
+   regress impossible_combo (75->58, 42->33) — the worked example makes
+   models more willing to restructure lines and correspondingly less
+   willing to stop and clarify. gemma additionally drops allergen 83->67;
+   gpt-audio drops long_horizon 100->92. Net effect is positive for both,
+   but the tradeoff direction is identical across a frontier model and a
+   4B open weight: restructuring eagerness crowds out clarification
+   behavior. Autopsy of the flips: h026-r3 the model
+   rang the incompatible combo instead of clarifying (a clarification-
+   eagerness regression); h035-r2 is a grading-harshness artifact (added
+   'size' to the clarify slot-set). k=1, n=12 cells — treat 1-2 task
+   swings as noise-adjacent, but the direction of the tradeoff (more
+   willing to restructure, less willing to clarify) is coherent.
+
+3. **Noise regimes still cap the fix.** Ablation row_split passes cluster
+   in r0/r1; r2-r4 fails persist for both systems. The affordance fix
+   requires the audio to be intelligible first — capability and acoustics
+   are multiplicative, not additive.
+
+4. **What this means for the central claim.** Section 11.5's framing
+   survives in weakened form: the blind spot is real under the frozen
+   contract, and it IS universal across native-audio models — but it is
+   not evidence of a deep architectural incapacity. The corrected claim:
+   native-audio models fail to infer decomposition conventions from
+   instruction alone where text cascades succeed, and the gap is closable
+   by contract design. For benchmark purposes this is a feature, not a
+   bug — row_split discriminates contract-inference ability, which is
+   exactly what production voice systems need measured. For claims about
+   model capability, the ablation is the honest ceiling.
+
 ### 11.5 Harness/menu fixes this sweep forced (metagrader loop working)
 
 ```
