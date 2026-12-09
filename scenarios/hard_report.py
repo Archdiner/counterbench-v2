@@ -10,6 +10,10 @@ SYSTEMS = [
     ('openai-gpt-audio-1.5', 'gpt-audio-1.5 (native)'),
     ('inkling-batch', 'inkling-batch (native)'),
     ('cascade-text+gpt-6-luna', 'luna TEXT-ORACLE (ceiling)'),
+    ('openaudio-gemma4-e4b', 'gemma4-e4b (native)'),
+    ('openaudio-lfm3-audio-2b', 'lfm3-audio-2b (native)'),
+    ('openaudio-qwen25-omni-7b', 'qwen2.5-omni-7b (fallback)'),
+    ('openaudio-gemma4-e2b', 'gemma4-e2b (native)'),
 ]
 
 def main():

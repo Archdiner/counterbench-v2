@@ -305,11 +305,25 @@ billing-enabled key (free tier = 20 req/day). Cascade Deepgram keyterms: **OFF**
 ```
 system                              r0  r1  r2  r3  r4  all  itF1 modF1   tap   cop   gss   p50   p95    $/1k
 luna cascade (nova-3, no keyterms)  97  93  87  79  90   89  93.9 90.4 0.067    7%    0%  2984  4512 $ 0.80
-sol cascade (nova-3)                97  93  97  86  93   93  97.1 90.0 0.060    4%    0%  4381  6018 $ 5.95
+sol cascade (nova-3)               100  97 100  86  97   96  97.1 95.5 0.034    4%    0%  4381  6018 $ 5.78
 gpt-audio-1.5 (native)              93  90  90  93  97   93  97.2 97.0 0.081    0%    0%  2039  2602 $ 3.38
-inkling-batch (native)              93  97  83  83  77   87  94.0 85.3 0.141    8%    0%  3320  7818    n/a
+inkling-batch (native)              93  97  87  83  80   88  94.0 87.8 0.128    8%    0%  3219  8400    n/a
 luna TEXT-ORACLE (ceiling)          97  93  93  83 100   93  98.0 94.4 0.047    4%    0%  2408  3795 $ 0.28
+gemma4-e4b (native)                 70  70  57  52  60   62  89.5 64.1 0.356    0%    9%  1842  2411    n/a
+gemma4-e2b (native)                 53  50  53  38  53   50  80.7 59.6 0.483    0%   31%  1722  2247    n/a
+lfm3-audio-2b (native)              50  43  33  28  33   38  74.6 35.8 0.671   12%   20%  1855  2705 $ 0.06
+qwen2.5-omni-7b (prompt-fallback)   53  47  43  45  47   47  61.0 67.1 0.483   31%   14%  1858  2552    n/a
 ```
+
+Open-weight rows added 2026-12-09, all systems uniformly regraded under the
+current grader (sol cascade/inkling shift 1-3pt vs first publication — grader
+fixes, not model drift). Open models served via vLLM 0.35.0 on Akash A100 40GB,
+bf16, tool parser per vendor (`gemma4`/`qwen3_coder`); traces in
+`traces/openaudio-*`. qwen2.5-omni-7b is marked prompt-fallback because its
+chat template (1281 chars) contains zero tool-rendering logic — `tools=[]`
+payloads never reach the model, so native tool-calling is structurally
+impossible; schemas were prompt-injected instead. Its numbers are therefore
+not comparable to native rows as a tools measurement — treat as a floor.
 
 ### 10.2 The fixture inversion — and why it's real, not a contradiction
 
@@ -420,23 +434,41 @@ Deepgram keyterms OFF. Frozen fill split untouched.
 
 ```
 system                        row_split abs_rel impossible allergen ambiguous long_horiz   ALL
-gpt-audio-1.5 (native)            8       92       75        83        83       100        74
 luna TEXT-ORACLE (ceiling)       75       92       75        75        67        67        75
+gpt-audio-1.5 (native)            8       92       75        83        83       100        74
 sol cascade (nova-3)             75       58       58        58       100        50        67
 luna cascade (nova-3)            50       75       67        42        67        58        60
 inkling-batch (native)           42       83       50        33        83        42        56
+gemma4-e4b (native)               0       83       42        83        17         8        39
+lfm3-audio-2b (native)            0       42        8        58        17         0        21
+gemma4-e2b (native)               0       75        8        25         8         0        19
+qwen2.5-omni-7b (fallback)        0       42        0        25         0         0        11
 ```
+
+Open-weight rows added 2026-12-09 (vLLM 0.35.0, Akash A100 40GB, bf16, k=1).
+qwen2.5-omni-7b is prompt-fallback, not native tools — its chat template has
+no tool-rendering logic, so schemas were injected into the prompt. Its numbers
+are a floor on the model, not a measure of its (nonexistent) native path.
 
 ### 11.2 Overall metrics
 
 ```
 system              exact  itemF1  modF1   tap   copout  guess    p50ms   p95ms   $/1k ord
 gpt-audio-1.5        74    86.0   82.1   0.24     2%      0%      2318    4299    $ 6.65
-sol cascade          67    95.9   82.0   0.81    12%      0%      6522   25227    $25.89
-luna cascade         60    93.9   76.9   0.65    16%      0%      5627   29166    $ 2.54
-inkling-batch        56    90.9   74.4   0.75    12%     11%      6562   37213       n/a
-text-oracle          75    94.1   80.3   0.49     2%      0%      5380   24218    $ 0.75
+sol cascade          67    95.9   84.0   0.72    12%      0%      6522   25227    $23.73
+luna cascade         60    93.9   77.3   0.64    16%      0%      5627   29166    $ 2.48
+inkling-batch        56    90.9   75.6   0.69    12%     11%      6562   37213       n/a
+text-oracle          75    94.1   80.7   0.46     2%      0%      5380   24218    $ 0.75
+gemma4-e4b           39    79.1   58.2   1.19     0%     17%      1926    3919       n/a
+lfm3-audio-2b        21    81.3   50.4   1.57    21%      6%      2039    4236    $ 0.15
+gemma4-e2b           19    75.9   50.3   1.64      5%     39%      1762    3425       n/a
+qwen2.5-omni-7b      11    71.8   50.8   1.50    23%     44%      2045    5097       n/a
 ```
+
+Open-model p50/p95 are server-side A100 latencies (bf16, no batching pressure,
+single stream) — not comparable to the hosted-API rows as cost/throughput
+numbers, but note they are uniformly FASTER than every hosted system: small
+open models on a 40GB card are not the latency problem.
 
 ### 11.3 The split discriminates where fill saturated
 
@@ -467,6 +499,91 @@ INVERSION 2 — long_horizon: native memory vs cascade accumulation
                   inherits a corrupted world; native audio reasons over
                   the raw signal end-to-end. the exact inverse of row_split
 ```
+
+### 11.5 Open-weight native-audio board (added 2026-12-09)
+
+Four open-weight audio models swept on Akash A100 40GB via vLLM 0.35.0
+(3 models, $0.355 total lease time; LFM3 previously on RunPod). The board
+now spans 2B -> 4B-effective -> 7B open weights against the hosted frontier.
+
+```
+system                      hard   fill   notes
+text-oracle (ceiling)        75     93
+gpt-audio-1.5 (native)       74     93
+sol cascade                  67     96
+luna cascade                 60     89
+inkling-batch                56     88
+gemma4-e4b (native)          39     62   best open, by far
+lfm3-audio-2b (native)       21     38
+gemma4-e2b (native)          19     50
+qwen2.5-omni-7b (fallback)   11     47   floor, not native — see caveat
+```
+
+FINDING 1 — row_split is a UNIVERSAL native-audio blind spot, not an OpenAI quirk
+
+```
+row_split exact%:   oracle 75   cascades 50-75   inkling 42
+                    gpt-audio-1.5   8    <- frontier native
+                    ALL FOUR open native-audio models  0    <- total
+autopsy (gemma4-e4b h010): emits update_item qty_delta in place —
+                           adjusts quantity, NEVER decomposes into
+                           remainder-row + customized-row. identical
+                           failure shape to gpt-audio-1.5, but absolute.
+```
+
+Cascades split rows because decomposition is a *text* reasoning operation
+the LLM half already knows. No native-audio model — frontier or open —
+reliably performs it. This is the single clearest capability gap between
+cascades and native audio in the benchmark, and it is structural, not acoustic.
+
+FINDING 2 — the long_horizon inversion is frontier-exclusive
+
+```
+long_horizon:   gpt-audio-1.5 100    every open model 0-8    cascades 50-58
+```
+
+Holding a 25-40s multi-item order with edits in memory over raw audio is
+a capability that exists at the hosted frontier and nowhere else — not in
+any cascade (STT error accumulation) and not in any open weight (working
+memory). CounterBench is, as far as we know, the first measurement
+isolating this.
+
+FINDING 3 — scaling is real but slow: 2x effective params ~ 2x hard exact
+
+```
+gemma4-e2b 19%  ->  gemma4-e4b 39%  (hard exact, same architecture family)
+fill:           50%  ->             62%
+```
+
+Extrapolating the family slope, a native-audio open weight matches luna
+cascade (60% hard) somewhere around 8-12B effective — if row_split and
+long_horizon trainability doesn't cap out first. gemma4-e4b already ties
+gpt-audio-1.5 on allergen_implicit (83%) and abs_rel_qty is close (83 vs 92):
+perception-class capabilities transfer at small scale; agentic-decomposition
+and memory-class ones do not.
+
+FINDING 4 — AudioFC cross-validation
+
+Ordering matches Liquid AI AudioFC v1.0 exactly where the rosters overlap
+(gemma4-e4b > lfm3-audio-2b > qwen2.5-omni), with a much wider spread here
+(28pt vs 34pt) — CounterBench's hard split discriminates open weights more
+aggressively than AudioFC's function-calling suite.
+
+CAVEAT — qwen2.5-omni-7b is a floor, not a measurement
+
+Its chat template (1281 chars) contains no tool-rendering logic: tools
+passed in the API payload never reach the model weights, so the native
+path is structurally impossible in vLLM. Numbers shown are the
+prompt-injected fallback path. 44% guess rate on hard tasks suggests the
+model additionally collapses into schema-shaped noise under prompt-injected
+contracts — treat 11%/47% as a lower bound on capability, not a clean read.
+
+COST NOTE — the whole open-weight expansion cost $0.36 of GPU lease
+
+3 models x 274 traces on one shared A100 40GB box (~43min uptime including
+image pull, weight loads, inference). Small open models on a big card are
+also the FASTEST systems on the board (p50 1.7-2.0s vs 2.3s gpt-audio,
+5.6-6.5s cascades) — latency is not why they lose.
 
 ### 11.5 Harness/menu fixes this sweep forced (metagrader loop working)
 

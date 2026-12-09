@@ -42,12 +42,18 @@ def main():
     rows = load_rows()
     meta = task_meta()
     systems = ['cascade-deepgram+gpt-6-luna','cascade-deepgram+gpt-6.1-sol',
-               'openai-gpt-audio-1.5','inkling-batch','cascade-text+gpt-6-luna']
+               'openai-gpt-audio-1.5','inkling-batch','cascade-text+gpt-6-luna',
+               'openaudio-gemma4-e4b','openaudio-lfm3-audio-2b',
+               'openaudio-qwen25-omni-7b','openaudio-gemma4-e2b']
     label = {'cascade-deepgram+gpt-6-luna':'luna cascade (nova-3, no keyterms)',
              'cascade-deepgram+gpt-6.1-sol':'sol cascade (nova-3)',
              'openai-gpt-audio-1.5':'gpt-audio-1.5 (native)',
              'inkling-batch':'inkling-batch (native)',
-             'cascade-text+gpt-6-luna':'luna TEXT-ORACLE (ceiling)'}
+             'cascade-text+gpt-6-luna':'luna TEXT-ORACLE (ceiling)',
+             'openaudio-gemma4-e4b':'gemma4-e4b (native)',
+             'openaudio-lfm3-audio-2b':'lfm3-audio-2b (native)',
+             'openaudio-qwen25-omni-7b':'qwen2.5-omni-7b (fallback)',
+             'openaudio-gemma4-e2b':'gemma4-e2b (native)'}
     per = {s: exact_rows(rows, s) for s in systems}
 
     out = []
