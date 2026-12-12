@@ -27,6 +27,12 @@ from adapters.inkling_batch import native_prompt, PROMPT, tool_schemas, audio_du
 from adapters.keys import resolve_key  # noqa: E402
 
 MODEL = "gpt-audio-1.5"  # gpt-realtime-2.1/-mini reserved for streaming wire-up
+API = "chat"  # "chat" (chat.completions) or "responses" (needed for gpt-6.x-astra audio)
+
+
+def responses_tools() -> list[dict]:
+    """Same v2 contract, flattened to the Responses API function-tool shape."""
+    return [{"type": "function", **t["function"]} for t in tool_schemas()]
 
 
 def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
@@ -38,25 +44,38 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
     dur_ms = audio_duration_ms(audio_path)
 
     t0 = time.monotonic()
-    r = client.chat.completions.create(
-        model=MODEL, max_tokens=8000, temperature=0, tools=tool_schemas(),
-        messages=[{"role": "user", "content": [
-            {"type": "text", "text": prompt},
-            {"type": "input_audio", "input_audio": {"data": wav, "format": "wav"}},
-        ]}])
+    if API == "responses":
+        # Responses API: raw WAV bytes go in as an input_audio data URL.
+        r = client.responses.create(
+            model=MODEL, max_output_tokens=8000, tools=responses_tools(),
+            input=[{"role": "user", "content": [
+                {"type": "input_text", "text": prompt},
+                {"type": "input_audio", "audio_url": f"data:audio/wav;base64,{wav}"},
+            ]}])
+        tool_calls = [(it.name, it.arguments) for it in r.output
+                      if getattr(it, "type", None) == "function_call"]
+        content = r.output_text
+    else:
+        r = client.chat.completions.create(
+            model=MODEL, max_tokens=8000, temperature=0, tools=tool_schemas(),
+            messages=[{"role": "user", "content": [
+                {"type": "text", "text": prompt},
+                {"type": "input_audio", "input_audio": {"data": wav, "format": "wav"}},
+            ]}])
+        msg = r.choices[0].message
+        tool_calls = [(tc.function.name, tc.function.arguments) for tc in (msg.tool_calls or [])]
+        content = msg.content
     emit_ms = int(dur_ms + (time.monotonic() - t0) * 1000)
 
-    msg = r.choices[0].message
     calls, note = [], None
-    if msg.tool_calls:
-        for tc in msg.tool_calls:
+    if tool_calls:
+        for name, arguments in tool_calls:
             try:
-                calls.append({"name": tc.function.name,
-                              "args": json.loads(tc.function.arguments or "{}")})
+                calls.append({"name": name, "args": json.loads(arguments or "{}")})
             except json.JSONDecodeError as e:
                 note = f"bad tool args json: {e}"
     else:
-        raw = msg.content or ""
+        raw = content or ""
         try:
             calls = json.loads(raw[raw.index("["): raw.rindex("]") + 1])
             if not isinstance(calls, list):
@@ -90,31 +109,37 @@ def run_task(client, task, menu, audio_path: Path, trial: int) -> Trace:
             state_after=list(cart.lines), parse_error=None))
 
     u = r.usage
-    det = getattr(u, "prompt_tokens_details", None) if u else None
-    audio_in = getattr(det, "audio_tokens", 0) or 0 if det else 0
-    text_in = (u.prompt_tokens - audio_in) if u else 0
+    in_tok = (getattr(u, "prompt_tokens", None) or getattr(u, "input_tokens", 0) or 0) if u else 0
+    out_tok = (getattr(u, "completion_tokens", None) or getattr(u, "output_tokens", 0) or 0) if u else 0
     return Trace(header=TraceHeader(
         task_id=task.task_id, system_id=f"openai-{MODEL}", trial_idx=trial,
         t_start_ms=0, t_audio_end_ms=int(dur_ms),
         speech_end_ms=task.metadata.speech_end_ms, stop_reason="completed",
-        usage={"temperature": 0, "mode": "batch", "model": MODEL, "resolved_model": getattr(r, "model", MODEL),
+        usage={"temperature": 0 if API == "chat" else None, "mode": "batch", "api": API, "model": MODEL, "resolved_model": getattr(r, "model", MODEL),
                "loop_guard_tripped": loop_guard_tripped,
                "cost_components": {"openai_gpt-4o": {
-                   "input_tokens": u.prompt_tokens if u else 0,
-                   "output_tokens": u.completion_tokens if u else 0}},
+                   "input_tokens": in_tok,
+                   "output_tokens": out_tok}},
                "telemetry_note": "single-emission batch; tokens priced at gpt-4o list — "
                                  "audio-preview token pricing may differ, verify before publishing"},
     ), events=events)
 
 
 def main() -> int:
+    global MODEL, API
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", type=Path, default=Path("dataset"))
     ap.add_argument("--tasks", default="all")
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--out", type=Path, default=Path("traces"))
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--model", default=MODEL,
+                    help="OpenAI model id; must accept input_audio (e.g. gpt-6.3-astra)")
+    ap.add_argument("--api", choices=["chat", "responses"], default="chat",
+                    help="gpt-6.x-astra only takes audio via the Responses API")
     args = ap.parse_args()
+    MODEL = args.model
+    API = args.api
 
     import openai
     key = resolve_key("OPENAI_API_KEY")
